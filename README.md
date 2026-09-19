@@ -77,3 +77,19 @@ python runners/runtime/run_runtime_smnc_linear.py \
 - 将 `src/` 改为正式 Python package，去除 `PYTHONPATH` 依赖。
 - 为 stable-GEMM、order 标签方向、hard mask 和 Top-K 添加测试。
 - 修正主 runner 中对阈值后矩阵做 Top-K 的问题。
+
+## Linear / Nonlinear 组件消融实验
+
+新增的 [experiments/component_ablation/](experiments/component_ablation/README.md)
+集中放置 decomposition、boundedness、closure 和 normalization 的受控消融。
+源版本为 `differentiable_framework` 的 `a786423`（linear）与 `e35468e`（nonlinear），
+七个代码/测试文件保持原样，来源哈希和迁移校验记录均在该目录。
+
+该目录是独立实验快照，不替换上面的 `src/` 权威实现或主实验入口。
+从本仓库根目录运行，不需要 `PYTHONPATH=src`；数据仍使用外部数据目录，
+结果显式写入 `results/component_ablation/linear/` 和 `results/component_ablation/nonlinear/`。
+完整命令、官方 DAGMA 选项、全量数据运行及续跑说明见目录 README。
+
+```bash
+python -m pytest -q experiments/component_ablation/tests
+```

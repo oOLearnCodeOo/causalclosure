@@ -1,0 +1,26 @@
+{
+  "source_repository": "oOLearnCodeOo/differentiable_framework",
+  "source_branch": "smnc-linear-component-ablation-20260918",
+  "source_linear_commit": "a7864231d9a432994a9bb7477080957f58b24a85",
+  "source_nonlinear_commit": "e35468e349ebb23c308f1243bf429ac66e48925c",
+  "destination_repository": "hyan46/CausalClosure",
+  "destination_directory": "experiments/component_ablation",
+  "migration_type": "snapshot_copy_not_history_merge",
+  "python_files_unchanged": true,
+  "notes": [
+    "All seven Python code/test blobs match their source Git blob SHA exactly.",
+    "Only experiment-specific files are imported; original source repository and destination src/runners/baselines are unchanged.",
+    "Source run documentation is consolidated into the destination-specific README instead of retaining obsolete branch/path commands.",
+    "Results and datasets are not imported. Use explicit results/component_ablation/linear and nonlinear output directories.",
+    "This is a frozen ablation implementation, not an automatic alias for destination src implementations."
+  ],
+  "files": [
+    {"path": "smnc_linear_ablation.py", "source_commit": "a7864231d9a432994a9bb7477080957f58b24a85", "git_blob_sha": "1fce70e8f935056bb1e207d61a42491ceb5814bb"},
+    {"path": "run_smnc_linear_ablation.py", "source_commit": "a7864231d9a432994a9bb7477080957f58b24a85", "git_blob_sha": "6f9204ff6b40378734cdf903f7feb390e839a408"},
+    {"path": "tests/test_smnc_linear_ablation.py", "source_commit": "a7864231d9a432994a9bb7477080957f58b24a85", "git_blob_sha": "dca128a3c26baacb75edf39d850094a69d2f44eb"},
+    {"path": "tests/test_smnc_linear_ablation_audit.py", "source_commit": "a7864231d9a432994a9bb7477080957f58b24a85", "git_blob_sha": "523bb118809010196ebb5520a05d4747146699fc"},
+    {"path": "smnc_nonlinear_ablation.py", "source_commit": "e35468e349ebb23c308f1243bf429ac66e48925c", "git_blob_sha": "befa95461344c6ca9f3a711a0784c829a27957ac"},
+    {"path": "run_smnc_nonlinear_ablation.py", "source_commit": "e35468e349ebb23c308f1243bf429ac66e48925c", "git_blob_sha": "6bc384e120a0b7172a49b87cf860e0fc1bfb1674"},
+    {"path": "tests/test_smnc_nonlinear_ablation.py", "source_commit": "e35468e349ebb23c308f1243bf429ac66e48925c", "git_blob_sha": "c87b43dbdc6757cacb337dca9d8720f1f2ef70b1"}
+  ]
+}

@@ -1,0 +1,29 @@
+__pycache__/
+*.py[cod]
+*.so
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Generated results should not enter source control, including outputs nested
+# under vendored benchmark implementations.
+**/results/**
+**/*_results/**
+!results/.gitkeep
+
+# Common experiment artifacts
+*.pt
+*.pth
+*.npz
+*.npy
+*.log
+*.pid
+nohup.out
+codex_extension_errors.txt
+
+# Generated figures/tables
+*.pdf
+*.png
+*.csv
+*.tex

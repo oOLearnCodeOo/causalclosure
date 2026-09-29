@@ -1,0 +1,19 @@
+{
+  "experiments/sachs_nonlinear/README.md": "e591780153ab5e3ae9978e83e96efbcca5195bcfacf7acc283b886a08bfa0a75",
+  "experiments/sachs_nonlinear/artifacts/closure_raw/metrics.json": "b74d2645f7a69770f476ee34b740d1de131f0a5c07ffb18e241b99a27900a972",
+  "experiments/sachs_nonlinear/artifacts/closure_raw/result.pt": "433f09e21a8ffd298e50a2521818060494a8bd0a07f1de2f493614c8cf7258e4",
+  "experiments/sachs_nonlinear/artifacts/closure_raw/run.log": "9cbe5005bcc36c2fcf1664c0899de79de64d9768dee92f27dfc868ad4209476e",
+  "experiments/sachs_nonlinear/artifacts/data_order_bal12/metrics.json": "37c34b0093644192f1992dae2c7a82bb3da839f0ebf70b0ba6dcdcfa2ac5b141",
+  "experiments/sachs_nonlinear/artifacts/data_order_bal12/result.pt": "26ced974fe6eed3246beba734bee487b130ad7f44dc3cb862d70c22baee671da",
+  "experiments/sachs_nonlinear/artifacts/data_order_bal12/run.log": "3c5a621254841204444a994022b6d5595fc28fc9d4163769491738a25b59eae8",
+  "experiments/sachs_nonlinear/artifacts/data_plus_oracle/metrics.json": "9901244f1fc6d836a8c2044c222b1989b89232d7fafb5ceb136d0ff62db57199",
+  "experiments/sachs_nonlinear/artifacts/data_plus_oracle/result.pt": "ec84c8c1be2ba94a02c5ec38be13a88d23438a16b3d82b239f779ca06ea75a0f",
+  "experiments/sachs_nonlinear/artifacts/data_plus_oracle/run.log": "a28a28a86f22d424e3f04ba0adf5779c0be4a46d3044ce52c4011157e2397043",
+  "experiments/sachs_nonlinear/artifacts/no_order/metrics.json": "5c538fcdc1446747dc4e74c1b706eb730d3f9ffef6bbafed103c1f119b608b50",
+  "experiments/sachs_nonlinear/artifacts/no_order/result.pt": "8b286ed7ab7075082e49972f58beca71fe76bcb74144568d5136ebd1f53192cf",
+  "experiments/sachs_nonlinear/artifacts/no_order/run.log": "6d5e9dbc9dcdd9cf6a3eacd0c179ea8df66b73d926417075436634eccd50269a",
+  "experiments/sachs_nonlinear/artifacts/no_order_no_cycle/metrics.json": "758df8ac930c6457855784f420e7868d10bd33d84f960cf68d771b6b7c3b4c75",
+  "experiments/sachs_nonlinear/artifacts/no_order_no_cycle/result.pt": "505a23517d72eb7483a8ebf14bdd314fad0e9c0e0f60d1b2e847c8fbbdcf5b6c",
+  "experiments/sachs_nonlinear/artifacts/no_order_no_cycle/run.log": "e7b375d22e6afcd1f8a31dc3b7e115c425b2914eb3b938fdc5cce49c6d12627f",
+  "experiments/sachs_nonlinear/summary.json": "ee70d6c79970d4b4d2e7d1c877ab13241c21a4963f67dec59cd233ad3d84d6e6"
+}

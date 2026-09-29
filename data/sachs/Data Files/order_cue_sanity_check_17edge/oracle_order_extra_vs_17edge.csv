@@ -1,0 +1,11 @@
+target,response,cue_source,score,gt_forward_path,gt_reverse_path,status
+Raf,Mek,oracle_17edge_extra,1.0,True,False,correct_ancestry
+Raf,Erk,oracle_17edge_extra,1.0,True,False,correct_ancestry
+Raf,Akt,oracle_17edge_extra,1.0,True,False,correct_ancestry
+Plcg,PIP2,oracle_17edge_extra,1.0,True,False,correct_ancestry
+Plcg,PIP3,oracle_17edge_extra,1.0,True,False,correct_ancestry
+PIP3,PIP2,oracle_17edge_extra,1.0,True,False,correct_ancestry
+Erk,Akt,oracle_17edge_extra,1.0,True,False,correct_ancestry
+PKA,Raf,oracle_17edge_extra,1.0,True,False,correct_ancestry
+PKA,Erk,oracle_17edge_extra,1.0,True,False,correct_ancestry
+PKA,Akt,oracle_17edge_extra,1.0,True,False,correct_ancestry

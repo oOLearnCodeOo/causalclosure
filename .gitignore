@@ -27,3 +27,8 @@ codex_extension_errors.txt
 *.png
 *.csv
 *.tex
+
+# Versioned Sachs reproduction inputs and archived results
+!data/sachs/**/*.csv
+!experiments/sachs_nonlinear/artifacts/**/*.pt
+!experiments/sachs_nonlinear/artifacts/**/*.log

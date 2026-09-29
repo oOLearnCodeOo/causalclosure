@@ -1,0 +1,111 @@
+================================================================================
+[SACHS NONLINEAR RUN]
+data_dir     : /scratch/sfeng51/SMNC_proj/data/sachs/Data Files
+ground_truth : /scratch/sfeng51/SMNC_proj/data/sachs/Data Files/Ground_Truth_17edge.csv
+files        : ['b2camp.csv', 'cd3cd28.csv', 'cd3cd28_aktinhib.csv', 'cd3cd28_g0076.csv', 'cd3cd28_icam2.csv', 'cd3cd28_ly.csv', 'cd3cd28_psitect.csv', 'cd3cd28_u0126.csv', 'cd3cd28icam2_aktinhib.csv', 'cd3cd28icam2_g0076.csv', 'cd3cd28icam2_ly.csv', 'cd3cd28icam2_psit.csv', 'cd3cd28icam2_u0126.csv', 'pma.csv']
+X shape      : (11672, 11)
+variables    : ['Raf', 'Mek', 'Plcg', 'PIP2', 'PIP3', 'Erk', 'Akt', 'PKA', 'PKC', 'P38', 'Jnk']
+true edges   : 17
+cov_cond     : 466.956
+device       : cuda
+out_dir      : /scratch/sfeng51/SMNC_proj/results/sachs_out_rep/no_order_no_cycle/dataset=all_seed=0
+cfg          : {"T": 4, "mu_init": 0.1, "mu_factor": 0.1, "s": [1.0], "warm_iter": 10000, "max_iter": 10000, "lr": 0.0002, "checkpoint": 1000, "tol": 1e-06, "beta_1": 0.99, "beta_2": 0.999, "decoder_style": "dagma", "decoder_depth": 1, "hidden": 10, "bias": true, "init_decoder_zero": true, "allow_self_loops": true, "data_loss": "log_mse", "lambda_A_l1": 0.02, "lambda_dec_l2": 0.005, "lambda_G_l1": 0.0, "barrier_on": "A", "barrier_w_A": 1.0, "w_threshold": 0.3, "hard_forbid_direct_from_order": false, "mu_order": 0.0, "mu_order_factor": 0.5, "order_every": 1, "order_balance": true, "order_dtype": "float32", "order_edge_detach": false, "order_loss_mode": "bce_logits", "order_eps_bce": 0.0001, "order_scales": "all", "mu_cycle": 0.0, "mu_cycle_factor": 0.0, "cycle_every": 1, "cycle_loss_mode": "bce_logits", "cycle_eps_bce": 0.0001, "cycle_scales": "all", "a_to_p_mode": "ratio", "a_to_p_c": 0.1, "a_to_p_eps": 1e-08, "smnc_tau": 0.1, "smnc_scale_tau": 0.1, "smnc_gamma": 1.0, "smnc_rounds": 0, "smnc_logit_clip": 50.0, "head_dtype": "float32", "verbose": true}
+order_sup    : {"enabled": false, "source": "none"}
+================================================================================
+
+[outer 1/4] start mu=0.1 mu_order=0 mu_cycle=0 s=1 steps=10000 lr=2.00e-04 barrier_on=A a_to_p=ratio hard_forbid=False gamma=1 tau=0.1/0.1
+[inner 0] mu=0.1 s=1 lr=2.00e-04  data=13.9  l1fc1=0  l1G=0  hA=0  ord=0 cyc=0  obj=1.39
+[inner 1000] mu=0.1 s=1 lr=2.00e-04  data=12.78  l1fc1=7.975  l1G=0  hA=0.001632  ord=0 cyc=0  obj=1.295
+[inner 2000] mu=0.1 s=1 lr=2.00e-04  data=11.97  l1fc1=18.25  l1G=0  hA=0.0009144  ord=0 cyc=0  obj=1.234
+[inner 3000] mu=0.1 s=1 lr=2.00e-04  data=11.25  l1fc1=25.3  l1G=0  hA=0.001029  ord=0 cyc=0  obj=1.177
+[inner 4000] mu=0.1 s=1 lr=2.00e-04  data=10.84  l1fc1=26.53  l1G=0  hA=0.001728  ord=0 cyc=0  obj=1.139
+[inner 5000] mu=0.1 s=1 lr=2.00e-04  data=10.55  l1fc1=25.83  l1G=0  hA=0.003022  ord=0 cyc=0  obj=1.11
+[inner 6000] mu=0.1 s=1 lr=2.00e-04  data=10.34  l1fc1=24.51  l1G=0  hA=0.005642  ord=0 cyc=0  obj=1.089
+[inner 7000] mu=0.1 s=1 lr=2.00e-04  data=10.06  l1fc1=23.64  l1G=0  hA=0.01358  ord=0 cyc=0  obj=1.067
+[inner 8000] mu=0.1 s=1 lr=2.00e-04  data=9.55  l1fc1=24.09  l1G=0  hA=0.02879  ord=0 cyc=0  obj=1.032
+[inner 9000] mu=0.1 s=1 lr=2.00e-04  data=8.961  l1fc1=24.08  l1G=0  hA=0.0465  ord=0 cyc=0  obj=0.9907
+[inner 9999] mu=0.1 s=1 lr=2.00e-04  data=8.133  l1fc1=23.56  l1G=0  hA=0.07865  ord=0 cyc=0  obj=0.939
+
+[outer 2/4] start mu=0.01 mu_order=0 mu_cycle=0 s=1 steps=10000 lr=2.00e-04 barrier_on=A a_to_p=ratio hard_forbid=False gamma=1 tau=0.1/0.1
+[inner 0] mu=0.01 s=1 lr=2.00e-04  data=8.132  l1fc1=23.56  l1G=0  hA=0.0787  ord=0 cyc=0  obj=0.1647
+[inner 1000] mu=0.01 s=1 lr=2.00e-04  data=9.543  l1fc1=19.4  l1G=0  hA=0.002705  ord=0 cyc=0  obj=0.102
+[inner 2000] mu=0.01 s=1 lr=2.00e-04  data=9.404  l1fc1=20.44  l1G=0  hA=0.002302  ord=0 cyc=0  obj=0.1004
+[inner 3000] mu=0.01 s=1 lr=2.00e-04  data=9.341  l1fc1=20.59  l1G=0  hA=0.002207  ord=0 cyc=0  obj=0.09973
+[inner 4000] mu=0.01 s=1 lr=2.00e-04  data=9.296  l1fc1=20.95  l1G=0  hA=0.002058  ord=0 cyc=0  obj=0.0992
+[inner 5000] mu=0.01 s=1 lr=2.00e-04  data=9.269  l1fc1=21.08  l1G=0  hA=0.001951  ord=0 cyc=0  obj=0.09885
+[inner 6000] mu=0.01 s=1 lr=2.00e-04  data=9.247  l1fc1=20.72  l1G=0  hA=0.001877  ord=0 cyc=0  obj=0.09849
+[inner 7000] mu=0.01 s=1 lr=2.00e-04  data=9.229  l1fc1=20.39  l1G=0  hA=0.001837  ord=0 cyc=0  obj=0.0982
+[inner 8000] mu=0.01 s=1 lr=2.00e-04  data=9.226  l1fc1=20.24  l1G=0  hA=0.001807  ord=0 cyc=0  obj=0.09811
+[inner 9000] mu=0.01 s=1 lr=2.00e-04  data=9.225  l1fc1=20.16  l1G=0  hA=0.00179  ord=0 cyc=0  obj=0.09808
+[inner 9999] mu=0.01 s=1 lr=2.00e-04  data=9.226  l1fc1=20.12  l1G=0  hA=0.00178  ord=0 cyc=0  obj=0.09806
+
+[outer 3/4] start mu=0.001 mu_order=0 mu_cycle=0 s=1 steps=10000 lr=2.00e-04 barrier_on=A a_to_p=ratio hard_forbid=False gamma=1 tau=0.1/0.1
+[inner 0] mu=0.001 s=1 lr=2.00e-04  data=9.226  l1fc1=20.12  l1G=0  hA=0.00178  ord=0 cyc=0  obj=0.01141
+[inner 1000] mu=0.001 s=1 lr=2.00e-04  data=9.648  l1fc1=19.19  l1G=0  hA=0.0001498  ord=0 cyc=0  obj=0.01018
+[inner 2000] mu=0.001 s=1 lr=2.00e-04  data=9.729  l1fc1=19.15  l1G=0  hA=9.676e-05  ord=0 cyc=0  obj=0.01021
+[inner 3000] mu=0.001 s=1 lr=2.00e-04  data=9.825  l1fc1=20.25  l1G=0  hA=2.779e-05  ord=0 cyc=0  obj=0.01026
+[inner 4000] mu=0.001 s=1 lr=2.00e-04  data=9.852  l1fc1=20.75  l1G=0  hA=1.452e-05  ord=0 cyc=0  obj=0.01028
+[inner 5000] mu=0.001 s=1 lr=2.00e-04  data=9.865  l1fc1=21.09  l1G=0  hA=9.085e-06  ord=0 cyc=0  obj=0.0103
+[inner 6000] mu=0.001 s=1 lr=2.00e-04  data=9.872  l1fc1=21.35  l1G=0  hA=6.325e-06  ord=0 cyc=0  obj=0.01031
+[inner 7000] mu=0.001 s=1 lr=2.00e-04  data=9.876  l1fc1=21.49  l1G=0  hA=4.811e-06  ord=0 cyc=0  obj=0.01031
+[inner 8000] mu=0.001 s=1 lr=2.00e-04  data=9.878  l1fc1=21.56  l1G=0  hA=3.876e-06  ord=0 cyc=0  obj=0.01031
+[inner 9000] mu=0.001 s=1 lr=2.00e-04  data=9.88  l1fc1=21.59  l1G=0  hA=3.22e-06  ord=0 cyc=0  obj=0.01031
+[inner 9999] mu=0.001 s=1 lr=2.00e-04  data=9.881  l1fc1=21.61  l1G=0  hA=2.756e-06  ord=0 cyc=0  obj=0.01032
+
+[outer 4/4] start mu=0.0001 mu_order=0 mu_cycle=0 s=1 steps=10000 lr=2.00e-04 barrier_on=A a_to_p=ratio hard_forbid=False gamma=1 tau=0.1/0.1
+[inner 0] mu=0.0001 s=1 lr=2.00e-04  data=9.881  l1fc1=21.61  l1G=0  hA=2.756e-06  ord=0 cyc=0  obj=0.001034
+[inner 1000] mu=0.0001 s=1 lr=2.00e-04  data=9.888  l1fc1=21.6  l1G=0  hA=2.505e-08  ord=0 cyc=0  obj=0.001032
+[inner 2000] mu=0.0001 s=1 lr=2.00e-04  data=9.887  l1fc1=21.65  l1G=0  hA=2.344e-08  ord=0 cyc=0  obj=0.001032
+[inner 3000] mu=0.0001 s=1 lr=2.00e-04  data=9.886  l1fc1=21.67  l1G=0  hA=2.297e-08  ord=0 cyc=0  obj=0.001032
+
+[RESULT RAW]
+{
+  "nnz_true": 17.0,
+  "nnz_pred": 15.0,
+  "tp": 4.0,
+  "fp": 11.0,
+  "fn": 13.0,
+  "fdr": 0.7333333333333333,
+  "tpr": 0.23529411764705882,
+  "fpr": 0.11827956989247312,
+  "precision": 0.26666666666666666,
+  "recall": 0.23529411764705882,
+  "shd_directed_edgewise": 24.0,
+  "shd_structural": 19.0,
+  "reversed_pairs": 5.0
+}
+
+[RESULT TOPK_TRUE_EDGES]
+{
+  "nnz_true": 17.0,
+  "nnz_pred": 17.0,
+  "tp": 4.0,
+  "fp": 13.0,
+  "fn": 13.0,
+  "fdr": 0.7647058823529411,
+  "tpr": 0.23529411764705882,
+  "fpr": 0.13978494623655913,
+  "precision": 0.23529411764705882,
+  "recall": 0.23529411764705882,
+  "shd_directed_edgewise": 26.0,
+  "shd_structural": 20.0,
+  "reversed_pairs": 6.0
+}
+
+[WEIGHT SUMMARY]
+{
+  "abs_max": 1.6848816008603364,
+  "abs_p99": 1.4386829945733883,
+  "abs_p95": 0.7492387289692041,
+  "abs_p90": 0.4837620200016072,
+  "abs_p75": 0.0040396122206056845,
+  "num_abs_gt_0.05": 23,
+  "num_abs_gt_0.1": 19,
+  "num_abs_gt_0.2": 18,
+  "num_abs_gt_0.3": 15,
+  "num_abs_gt_0.4": 13,
+  "num_abs_gt_0.6": 11
+}
+
+Saved: /scratch/sfeng51/SMNC_proj/results/sachs_out_rep/no_order_no_cycle/dataset=all_seed=0/metrics.json
+Saved: /scratch/sfeng51/SMNC_proj/results/sachs_out_rep/no_order_no_cycle/dataset=all_seed=0/result.pt

@@ -1,0 +1,11 @@
+target,response,cue_source,score
+Raf,Mek,oracle_17edge_extra,1.0
+Raf,Erk,oracle_17edge_extra,1.0
+Raf,Akt,oracle_17edge_extra,1.0
+Plcg,PIP2,oracle_17edge_extra,1.0
+Plcg,PIP3,oracle_17edge_extra,1.0
+PIP3,PIP2,oracle_17edge_extra,1.0
+Erk,Akt,oracle_17edge_extra,1.0
+PKA,Raf,oracle_17edge_extra,1.0
+PKA,Erk,oracle_17edge_extra,1.0
+PKA,Akt,oracle_17edge_extra,1.0

@@ -1,0 +1,444 @@
+{
+  "data_info": {
+    "dataset": "all",
+    "files": [
+      "b2camp.csv",
+      "cd3cd28.csv",
+      "cd3cd28_aktinhib.csv",
+      "cd3cd28_g0076.csv",
+      "cd3cd28_icam2.csv",
+      "cd3cd28_ly.csv",
+      "cd3cd28_psitect.csv",
+      "cd3cd28_u0126.csv",
+      "cd3cd28icam2_aktinhib.csv",
+      "cd3cd28icam2_g0076.csv",
+      "cd3cd28icam2_ly.csv",
+      "cd3cd28icam2_psit.csv",
+      "cd3cd28icam2_u0126.csv",
+      "pma.csv"
+    ],
+    "per_file_rows": {
+      "b2camp.csv": 707,
+      "cd3cd28.csv": 853,
+      "cd3cd28_aktinhib.csv": 911,
+      "cd3cd28_g0076.csv": 723,
+      "cd3cd28_icam2.csv": 902,
+      "cd3cd28_ly.csv": 848,
+      "cd3cd28_psitect.csv": 810,
+      "cd3cd28_u0126.csv": 799,
+      "cd3cd28icam2_aktinhib.csv": 899,
+      "cd3cd28icam2_g0076.csv": 753,
+      "cd3cd28icam2_ly.csv": 927,
+      "cd3cd28icam2_psit.csv": 868,
+      "cd3cd28icam2_u0126.csv": 759,
+      "pma.csv": 913
+    },
+    "n_before_max_rows": 11672,
+    "n_used": 11672
+  },
+  "var_names": [
+    "Raf",
+    "Mek",
+    "Plcg",
+    "PIP2",
+    "PIP3",
+    "Erk",
+    "Akt",
+    "PKA",
+    "PKC",
+    "P38",
+    "Jnk"
+  ],
+  "ground_truth_path": "/scratch/sfeng51/SMNC_proj/data/sachs/Data Files/Ground_Truth_17edge.csv",
+  "device": "cuda",
+  "seed": 0,
+  "cov_cond": 466.9560435075709,
+  "policy": "standard",
+  "cli_compat": {
+    "only_mode": "no_order",
+    "order_mode": "none",
+    "dataset_order_mode": "none"
+  },
+  "order_supervision": {
+    "enabled": false,
+    "source": "none"
+  },
+  "run_diagnostics": {
+    "cov_cond": 466.9560435075709,
+    "cov_cond_log10": 2.6692760005648477,
+    "mu_cycle_input": 0.3,
+    "mu_cycle_effective": 0.3,
+    "hidden_effective": 10,
+    "warm_iter_effective": 10000,
+    "max_iter_effective": 10000
+  },
+  "cfg": {
+    "T": 4,
+    "mu_init": 0.1,
+    "mu_factor": 0.1,
+    "s": [
+      1.0
+    ],
+    "warm_iter": 10000,
+    "max_iter": 10000,
+    "lr": 0.0002,
+    "checkpoint": 1000,
+    "tol": 1e-06,
+    "beta_1": 0.99,
+    "beta_2": 0.999,
+    "decoder_style": "dagma",
+    "decoder_depth": 1,
+    "hidden": 10,
+    "bias": true,
+    "init_decoder_zero": true,
+    "allow_self_loops": true,
+    "data_loss": "log_mse",
+    "lambda_A_l1": 0.02,
+    "lambda_dec_l2": 0.005,
+    "lambda_G_l1": 0.0,
+    "barrier_on": "A",
+    "barrier_w_A": 1.0,
+    "w_threshold": 0.3,
+    "hard_forbid_direct_from_order": false,
+    "mu_order": 0.0,
+    "mu_order_factor": 0.5,
+    "order_every": 1,
+    "order_balance": true,
+    "order_dtype": "float32",
+    "order_edge_detach": false,
+    "order_loss_mode": "bce_logits",
+    "order_eps_bce": 0.0001,
+    "order_scales": "all",
+    "mu_cycle": 0.3,
+    "mu_cycle_factor": 0.1,
+    "cycle_every": 1,
+    "cycle_loss_mode": "bce_logits",
+    "cycle_eps_bce": 0.0001,
+    "cycle_scales": "all",
+    "a_to_p_mode": "ratio",
+    "a_to_p_c": 0.1,
+    "a_to_p_eps": 1e-08,
+    "smnc_tau": 0.1,
+    "smnc_scale_tau": 0.1,
+    "smnc_gamma": 0.0,
+    "smnc_rounds": 0,
+    "smnc_logit_clip": 50.0,
+    "head_dtype": "float32",
+    "verbose": true
+  },
+  "weight_summary": {
+    "abs_max": 1.2326759414749624,
+    "abs_p99": 1.2132186070924085,
+    "abs_p95": 0.8110280734356694,
+    "abs_p90": 0.35004536161742406,
+    "abs_p75": 0.0003275803068803504,
+    "num_abs_gt_0.05": 22,
+    "num_abs_gt_0.1": 21,
+    "num_abs_gt_0.2": 18,
+    "num_abs_gt_0.3": 13,
+    "num_abs_gt_0.4": 10,
+    "num_abs_gt_0.6": 10
+  },
+  "top_edges_by_weight": [
+    {
+      "rank": 1,
+      "from": "P38",
+      "to": "Raf",
+      "weight": 1.2326759414749624,
+      "abs_weight": 1.2326759414749624,
+      "is_true": false,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 2,
+      "from": "P38",
+      "to": "Plcg",
+      "weight": 1.2292594665611338,
+      "abs_weight": 1.2292594665611338,
+      "is_true": false,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 3,
+      "from": "Erk",
+      "to": "PKA",
+      "weight": 1.0510276946864152,
+      "abs_weight": 1.0510276946864152,
+      "is_true": false,
+      "is_reversed_true": true
+    },
+    {
+      "rank": 4,
+      "from": "Erk",
+      "to": "Akt",
+      "weight": 0.8677817787485542,
+      "abs_weight": 0.8677817787485542,
+      "is_true": true,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 5,
+      "from": "Raf",
+      "to": "Mek",
+      "weight": 0.8572561844454659,
+      "abs_weight": 0.8572561844454659,
+      "is_true": true,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 6,
+      "from": "P38",
+      "to": "PKA",
+      "weight": 0.8349666068228426,
+      "abs_weight": 0.8349666068228426,
+      "is_true": false,
+      "is_reversed_true": true
+    },
+    {
+      "rank": 7,
+      "from": "PKC",
+      "to": "Jnk",
+      "weight": 0.7817698659624581,
+      "abs_weight": 0.7817698659624581,
+      "is_true": true,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 8,
+      "from": "PKC",
+      "to": "P38",
+      "weight": 0.7526746034152073,
+      "abs_weight": 0.7526746034152073,
+      "is_true": true,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 9,
+      "from": "Plcg",
+      "to": "PIP2",
+      "weight": 0.7479618354288412,
+      "abs_weight": 0.7479618354288412,
+      "is_true": true,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 10,
+      "from": "PIP3",
+      "to": "PIP2",
+      "weight": 0.6660814035929951,
+      "abs_weight": 0.6660814035929951,
+      "is_true": true,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 11,
+      "from": "P38",
+      "to": "Erk",
+      "weight": 0.35539134345308404,
+      "abs_weight": 0.35539134345308404,
+      "is_true": false,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 12,
+      "from": "PIP3",
+      "to": "Plcg",
+      "weight": 0.349451363635684,
+      "abs_weight": 0.349451363635684,
+      "is_true": false,
+      "is_reversed_true": true
+    },
+    {
+      "rank": 13,
+      "from": "PKA",
+      "to": "Akt",
+      "weight": 0.3286794368056071,
+      "abs_weight": 0.3286794368056071,
+      "is_true": true,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 14,
+      "from": "Mek",
+      "to": "Erk",
+      "weight": 0.2728439537844497,
+      "abs_weight": 0.2728439537844497,
+      "is_true": true,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 15,
+      "from": "Erk",
+      "to": "Plcg",
+      "weight": 0.2634691810674517,
+      "abs_weight": 0.2634691810674517,
+      "is_true": false,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 16,
+      "from": "Jnk",
+      "to": "Plcg",
+      "weight": 0.21813645803046747,
+      "abs_weight": 0.21813645803046747,
+      "is_true": false,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 17,
+      "from": "Mek",
+      "to": "Plcg",
+      "weight": 0.2173384727242357,
+      "abs_weight": 0.2173384727242357,
+      "is_true": false,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 18,
+      "from": "Mek",
+      "to": "PKA",
+      "weight": 0.21673296236338277,
+      "abs_weight": 0.21673296236338277,
+      "is_true": false,
+      "is_reversed_true": true
+    },
+    {
+      "rank": 19,
+      "from": "Plcg",
+      "to": "Akt",
+      "weight": 0.13548820076067059,
+      "abs_weight": 0.13548820076067059,
+      "is_true": false,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 20,
+      "from": "PKA",
+      "to": "Plcg",
+      "weight": 0.1289532692179345,
+      "abs_weight": 0.1289532692179345,
+      "is_true": false,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 21,
+      "from": "Mek",
+      "to": "Akt",
+      "weight": 0.11098510413763434,
+      "abs_weight": 0.11098510413763434,
+      "is_true": false,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 22,
+      "from": "Jnk",
+      "to": "PKA",
+      "weight": 0.07057554732183298,
+      "abs_weight": 0.07057554732183298,
+      "is_true": false,
+      "is_reversed_true": true
+    },
+    {
+      "rank": 23,
+      "from": "P38",
+      "to": "Akt",
+      "weight": 0.042787427694923025,
+      "abs_weight": 0.042787427694923025,
+      "is_true": false,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 24,
+      "from": "Jnk",
+      "to": "P38",
+      "weight": 0.017893004573006077,
+      "abs_weight": 0.017893004573006077,
+      "is_true": false,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 25,
+      "from": "Jnk",
+      "to": "Akt",
+      "weight": 0.013206240453845084,
+      "abs_weight": 0.013206240453845084,
+      "is_true": false,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 26,
+      "from": "Jnk",
+      "to": "PIP2",
+      "weight": 0.004268732329022184,
+      "abs_weight": 0.004268732329022184,
+      "is_true": false,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 27,
+      "from": "P38",
+      "to": "Jnk",
+      "weight": 0.0010157072451716525,
+      "abs_weight": 0.0010157072451716525,
+      "is_true": false,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 28,
+      "from": "PKC",
+      "to": "Mek",
+      "weight": 0.0003499042808028737,
+      "abs_weight": 0.0003499042808028737,
+      "is_true": true,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 29,
+      "from": "PIP2",
+      "to": "PKA",
+      "weight": 0.00026060838511278065,
+      "abs_weight": 0.00026060838511278065,
+      "is_true": false,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 30,
+      "from": "Plcg",
+      "to": "PKA",
+      "weight": 0.00023090010356856388,
+      "abs_weight": 0.00023090010356856388,
+      "is_true": false,
+      "is_reversed_true": false
+    }
+  ],
+  "raw": {
+    "nnz_true": 17.0,
+    "nnz_pred": 13.0,
+    "tp": 7.0,
+    "fp": 6.0,
+    "fn": 10.0,
+    "fdr": 0.46153846153846156,
+    "tpr": 0.4117647058823529,
+    "fpr": 0.06451612903225806,
+    "precision": 0.5384615384615384,
+    "recall": 0.4117647058823529,
+    "shd_directed_edgewise": 16.0,
+    "shd_structural": 13.0,
+    "reversed_pairs": 3.0
+  },
+  "topk": {
+    "nnz_true": 17.0,
+    "nnz_pred": 17.0,
+    "tp": 8.0,
+    "fp": 9.0,
+    "fn": 9.0,
+    "fdr": 0.5294117647058824,
+    "tpr": 0.47058823529411764,
+    "fpr": 0.0967741935483871,
+    "precision": 0.47058823529411764,
+    "recall": 0.47058823529411764,
+    "shd_directed_edgewise": 18.0,
+    "shd_structural": 15.0,
+    "reversed_pairs": 3.0
+  }
+}

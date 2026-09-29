@@ -1,0 +1,27 @@
+[
+  {
+    "variant": "no_order_no_cycle",
+    "dSHD": 24.0,
+    "F1_dir": 0.25
+  },
+  {
+    "variant": "closure_raw",
+    "dSHD": 16.0,
+    "F1_dir": 0.4666666666666667
+  },
+  {
+    "variant": "no_order",
+    "dSHD": 14.0,
+    "F1_dir": 0.5333333333333333
+  },
+  {
+    "variant": "data_order_bal12",
+    "dSHD": 6.0,
+    "F1_dir": 0.8333333333333334
+  },
+  {
+    "variant": "data_plus_oracle",
+    "dSHD": 5.0,
+    "F1_dir": 0.8484848484848485
+  }
+]

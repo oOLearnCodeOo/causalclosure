@@ -1,0 +1,450 @@
+{
+  "data_info": {
+    "dataset": "all",
+    "files": [
+      "b2camp.csv",
+      "cd3cd28.csv",
+      "cd3cd28_aktinhib.csv",
+      "cd3cd28_g0076.csv",
+      "cd3cd28_icam2.csv",
+      "cd3cd28_ly.csv",
+      "cd3cd28_psitect.csv",
+      "cd3cd28_u0126.csv",
+      "cd3cd28icam2_aktinhib.csv",
+      "cd3cd28icam2_g0076.csv",
+      "cd3cd28icam2_ly.csv",
+      "cd3cd28icam2_psit.csv",
+      "cd3cd28icam2_u0126.csv",
+      "pma.csv"
+    ],
+    "per_file_rows": {
+      "b2camp.csv": 707,
+      "cd3cd28.csv": 853,
+      "cd3cd28_aktinhib.csv": 911,
+      "cd3cd28_g0076.csv": 723,
+      "cd3cd28_icam2.csv": 902,
+      "cd3cd28_ly.csv": 848,
+      "cd3cd28_psitect.csv": 810,
+      "cd3cd28_u0126.csv": 799,
+      "cd3cd28icam2_aktinhib.csv": 899,
+      "cd3cd28icam2_g0076.csv": 753,
+      "cd3cd28icam2_ly.csv": 927,
+      "cd3cd28icam2_psit.csv": 868,
+      "cd3cd28icam2_u0126.csv": 759,
+      "pma.csv": 913
+    },
+    "n_before_max_rows": 11672,
+    "n_used": 11672
+  },
+  "var_names": [
+    "Raf",
+    "Mek",
+    "Plcg",
+    "PIP2",
+    "PIP3",
+    "Erk",
+    "Akt",
+    "PKA",
+    "PKC",
+    "P38",
+    "Jnk"
+  ],
+  "ground_truth_path": "/scratch/sfeng51/SMNC_proj/data/sachs/Data Files/Ground_Truth_17edge.csv",
+  "device": "cuda",
+  "seed": 0,
+  "cov_cond": 466.9560435075709,
+  "policy": "standard",
+  "cli_compat": {
+    "only_mode": "no_order",
+    "order_mode": "none",
+    "dataset_order_mode": "none"
+  },
+  "order_supervision": {
+    "enabled": true,
+    "source": "external_order_csv",
+    "order_o_csv": "/scratch/sfeng51/SMNC_proj/data/sachs/Data Files/order_cue_sanity_check_17edge/O_data_plus_oracle_order.csv",
+    "order_m_csv": "/scratch/sfeng51/SMNC_proj/data/sachs/Data Files/order_cue_sanity_check_17edge/M_data_plus_oracle_order.csv",
+    "positive_entries": 22,
+    "supervised_entries": 44,
+    "negative_entries": 22,
+    "meaning": "External O/M matrices. O_ij=1 with M_ij=1 means i leadsto j; O_ij=0 with M_ij=1 is a zero/reverse-exclusion target."
+  },
+  "run_diagnostics": {
+    "cov_cond": 466.9560435075709,
+    "cov_cond_log10": 2.6692760005648477,
+    "mu_cycle_input": 0.3,
+    "mu_cycle_effective": 0.3,
+    "hidden_effective": 10,
+    "warm_iter_effective": 10000,
+    "max_iter_effective": 10000
+  },
+  "cfg": {
+    "T": 4,
+    "mu_init": 0.1,
+    "mu_factor": 0.1,
+    "s": [
+      1.0
+    ],
+    "warm_iter": 10000,
+    "max_iter": 10000,
+    "lr": 0.0002,
+    "checkpoint": 1000,
+    "tol": 1e-06,
+    "beta_1": 0.99,
+    "beta_2": 0.999,
+    "decoder_style": "dagma",
+    "decoder_depth": 1,
+    "hidden": 10,
+    "bias": true,
+    "init_decoder_zero": true,
+    "allow_self_loops": true,
+    "data_loss": "log_mse",
+    "lambda_A_l1": 0.02,
+    "lambda_dec_l2": 0.005,
+    "lambda_G_l1": 0.0,
+    "barrier_on": "A",
+    "barrier_w_A": 1.0,
+    "w_threshold": 0.3,
+    "hard_forbid_direct_from_order": true,
+    "mu_order": 0.5,
+    "mu_order_factor": 0.99,
+    "order_every": 1,
+    "order_balance": true,
+    "order_dtype": "float32",
+    "order_edge_detach": false,
+    "order_loss_mode": "bce_logits",
+    "order_eps_bce": 0.0001,
+    "order_scales": "all",
+    "mu_cycle": 0.3,
+    "mu_cycle_factor": 0.1,
+    "cycle_every": 1,
+    "cycle_loss_mode": "bce_logits",
+    "cycle_eps_bce": 0.0001,
+    "cycle_scales": "all",
+    "a_to_p_mode": "ratio",
+    "a_to_p_c": 0.1,
+    "a_to_p_eps": 1e-08,
+    "smnc_tau": 0.1,
+    "smnc_scale_tau": 0.1,
+    "smnc_gamma": 1.0,
+    "smnc_rounds": 0,
+    "smnc_logit_clip": 50.0,
+    "head_dtype": "float32",
+    "verbose": true
+  },
+  "weight_summary": {
+    "abs_max": 6.696285090955423,
+    "abs_p99": 5.179776604761686,
+    "abs_p95": 4.244747890787941,
+    "abs_p90": 4.008750860931257,
+    "abs_p75": 0.00013865517380621254,
+    "num_abs_gt_0.05": 18,
+    "num_abs_gt_0.1": 16,
+    "num_abs_gt_0.2": 16,
+    "num_abs_gt_0.3": 16,
+    "num_abs_gt_0.4": 16,
+    "num_abs_gt_0.6": 16
+  },
+  "top_edges_by_weight": [
+    {
+      "rank": 1,
+      "from": "Raf",
+      "to": "Mek",
+      "weight": 6.696285090955423,
+      "abs_weight": 6.696285090955423,
+      "is_true": true,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 2,
+      "from": "PKA",
+      "to": "Jnk",
+      "weight": 5.247639804283005,
+      "abs_weight": 5.247639804283005,
+      "is_true": true,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 3,
+      "from": "PKA",
+      "to": "Erk",
+      "weight": 4.4936042540461605,
+      "abs_weight": 4.4936042540461605,
+      "is_true": true,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 4,
+      "from": "PKA",
+      "to": "Raf",
+      "weight": 4.466480591943356,
+      "abs_weight": 4.466480591943356,
+      "is_true": true,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 5,
+      "from": "Erk",
+      "to": "Akt",
+      "weight": 4.280799137014617,
+      "abs_weight": 4.280799137014617,
+      "is_true": true,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 6,
+      "from": "PKC",
+      "to": "PKA",
+      "weight": 4.247947751091518,
+      "abs_weight": 4.247947751091518,
+      "is_true": true,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 7,
+      "from": "Mek",
+      "to": "Erk",
+      "weight": 4.240836950416902,
+      "abs_weight": 4.240836950416902,
+      "is_true": true,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 8,
+      "from": "PKC",
+      "to": "Jnk",
+      "weight": 4.177435367038426,
+      "abs_weight": 4.177435367038426,
+      "is_true": true,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 9,
+      "from": "PKC",
+      "to": "Raf",
+      "weight": 4.166017776313231,
+      "abs_weight": 4.166017776313231,
+      "is_true": true,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 10,
+      "from": "PIP3",
+      "to": "PIP2",
+      "weight": 4.0998979585490165,
+      "abs_weight": 4.0998979585490165,
+      "is_true": true,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 11,
+      "from": "Mek",
+      "to": "Akt",
+      "weight": 4.088112484881593,
+      "abs_weight": 4.088112484881593,
+      "is_true": false,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 12,
+      "from": "PKA",
+      "to": "Akt",
+      "weight": 3.9999329027145523,
+      "abs_weight": 3.9999329027145523,
+      "is_true": true,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 13,
+      "from": "Plcg",
+      "to": "PIP3",
+      "weight": 3.9716702139310573,
+      "abs_weight": 3.9716702139310573,
+      "is_true": true,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 14,
+      "from": "PKC",
+      "to": "P38",
+      "weight": 3.6563157617307422,
+      "abs_weight": 3.6563157617307422,
+      "is_true": true,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 15,
+      "from": "Plcg",
+      "to": "PIP2",
+      "weight": 3.602471365931032,
+      "abs_weight": 3.602471365931032,
+      "is_true": true,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 16,
+      "from": "Jnk",
+      "to": "P38",
+      "weight": 3.5301852199798747,
+      "abs_weight": 3.5301852199798747,
+      "is_true": false,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 17,
+      "from": "Plcg",
+      "to": "Erk",
+      "weight": 0.07446457801771732,
+      "abs_weight": 0.07446457801771732,
+      "is_true": false,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 18,
+      "from": "PKC",
+      "to": "Plcg",
+      "weight": 0.055604539137494496,
+      "abs_weight": 0.055604539137494496,
+      "is_true": false,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 19,
+      "from": "PKA",
+      "to": "Plcg",
+      "weight": 0.036867460063133885,
+      "abs_weight": 0.036867460063133885,
+      "is_true": false,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 20,
+      "from": "Jnk",
+      "to": "Plcg",
+      "weight": 0.03367714775186808,
+      "abs_weight": 0.03367714775186808,
+      "is_true": false,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 21,
+      "from": "Raf",
+      "to": "Plcg",
+      "weight": 0.033245973771081856,
+      "abs_weight": 0.033245973771081856,
+      "is_true": false,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 22,
+      "from": "Plcg",
+      "to": "Akt",
+      "weight": 0.032005958541280695,
+      "abs_weight": 0.032005958541280695,
+      "is_true": false,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 23,
+      "from": "P38",
+      "to": "Plcg",
+      "weight": 0.029103731004518487,
+      "abs_weight": 0.029103731004518487,
+      "is_true": false,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 24,
+      "from": "Mek",
+      "to": "Plcg",
+      "weight": 0.02904554615213724,
+      "abs_weight": 0.02904554615213724,
+      "is_true": false,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 25,
+      "from": "Erk",
+      "to": "Plcg",
+      "weight": 0.000408695601618198,
+      "abs_weight": 0.000408695601618198,
+      "is_true": false,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 26,
+      "from": "PIP2",
+      "to": "Akt",
+      "weight": 0.0002332693972840143,
+      "abs_weight": 0.0002332693972840143,
+      "is_true": false,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 27,
+      "from": "Akt",
+      "to": "Plcg",
+      "weight": 0.00018715649156100317,
+      "abs_weight": 0.00018715649156100317,
+      "is_true": false,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 28,
+      "from": "Akt",
+      "to": "P38",
+      "weight": 0.00014579942148840796,
+      "abs_weight": 0.00014579942148840796,
+      "is_true": false,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 29,
+      "from": "Raf",
+      "to": "P38",
+      "weight": 0.00011722243075962623,
+      "abs_weight": 0.00011722243075962623,
+      "is_true": false,
+      "is_reversed_true": false
+    },
+    {
+      "rank": 30,
+      "from": "Raf",
+      "to": "Akt",
+      "weight": 0.00011396086323197504,
+      "abs_weight": 0.00011396086323197504,
+      "is_true": false,
+      "is_reversed_true": false
+    }
+  ],
+  "raw": {
+    "nnz_true": 17.0,
+    "nnz_pred": 16.0,
+    "tp": 14.0,
+    "fp": 2.0,
+    "fn": 3.0,
+    "fdr": 0.125,
+    "tpr": 0.8235294117647058,
+    "fpr": 0.021505376344086023,
+    "precision": 0.875,
+    "recall": 0.8235294117647058,
+    "shd_directed_edgewise": 5.0,
+    "shd_structural": 5.0,
+    "reversed_pairs": 0.0
+  },
+  "topk": {
+    "nnz_true": 17.0,
+    "nnz_pred": 17.0,
+    "tp": 14.0,
+    "fp": 3.0,
+    "fn": 3.0,
+    "fdr": 0.17647058823529413,
+    "tpr": 0.8235294117647058,
+    "fpr": 0.03225806451612903,
+    "precision": 0.8235294117647058,
+    "recall": 0.8235294117647058,
+    "shd_directed_edgewise": 6.0,
+    "shd_structural": 6.0,
+    "reversed_pairs": 0.0
+  }
+}

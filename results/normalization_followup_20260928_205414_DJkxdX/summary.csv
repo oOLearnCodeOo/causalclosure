@@ -1,0 +1,14 @@
+case,arm,alpha,threshold,seeds,f1,ap,skeleton_ap,shd,dag_rate,collapsed,upper_boundary
+warm_chain_0.4,baseline,0.0,0.01,1,0.0,0.5128427128427128,1.0,7.0,1.0,0,False
+warm_chain_0.4,raw_immediate,0.0,0.01,1,0.0,0.5128427128427128,1.0,7.0,1.0,0,False
+warm_chain_0.4,norm_immediate,0.0,0.01,1,0.0,0.5128427128427128,1.0,7.0,1.0,0,False
+warm_chain_0.4,raw_warm,0.0,0.01,1,0.0,0.5128427128427128,1.0,7.0,1.0,0,False
+warm_chain_0.4,norm_warm,0.0,0.01,1,0.0,0.5128427128427128,1.0,7.0,1.0,0,False
+cycles_mixed,baseline,0.0,0.01,1,0.0,1.0,1.0,25.0,1.0,0,False
+cycles_mixed,raw_warm,0.0,0.01,1,0.0,1.0,1.0,25.0,1.0,0,False
+cycles_mixed,norm_warm,0.0,0.01,1,0.0,1.0,1.0,25.0,1.0,0,False
+cycles_mixed,raw_matched_warm,0.0,0.01,1,0.0,1.0,1.0,25.0,1.0,0,False
+cycles_single16,baseline,0.0,0.01,1,0.0,1.0,1.0,25.0,1.0,0,False
+cycles_single16,raw_warm,0.0,0.01,1,0.0,1.0,1.0,25.0,1.0,0,False
+cycles_single16,norm_warm,0.0,0.01,1,0.0,1.0,1.0,25.0,1.0,0,False
+cycles_single16,raw_matched_warm,0.0,0.01,1,0.0,1.0,1.0,25.0,1.0,0,False

@@ -1,0 +1,13 @@
+{
+  "source_unchanged": true,
+  "matched_data_identical": true,
+  "subsets_verified": 20,
+  "primary_fits": 80,
+  "sensitivity_fits": 40,
+  "failed": 0,
+  "diagnostic_rows": 24,
+  "budget_fits": 4,
+  "budget_data_identical": true,
+  "total_scientific_fits": 124,
+  "analysis_sha256": "da6e5b594db61ef3f6151c741fce0640bba94d660582a450c79940ca4893999f"
+}

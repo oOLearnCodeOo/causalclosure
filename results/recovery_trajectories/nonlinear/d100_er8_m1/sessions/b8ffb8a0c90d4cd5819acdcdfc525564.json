@@ -1,0 +1,14 @@
+{
+  "cuda_visible_devices": "0",
+  "environment": {
+    "cuda_version": "12.4",
+    "device": "cuda",
+    "gpu": "NVIDIA A30",
+    "numpy": "2.4.0",
+    "python": "3.12.12",
+    "tf32": false,
+    "torch": "2.4.0"
+  },
+  "mps_pipe": null,
+  "pid": 4189362
+}

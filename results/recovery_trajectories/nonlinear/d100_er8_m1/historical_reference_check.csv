@@ -1,0 +1,3 @@
+family,d,s0,er,m,seed,metric,historical_reference,rerun,rerun_minus_history,label
+nonlinear,100,800,8,1,2800,shd,209.0,211,2.0,historical_configuration_replay_not_a_paired_baseline
+nonlinear,100,800,8,1,2800,f1,0.8527131782945736,0.8506723283793347,-0.002040849915238896,historical_configuration_replay_not_a_paired_baseline

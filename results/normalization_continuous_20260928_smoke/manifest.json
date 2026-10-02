@@ -1,0 +1,37 @@
+{
+  "nodes": 8,
+  "samples": 100,
+  "families": [
+    "chain"
+  ],
+  "strengths": [
+    0.4
+  ],
+  "validation_seeds": [
+    900
+  ],
+  "test_seeds": [
+    901
+  ],
+  "positive_alpha_grid": [
+    0.1
+  ],
+  "anchor_alpha": 0.1,
+  "workers": 3,
+  "warm_iter": 100,
+  "max_iter": 100,
+  "source_sha256": {
+    "experiments/normalization_continuous/run_study.py": "885de476def8e461947588114bbcfdd74dcb223f56e402a8520d6b8a7c0fc09f",
+    "experiments/component_ablation/smnc_linear_ablation.py": "999f929bfeb911188ac51196a9dee7c39478d7ebe661cb5e18bd8e372c220085",
+    "experiments/partial_observation/run_variable_subsets.py": "6f7d484a50925514fc882b09d13175f4178b9e1190adf573aaece057354f0b2a",
+    "experiments/normalization_continuous/PROTOCOL.md": "1fe709230873e1c18ecc05fc68305c32375ec3743a5fa7e2f9bd6ab222725d4a"
+  },
+  "python": "3.12.12 | packaged by conda-forge | (main, Oct 22 2025, 23:25:55) [GCC 14.3.0]",
+  "torch": "2.4.0",
+  "numpy": "2.4.0",
+  "slurm_job": "63228247",
+  "noise": "independent Gaussian N(0,1); no input standardization",
+  "selection": "per graph family, pooled validation AP across strengths; lowest alpha breaks exact ties",
+  "primary": "paired held-out directed AP: tuned normalized minus tuned raw; seed-cluster bootstrap CI",
+  "smoke": true
+}

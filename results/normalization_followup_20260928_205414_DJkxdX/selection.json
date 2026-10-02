@@ -1,0 +1,141 @@
+{
+  "locked_before_test": true,
+  "selection": {
+    "warm_chain_0.4": {
+      "baseline": {
+        "case": "warm_chain_0.4",
+        "arm": "baseline",
+        "alpha": 0.0,
+        "threshold": 0.01,
+        "eligible": true,
+        "validation_f1": 0.0,
+        "validation_ap": 0.6054421768707483,
+        "upper_boundary": false
+      },
+      "raw_immediate": {
+        "case": "warm_chain_0.4",
+        "arm": "raw_immediate",
+        "alpha": 0.0,
+        "threshold": 0.01,
+        "eligible": true,
+        "validation_f1": 0.0,
+        "validation_ap": 0.6054421768707483,
+        "upper_boundary": false
+      },
+      "norm_immediate": {
+        "case": "warm_chain_0.4",
+        "arm": "norm_immediate",
+        "alpha": 0.0,
+        "threshold": 0.01,
+        "eligible": true,
+        "validation_f1": 0.0,
+        "validation_ap": 0.6054421768707483,
+        "upper_boundary": false
+      },
+      "raw_warm": {
+        "case": "warm_chain_0.4",
+        "arm": "raw_warm",
+        "alpha": 0.0,
+        "threshold": 0.01,
+        "eligible": true,
+        "validation_f1": 0.0,
+        "validation_ap": 0.6054421768707483,
+        "upper_boundary": false
+      },
+      "norm_warm": {
+        "case": "warm_chain_0.4",
+        "arm": "norm_warm",
+        "alpha": 0.0,
+        "threshold": 0.01,
+        "eligible": true,
+        "validation_f1": 0.0,
+        "validation_ap": 0.6054421768707483,
+        "upper_boundary": false
+      }
+    },
+    "cycles_mixed": {
+      "baseline": {
+        "case": "cycles_mixed",
+        "arm": "baseline",
+        "alpha": 0.0,
+        "threshold": 0.01,
+        "eligible": true,
+        "validation_f1": 0.0,
+        "validation_ap": 1.0,
+        "upper_boundary": false
+      },
+      "raw_warm": {
+        "case": "cycles_mixed",
+        "arm": "raw_warm",
+        "alpha": 0.0,
+        "threshold": 0.01,
+        "eligible": true,
+        "validation_f1": 0.0,
+        "validation_ap": 1.0,
+        "upper_boundary": false
+      },
+      "norm_warm": {
+        "case": "cycles_mixed",
+        "arm": "norm_warm",
+        "alpha": 0.0,
+        "threshold": 0.01,
+        "eligible": true,
+        "validation_f1": 0.0,
+        "validation_ap": 1.0,
+        "upper_boundary": false
+      },
+      "raw_matched_warm": {
+        "case": "cycles_mixed",
+        "arm": "raw_matched_warm",
+        "alpha": 0.0,
+        "threshold": 0.01,
+        "eligible": true,
+        "validation_f1": 0.0,
+        "validation_ap": 1.0,
+        "upper_boundary": false
+      }
+    },
+    "cycles_single16": {
+      "baseline": {
+        "case": "cycles_single16",
+        "arm": "baseline",
+        "alpha": 0.0,
+        "threshold": 0.01,
+        "eligible": true,
+        "validation_f1": 0.0,
+        "validation_ap": 1.0,
+        "upper_boundary": false
+      },
+      "raw_warm": {
+        "case": "cycles_single16",
+        "arm": "raw_warm",
+        "alpha": 0.0,
+        "threshold": 0.01,
+        "eligible": true,
+        "validation_f1": 0.0,
+        "validation_ap": 1.0,
+        "upper_boundary": false
+      },
+      "norm_warm": {
+        "case": "cycles_single16",
+        "arm": "norm_warm",
+        "alpha": 0.0,
+        "threshold": 0.01,
+        "eligible": true,
+        "validation_f1": 0.0,
+        "validation_ap": 1.0,
+        "upper_boundary": false
+      },
+      "raw_matched_warm": {
+        "case": "cycles_single16",
+        "arm": "raw_matched_warm",
+        "alpha": 0.0,
+        "threshold": 0.01,
+        "eligible": true,
+        "validation_f1": 0.0,
+        "validation_ap": 1.0,
+        "upper_boundary": false
+      }
+    }
+  }
+}

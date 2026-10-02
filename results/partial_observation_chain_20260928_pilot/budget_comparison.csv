@@ -1,0 +1,5 @@
+schedule,method,seed,variables,ap_30000,ap_90000,skeleton_ap_30000,skeleton_ap_90000
+default,closure_raw,0,4,1.0,1.0,1.0,1.0
+default,smnc,0,4,0.30357142857142855,0.5317460317460317,0.3833333333333333,0.5555555555555555
+matched,closure_raw,0,4,1.0,1.0,1.0,1.0
+matched,smnc,0,4,1.0,1.0,1.0,1.0

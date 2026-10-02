@@ -1,0 +1,8 @@
+{
+  "note": "A completed fixed/early-stopped fit is not a convergence or accuracy guarantee.",
+  "pairs": 3,
+  "status_counts": {
+    "success": 3
+  },
+  "verified_fits": 3
+}

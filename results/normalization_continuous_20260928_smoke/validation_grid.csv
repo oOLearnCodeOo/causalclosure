@@ -1,0 +1,4 @@
+family,method,alpha,eligible,count,mean_validation_ap
+chain,bounded_wg,0.0,True,1,0.25958684172969887
+chain,closure_raw,0.1,True,1,0.24969860071900887
+chain,smnc,0.1,True,1,0.2602713612917694

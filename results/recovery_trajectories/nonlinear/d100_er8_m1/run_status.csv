@@ -1,0 +1,4 @@
+family,d,s0,er,m,seed,variant,status,error
+nonlinear,100,800,8,1,2800,decomp,success,
+nonlinear,100,800,8,1,2800,unnormalized,success,
+nonlinear,100,800,8,1,2800,normalized,success,

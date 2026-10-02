@@ -1,0 +1,4 @@
+family,d,er,base,comparison,n_pairs,shd_mean_delta,shd_sample_sd_delta,f1_mean_delta,f1_sample_sd_delta,fp_mean_delta,fp_sample_sd_delta,fn_mean_delta,fn_sample_sd_delta,ap_mean_delta,ap_sample_sd_delta
+nonlinear,100,8,decomp,normalized,1,-5.0,,0.0034304613354874114,,-3.0,,-2.0,,0.0016997113460367475,
+nonlinear,100,8,unnormalized,normalized,1,0.0,,-0.0004215318888375341,,-2.0,,2.0,,0.00027569909491431677,
+nonlinear,100,8,decomp,unnormalized,1,-5.0,,0.0038519932243249455,,-1.0,,-4.0,,0.0014240122511224307,

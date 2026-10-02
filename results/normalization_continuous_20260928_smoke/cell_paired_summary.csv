@@ -1,0 +1,5 @@
+family,strength,comparison,n,mean,sd,ci_low,ci_high,wins,ties,losses
+chain,0.4,tuned_norm_minus_raw,1,0.0,0.0,0.0,0.0,0,1,0
+chain,0.4,tuned_norm_minus_baseline,1,0.014285714285714346,0.0,0.014285714285714346,0.014285714285714346,1,0,0
+chain,0.4,tuned_raw_minus_baseline,1,0.014285714285714346,0.0,0.014285714285714346,0.014285714285714346,1,0,0
+chain,0.4,anchor_norm_minus_raw,1,0.0,0.0,0.0,0.0,0,1,0

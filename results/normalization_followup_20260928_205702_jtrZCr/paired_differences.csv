@@ -1,0 +1,11 @@
+case,seed,comparison,f1_delta,ap_delta,common_f1_delta
+warm_chain_0.4,9200,norm_warm - raw_warm,0.0,0.0,0.0
+warm_chain_0.4,9200,norm_warm - baseline,0.0,0.0,0.0
+warm_chain_0.4,9200,norm_warm - norm_immediate,0.0,0.0,0.0
+warm_chain_0.4,9200,raw_warm - raw_immediate,0.0,0.0,0.0
+cycles_mixed,9200,norm_warm - raw_warm,0.0,0.0,0.0
+cycles_mixed,9200,norm_warm - baseline,0.0,0.0,0.0
+cycles_mixed,9200,norm_warm - raw_matched_warm,0.0,0.0,0.0
+cycles_single16,9200,norm_warm - raw_warm,0.0,0.0,0.0
+cycles_single16,9200,norm_warm - baseline,0.0,0.0,0.0
+cycles_single16,9200,norm_warm - raw_matched_warm,0.0,0.0,0.0

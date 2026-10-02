@@ -1,0 +1,18 @@
+{
+  "phase": "validation_warm",
+  "case": "cycles_single16",
+  "experiment": "cycles",
+  "family": "single16",
+  "strength": 0.4,
+  "seed": 9100,
+  "arm": "baseline",
+  "alpha": 0.0,
+  "kind": "none",
+  "delayed": false,
+  "data": "/scratch/sfeng51/SMNC_proj/CausalClosure/results/normalization_followup_20260928_205251_1VYIlV/data/validation/cycles_single16/seed_9100.npz",
+  "data_sha256": "bf9411ac3f28c5ca3665ec43e9c4c41e48ec00143f50541a961cdd3c134265c7",
+  "target": "/scratch/sfeng51/SMNC_proj/CausalClosure/results/normalization_followup_20260928_205251_1VYIlV/validation_warm/cycles_single16/seed_9100/baseline_a0",
+  "status": "failed",
+  "seconds": 0.008052991703152657,
+  "error": "Traceback (most recent call last):\n  File \"/scratch/sfeng51/SMNC_proj/CausalClosure/experiments/normalization_followup/engine.py\", line 129, in worker\n    m,z=solver.stages(m,z,0,1,0.,False)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/scratch/sfeng51/SMNC_proj/CausalClosure/experiments/normalization_followup/engine.py\", line 101, in stages\n    self.diagnose(m,z,mu,mc,s0,f'stage_{j+1}_start')\n  File \"/scratch/sfeng51/SMNC_proj/CausalClosure/experiments/normalization_followup/engine.py\", line 84, in diagnose\n    a,w,g,dw,dg=self.build(m,z);raw,norm,gr,gn=self.gradient_pair(z)\n                                               ^^^^^^^^^^^^^^^^^^^^^\n  File \"/scratch/sfeng51/SMNC_proj/CausalClosure/experiments/normalization_followup/engine.py\", line 66, in gradient_pair\n    gr,=torch.autograd.grad(raw,q,retain_graph=True);gn,=torch.autograd.grad(norm,q,retain_graph=True)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/sfeng51/.conda/envs/uncertainty/lib/python3.12/site-packages/torch/autograd/__init__.py\", line 436, in grad\n    result = _engine_run_backward(\n             ^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/sfeng51/.conda/envs/uncertainty/lib/python3.12/site-packages/torch/autograd/graph.py\", line 768, in _engine_run_backward\n    return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Unable to handle autograd's threading in combination with fork-based multiprocessing. See https://github.com/pytorch/pytorch/wiki/Autograd-and-Fork\n"
+}

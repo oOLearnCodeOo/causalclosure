@@ -1,0 +1,26 @@
+[
+  {
+    "d": 100,
+    "er": 8,
+    "error": null,
+    "m": 1,
+    "status": "success",
+    "variant": "decomp"
+  },
+  {
+    "d": 100,
+    "er": 8,
+    "error": null,
+    "m": 1,
+    "status": "success",
+    "variant": "unnormalized"
+  },
+  {
+    "d": 100,
+    "er": 8,
+    "error": null,
+    "m": 1,
+    "status": "success",
+    "variant": "normalized"
+  }
+]

@@ -1,0 +1,8 @@
+{
+  "shared_data": true,
+  "common_parameter_checkpoints": true,
+  "source_hashes": true,
+  "validation_test_disjoint": true,
+  "selection_sha256": "39e42d9e4d54b56e00318f82b6bc082d5ce9e1687ce84ed15a27ee455c573724",
+  "selected_test_rows": 13
+}

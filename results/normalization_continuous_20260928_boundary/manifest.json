@@ -1,0 +1,28 @@
+{
+  "base": "/scratch/sfeng51/SMNC_proj/CausalClosure/results/normalization_continuous_20260928_v1",
+  "reason": "Both chain weights selected the upper boundary 10; no test outcomes were used to trigger or choose the expansion.",
+  "added_alphas": [
+    100.0,
+    1000.0
+  ],
+  "validation_seeds": [
+    100,
+    101,
+    102
+  ],
+  "test_seeds": [
+    200,
+    201,
+    202,
+    203,
+    204,
+    205,
+    206,
+    207
+  ],
+  "workers": 8,
+  "source_sha256": {
+    "check_boundary.py": "2f341ecc008fcc649dbd832371b4cd941375bfefaafe4076c4b17ef2eec5bed0",
+    "BOUNDARY_ADDENDUM.md": "a454fe93082d98652324732d29b17f2a45daeffe483ab5e28644b56b57154ba8"
+  }
+}

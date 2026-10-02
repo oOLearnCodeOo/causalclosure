@@ -1,0 +1,43 @@
+{
+  "selection_locked": true,
+  "sources_unchanged": true,
+  "paired_data_identical": true,
+  "test_seeds": [
+    200,
+    201,
+    202,
+    203,
+    204,
+    205,
+    206,
+    207
+  ],
+  "test_fits": 288,
+  "budget_fits": 24,
+  "failures": 0,
+  "analysis_sha256": "98b142ec18d62eac4c903c6c5f8692be053db404fb2963ebf438f37d1f4d0e64",
+  "primary": {
+    "comparison": "tuned_norm_minus_raw",
+    "metric": "directed_ap_delta",
+    "n": 8,
+    "mean": -0.003979658201503745,
+    "sd": 0.027338803244373402,
+    "ci_low": -0.021960071441968453,
+    "ci_high": 0.012537526621961049,
+    "wins": 4,
+    "ties": 0,
+    "losses": 4
+  },
+  "versus_baseline": {
+    "comparison": "tuned_norm_minus_baseline",
+    "metric": "directed_ap_delta",
+    "n": 8,
+    "mean": -0.00941443672878347,
+    "sd": 0.030272847047109478,
+    "ci_low": -0.030338066204706318,
+    "ci_high": 0.008325028030165313,
+    "wins": 3,
+    "ties": 0,
+    "losses": 5
+  }
+}

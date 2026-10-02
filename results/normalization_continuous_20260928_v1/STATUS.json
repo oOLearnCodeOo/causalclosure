@@ -1,0 +1,8 @@
+{
+  "status": "complete",
+  "validation": 216,
+  "test": 288,
+  "budget": 24,
+  "failed": 0,
+  "selection_sha256": "6319eee2dff35cae1cbaf996e9dce380356e0c4030829e8024268825d8256a2a"
+}

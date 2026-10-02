@@ -1,0 +1,297 @@
+{
+  "locked_before_test": true,
+  "selection": {
+    "warm_chain_0.4": {
+      "baseline": {
+        "case": "warm_chain_0.4",
+        "arm": "baseline",
+        "alpha": 0.0,
+        "threshold": 0.2,
+        "eligible": true,
+        "validation_f1": 0.6666666666666666,
+        "validation_ap": 0.5392105179699165,
+        "upper_boundary": false
+      },
+      "raw_immediate": {
+        "case": "warm_chain_0.4",
+        "arm": "raw_immediate",
+        "alpha": 1.0,
+        "threshold": 0.2,
+        "eligible": true,
+        "validation_f1": 0.8095238095238094,
+        "validation_ap": 0.7448796722990272,
+        "upper_boundary": false
+      },
+      "norm_immediate": {
+        "case": "warm_chain_0.4",
+        "arm": "norm_immediate",
+        "alpha": 0.1,
+        "threshold": 0.2,
+        "eligible": true,
+        "validation_f1": 0.8095238095238094,
+        "validation_ap": 0.7440390297533154,
+        "upper_boundary": false
+      },
+      "raw_warm": {
+        "case": "warm_chain_0.4",
+        "arm": "raw_warm",
+        "alpha": 1.0,
+        "threshold": 0.2,
+        "eligible": true,
+        "validation_f1": 0.8095238095238094,
+        "validation_ap": 0.7448796722990272,
+        "upper_boundary": false
+      },
+      "norm_warm": {
+        "case": "warm_chain_0.4",
+        "arm": "norm_warm",
+        "alpha": 0.1,
+        "threshold": 0.2,
+        "eligible": true,
+        "validation_f1": 0.8095238095238094,
+        "validation_ap": 0.7440390297533154,
+        "upper_boundary": false
+      }
+    },
+    "warm_chain_0.1": {
+      "baseline": {
+        "case": "warm_chain_0.1",
+        "arm": "baseline",
+        "alpha": 0.0,
+        "threshold": 0.03,
+        "eligible": true,
+        "validation_f1": 0.45396825396825397,
+        "validation_ap": 0.3508539812051456,
+        "upper_boundary": false
+      },
+      "raw_immediate": {
+        "case": "warm_chain_0.1",
+        "arm": "raw_immediate",
+        "alpha": 0.0,
+        "threshold": 0.03,
+        "eligible": true,
+        "validation_f1": 0.45396825396825397,
+        "validation_ap": 0.3508539812051456,
+        "upper_boundary": false
+      },
+      "norm_immediate": {
+        "case": "warm_chain_0.1",
+        "arm": "norm_immediate",
+        "alpha": 0.0,
+        "threshold": 0.03,
+        "eligible": true,
+        "validation_f1": 0.45396825396825397,
+        "validation_ap": 0.3508539812051456,
+        "upper_boundary": false
+      },
+      "raw_warm": {
+        "case": "warm_chain_0.1",
+        "arm": "raw_warm",
+        "alpha": 0.0,
+        "threshold": 0.03,
+        "eligible": true,
+        "validation_f1": 0.45396825396825397,
+        "validation_ap": 0.3508539812051456,
+        "upper_boundary": false
+      },
+      "norm_warm": {
+        "case": "warm_chain_0.1",
+        "arm": "norm_warm",
+        "alpha": 0.0,
+        "threshold": 0.03,
+        "eligible": true,
+        "validation_f1": 0.45396825396825397,
+        "validation_ap": 0.3508539812051456,
+        "upper_boundary": false
+      }
+    },
+    "warm_sparse_dag_0.4": {
+      "baseline": {
+        "case": "warm_sparse_dag_0.4",
+        "arm": "baseline",
+        "alpha": 0.0,
+        "threshold": 0.2,
+        "eligible": true,
+        "validation_f1": 0.9444444444444445,
+        "validation_ap": 0.9555981268624946,
+        "upper_boundary": false
+      },
+      "raw_immediate": {
+        "case": "warm_sparse_dag_0.4",
+        "arm": "raw_immediate",
+        "alpha": 0.0,
+        "threshold": 0.2,
+        "eligible": true,
+        "validation_f1": 0.9444444444444445,
+        "validation_ap": 0.9555981268624946,
+        "upper_boundary": false
+      },
+      "norm_immediate": {
+        "case": "warm_sparse_dag_0.4",
+        "arm": "norm_immediate",
+        "alpha": 10.0,
+        "threshold": 0.2,
+        "eligible": true,
+        "validation_f1": 0.9444444444444445,
+        "validation_ap": 0.9586778639104221,
+        "upper_boundary": false
+      },
+      "raw_warm": {
+        "case": "warm_sparse_dag_0.4",
+        "arm": "raw_warm",
+        "alpha": 0.0,
+        "threshold": 0.2,
+        "eligible": true,
+        "validation_f1": 0.9444444444444445,
+        "validation_ap": 0.9555981268624946,
+        "upper_boundary": false
+      },
+      "norm_warm": {
+        "case": "warm_sparse_dag_0.4",
+        "arm": "norm_warm",
+        "alpha": 10.0,
+        "threshold": 0.2,
+        "eligible": true,
+        "validation_f1": 0.9444444444444445,
+        "validation_ap": 0.9586778639104221,
+        "upper_boundary": false
+      }
+    },
+    "warm_sparse_dag_0.1": {
+      "baseline": {
+        "case": "warm_sparse_dag_0.1",
+        "arm": "baseline",
+        "alpha": 0.0,
+        "threshold": 0.03,
+        "eligible": true,
+        "validation_f1": 0.6095652173913043,
+        "validation_ap": 0.5319358115102135,
+        "upper_boundary": false
+      },
+      "raw_immediate": {
+        "case": "warm_sparse_dag_0.1",
+        "arm": "raw_immediate",
+        "alpha": 0.0,
+        "threshold": 0.03,
+        "eligible": true,
+        "validation_f1": 0.6095652173913043,
+        "validation_ap": 0.5319358115102135,
+        "upper_boundary": false
+      },
+      "norm_immediate": {
+        "case": "warm_sparse_dag_0.1",
+        "arm": "norm_immediate",
+        "alpha": 0.0,
+        "threshold": 0.03,
+        "eligible": true,
+        "validation_f1": 0.6095652173913043,
+        "validation_ap": 0.5319358115102135,
+        "upper_boundary": false
+      },
+      "raw_warm": {
+        "case": "warm_sparse_dag_0.1",
+        "arm": "raw_warm",
+        "alpha": 0.0,
+        "threshold": 0.03,
+        "eligible": true,
+        "validation_f1": 0.6095652173913043,
+        "validation_ap": 0.5319358115102135,
+        "upper_boundary": false
+      },
+      "norm_warm": {
+        "case": "warm_sparse_dag_0.1",
+        "arm": "norm_warm",
+        "alpha": 0.0,
+        "threshold": 0.03,
+        "eligible": true,
+        "validation_f1": 0.6095652173913043,
+        "validation_ap": 0.5319358115102135,
+        "upper_boundary": false
+      }
+    },
+    "cycles_mixed": {
+      "baseline": {
+        "case": "cycles_mixed",
+        "arm": "baseline",
+        "alpha": 0.0,
+        "threshold": 0.03,
+        "eligible": true,
+        "validation_f1": 1.0,
+        "validation_ap": 1.0,
+        "upper_boundary": false
+      },
+      "raw_warm": {
+        "case": "cycles_mixed",
+        "arm": "raw_warm",
+        "alpha": 0.0,
+        "threshold": 0.03,
+        "eligible": true,
+        "validation_f1": 1.0,
+        "validation_ap": 1.0,
+        "upper_boundary": false
+      },
+      "norm_warm": {
+        "case": "cycles_mixed",
+        "arm": "norm_warm",
+        "alpha": 0.0,
+        "threshold": 0.03,
+        "eligible": true,
+        "validation_f1": 1.0,
+        "validation_ap": 1.0,
+        "upper_boundary": false
+      },
+      "raw_matched_warm": {
+        "case": "cycles_mixed",
+        "arm": "raw_matched_warm",
+        "alpha": 0.0,
+        "threshold": 0.03,
+        "eligible": true,
+        "validation_f1": 1.0,
+        "validation_ap": 1.0,
+        "upper_boundary": false
+      }
+    },
+    "cycles_single16": {
+      "baseline": {
+        "case": "cycles_single16",
+        "arm": "baseline",
+        "alpha": 0.0,
+        "threshold": 0.01,
+        "eligible": true,
+        "validation_f1": 1.0,
+        "validation_ap": 1.0,
+        "upper_boundary": false
+      },
+      "raw_warm": {
+        "case": "cycles_single16",
+        "arm": "raw_warm",
+        "alpha": 0.0,
+        "threshold": 0.01,
+        "eligible": true,
+        "validation_f1": 1.0,
+        "validation_ap": 1.0,
+        "upper_boundary": false
+      },
+      "norm_warm": {
+        "case": "cycles_single16",
+        "arm": "norm_warm",
+        "alpha": 0.0,
+        "threshold": 0.01,
+        "eligible": true,
+        "validation_f1": 1.0,
+        "validation_ap": 1.0,
+        "upper_boundary": false
+      },
+      "raw_matched_warm": {
+        "case": "cycles_single16",
+        "arm": "raw_matched_warm",
+        "alpha": 0.0,
+        "threshold": 0.01,
+        "eligible": true,
+        "validation_f1": 1.0,
+        "validation_ap": 1.0,
+        "upper_boundary": false
+      }
+    }
+  }
+}

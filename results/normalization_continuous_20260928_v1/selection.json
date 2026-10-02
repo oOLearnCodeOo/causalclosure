@@ -1,0 +1,191 @@
+{
+  "locked_before_test": true,
+  "selection": {
+    "chain": {
+      "bounded_wg": {
+        "alpha": 0.0,
+        "validation_ap": 0.6187115330808616,
+        "threshold": 0.05,
+        "validation_f1": 0.6223330999066292
+      },
+      "closure_raw": {
+        "alpha": 10.0,
+        "validation_ap": 0.6208300910029909,
+        "threshold": 0.05,
+        "validation_f1": 0.6223330999066292
+      },
+      "smnc": {
+        "alpha": 10.0,
+        "validation_ap": 0.6432642989454818,
+        "threshold": 0.1,
+        "validation_f1": 0.5642857142857143
+      }
+    },
+    "sparse_dag": {
+      "bounded_wg": {
+        "alpha": 0.0,
+        "validation_ap": 0.8554385627571103,
+        "threshold": 0.05,
+        "validation_f1": 0.8445816864295126
+      },
+      "closure_raw": {
+        "alpha": 0.1,
+        "validation_ap": 0.8693488570063587,
+        "threshold": 0.05,
+        "validation_f1": 0.8674344375431332
+      },
+      "smnc": {
+        "alpha": 1.0,
+        "validation_ap": 0.8664903921752081,
+        "threshold": 0.05,
+        "validation_f1": 0.8639053579270971
+      }
+    }
+  },
+  "validation_grid": [
+    {
+      "family": "chain",
+      "method": "bounded_wg",
+      "alpha": 0.0,
+      "eligible": true,
+      "count": 12,
+      "mean_validation_ap": 0.6187115330808616
+    },
+    {
+      "family": "chain",
+      "method": "closure_raw",
+      "alpha": 0.01,
+      "eligible": true,
+      "count": 12,
+      "mean_validation_ap": 0.6185376660315146
+    },
+    {
+      "family": "chain",
+      "method": "closure_raw",
+      "alpha": 0.1,
+      "eligible": true,
+      "count": 12,
+      "mean_validation_ap": 0.6206207931146416
+    },
+    {
+      "family": "chain",
+      "method": "closure_raw",
+      "alpha": 1.0,
+      "eligible": true,
+      "count": 12,
+      "mean_validation_ap": 0.6206207931146416
+    },
+    {
+      "family": "chain",
+      "method": "closure_raw",
+      "alpha": 10.0,
+      "eligible": true,
+      "count": 12,
+      "mean_validation_ap": 0.6208300910029909
+    },
+    {
+      "family": "chain",
+      "method": "smnc",
+      "alpha": 0.01,
+      "eligible": true,
+      "count": 12,
+      "mean_validation_ap": 0.6206562239536438
+    },
+    {
+      "family": "chain",
+      "method": "smnc",
+      "alpha": 0.1,
+      "eligible": true,
+      "count": 12,
+      "mean_validation_ap": 0.6195332337971574
+    },
+    {
+      "family": "chain",
+      "method": "smnc",
+      "alpha": 1.0,
+      "eligible": true,
+      "count": 12,
+      "mean_validation_ap": 0.6138623033470639
+    },
+    {
+      "family": "chain",
+      "method": "smnc",
+      "alpha": 10.0,
+      "eligible": true,
+      "count": 12,
+      "mean_validation_ap": 0.6432642989454818
+    },
+    {
+      "family": "sparse_dag",
+      "method": "bounded_wg",
+      "alpha": 0.0,
+      "eligible": true,
+      "count": 12,
+      "mean_validation_ap": 0.8554385627571103
+    },
+    {
+      "family": "sparse_dag",
+      "method": "closure_raw",
+      "alpha": 0.01,
+      "eligible": true,
+      "count": 12,
+      "mean_validation_ap": 0.8686797508850167
+    },
+    {
+      "family": "sparse_dag",
+      "method": "closure_raw",
+      "alpha": 0.1,
+      "eligible": true,
+      "count": 12,
+      "mean_validation_ap": 0.8693488570063587
+    },
+    {
+      "family": "sparse_dag",
+      "method": "closure_raw",
+      "alpha": 1.0,
+      "eligible": true,
+      "count": 12,
+      "mean_validation_ap": 0.8529479505104004
+    },
+    {
+      "family": "sparse_dag",
+      "method": "closure_raw",
+      "alpha": 10.0,
+      "eligible": true,
+      "count": 12,
+      "mean_validation_ap": 0.8554385627571103
+    },
+    {
+      "family": "sparse_dag",
+      "method": "smnc",
+      "alpha": 0.01,
+      "eligible": true,
+      "count": 12,
+      "mean_validation_ap": 0.8529479505104004
+    },
+    {
+      "family": "sparse_dag",
+      "method": "smnc",
+      "alpha": 0.1,
+      "eligible": true,
+      "count": 12,
+      "mean_validation_ap": 0.8550756730302892
+    },
+    {
+      "family": "sparse_dag",
+      "method": "smnc",
+      "alpha": 1.0,
+      "eligible": true,
+      "count": 12,
+      "mean_validation_ap": 0.8664903921752081
+    },
+    {
+      "family": "sparse_dag",
+      "method": "smnc",
+      "alpha": 10.0,
+      "eligible": true,
+      "count": 12,
+      "mean_validation_ap": 0.8247146395662982
+    }
+  ]
+}

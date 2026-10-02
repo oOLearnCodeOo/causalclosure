@@ -1,0 +1,11 @@
+{
+  "status": "complete",
+  "validation": 48,
+  "test": 32,
+  "failed": 0,
+  "changed_methods": [
+    "closure_raw"
+  ],
+  "upper_boundary_selected": true,
+  "selection_sha256": "1dda1c996069149b1258d73f3270e135095060f3a570b23e6e4b9c161082da01"
+}

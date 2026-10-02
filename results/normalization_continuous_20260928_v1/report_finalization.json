@@ -1,0 +1,44 @@
+{
+  "states": [
+    {
+      "status": "complete",
+      "validation": 216,
+      "test": 288,
+      "budget": 24,
+      "failed": 0,
+      "selection_sha256": "6319eee2dff35cae1cbaf996e9dce380356e0c4030829e8024268825d8256a2a"
+    },
+    {
+      "status": "complete",
+      "validation": 48,
+      "test": 32,
+      "failed": 0,
+      "changed_methods": [
+        "closure_raw"
+      ],
+      "upper_boundary_selected": true,
+      "selection_sha256": "1dda1c996069149b1258d73f3270e135095060f3a570b23e6e4b9c161082da01"
+    },
+    {
+      "status": "complete",
+      "budget": 4,
+      "failed": 0
+    }
+  ],
+  "fit_counts": {
+    "validation": 264,
+    "test": 320,
+    "budget": 28
+  },
+  "total_fits": 612,
+  "report_sha256": "be18db6466138cb37eb4cd9570eeb4e8bef43bb2042aad7621414bca4cce7cca",
+  "finalizer_sha256": "85b98bd34b209a670b5fa7b679bca24079a32fdffe4cfe0a8396b911dca7a1de",
+  "plots": [
+    "test_f1.png",
+    "paired_normalization_gain.png",
+    "test_skeleton_ap.png",
+    "test_directed_ap.png",
+    "validation_weight_sensitivity.png",
+    "cycle_gradient_probe.png"
+  ]
+}

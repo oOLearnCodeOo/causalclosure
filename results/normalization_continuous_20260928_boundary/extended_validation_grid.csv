@@ -1,0 +1,14 @@
+family,method,alpha,eligible,count,mean_validation_ap
+chain,bounded_wg,0.0,True,12,0.6187115330808616
+chain,closure_raw,0.01,True,12,0.6185376660315146
+chain,closure_raw,0.1,True,12,0.6206207931146416
+chain,closure_raw,1.0,True,12,0.6206207931146416
+chain,closure_raw,10.0,True,12,0.6208300910029909
+chain,closure_raw,100.0,True,12,0.6185016681093106
+chain,closure_raw,1000.0,True,12,0.6305819186742333
+chain,smnc,0.01,True,12,0.6206562239536438
+chain,smnc,0.1,True,12,0.6195332337971574
+chain,smnc,1.0,True,12,0.6138623033470639
+chain,smnc,10.0,True,12,0.6432642989454818
+chain,smnc,100.0,True,12,0.5937040935255221
+chain,smnc,1000.0,True,12,0.4506626451665265

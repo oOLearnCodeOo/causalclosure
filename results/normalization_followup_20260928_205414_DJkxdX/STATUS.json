@@ -1,0 +1,8 @@
+{
+  "status": "COMPLETE",
+  "actual_jobs": 22,
+  "failed_jobs": 0,
+  "elapsed_seconds": 10.623314142227173,
+  "selection_sha256": "39e42d9e4d54b56e00318f82b6bc082d5ce9e1687ce84ed15a27ee455c573724",
+  "smoke": true
+}

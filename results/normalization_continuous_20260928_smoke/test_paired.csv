@@ -1,0 +1,5 @@
+family,strength,seed,comparison,directed_ap_delta,skeleton_ap_delta,common_f1_delta
+chain,0.4,901,tuned_norm_minus_raw,0.0,0.0,-0.10989010989010983
+chain,0.4,901,tuned_norm_minus_baseline,0.014285714285714346,0.014285714285714346,-0.10989010989010983
+chain,0.4,901,tuned_raw_minus_baseline,0.014285714285714346,0.014285714285714346,0.0
+chain,0.4,901,anchor_norm_minus_raw,0.0,0.0,-0.10989010989010983

@@ -1,0 +1,9 @@
+family,strength,comparison,seeds,mean_delta_30000,mean_delta_90000
+chain,0.4,norm_minus_raw,2,0.0,0.0
+chain,0.4,norm_minus_baseline,2,0.0,0.0
+chain,0.1,norm_minus_raw,2,-0.43358452804851055,-0.44155173942267684
+chain,0.1,norm_minus_baseline,2,-0.4340165556982801,-0.4419837670724464
+sparse_dag,0.4,norm_minus_raw,2,0.013741097612065323,0.013741097612065323
+sparse_dag,0.4,norm_minus_baseline,2,0.013741097612065323,0.013741097612065323
+sparse_dag,0.1,norm_minus_raw,2,0.07424391939950725,-0.012729604361968128
+sparse_dag,0.1,norm_minus_baseline,2,-0.012729604361968128,-0.012729604361968128

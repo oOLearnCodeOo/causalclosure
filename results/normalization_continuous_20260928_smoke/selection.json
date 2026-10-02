@@ -1,0 +1,51 @@
+{
+  "locked_before_test": true,
+  "selection": {
+    "chain": {
+      "bounded_wg": {
+        "alpha": 0.0,
+        "validation_ap": 0.25958684172969887,
+        "threshold": 0.05,
+        "validation_f1": 0.3157894736842105
+      },
+      "closure_raw": {
+        "alpha": 0.1,
+        "validation_ap": 0.24969860071900887,
+        "threshold": 0.05,
+        "validation_f1": 0.3157894736842105
+      },
+      "smnc": {
+        "alpha": 0.1,
+        "validation_ap": 0.2602713612917694,
+        "threshold": 0.05,
+        "validation_f1": 0.3157894736842105
+      }
+    }
+  },
+  "validation_grid": [
+    {
+      "family": "chain",
+      "method": "bounded_wg",
+      "alpha": 0.0,
+      "eligible": true,
+      "count": 1,
+      "mean_validation_ap": 0.25958684172969887
+    },
+    {
+      "family": "chain",
+      "method": "closure_raw",
+      "alpha": 0.1,
+      "eligible": true,
+      "count": 1,
+      "mean_validation_ap": 0.24969860071900887
+    },
+    {
+      "family": "chain",
+      "method": "smnc",
+      "alpha": 0.1,
+      "eligible": true,
+      "count": 1,
+      "mean_validation_ap": 0.2602713612917694
+    }
+  ]
+}

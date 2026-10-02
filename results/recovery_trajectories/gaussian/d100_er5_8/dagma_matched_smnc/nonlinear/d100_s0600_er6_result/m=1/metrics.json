@@ -1,0 +1,68 @@
+{
+  "cfg_used": {
+    "T": 5,
+    "activation": "sigmoid",
+    "betas": [
+      0.99,
+      0.999
+    ],
+    "checkpoint": 1000,
+    "decoder_depth": 1,
+    "dtype": "float64",
+    "eps": 1e-08,
+    "hidden": 20,
+    "lambda1": 0.01,
+    "lambda2": 0.005,
+    "loss_fn": "log_mse",
+    "lr": 0.0002,
+    "max_iter": 10000,
+    "mu_factor": 0.1,
+    "mu_init": 0.3,
+    "s": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "threshold": 0.3,
+    "tol": 1e-06,
+    "warm_iter": 10000
+  },
+  "d": 100,
+  "dataset_path": "/scratch/sfeng51/uncertainty_proj/Reachability_Continuous/data_experiment/gauss_nonlinear/dag_data_d=100_s0=600_m=1_without_standardization_gauss_nonlinear.pt",
+  "dataset_sha256": "55d42e784d8cfe62fb17c9e09711ee4219d8ef6b3e640d401492e1e57301ce3c",
+  "er": 6,
+  "m": 1,
+  "manifest_sha256": "6bbc66b1ab0ca7c2cd318d9fa67ba413759de319403ebccb2d88cae5c4144e23",
+  "method": "dagma_nonlinear_matched_smnc",
+  "raw": {
+    "f1_dir": 0.909410729991205,
+    "fn_dir": 83,
+    "fp_dir": 20,
+    "is_dag": true,
+    "precision_dir": 0.962756052141527,
+    "pred_size_dir": 537,
+    "recall_dir": 0.8616666666666667,
+    "shd_directed_edgewise": 103,
+    "tp_dir": 517
+  },
+  "reference_path": "/scratch/sfeng51/SMNC_proj/results/smnc_nonlinear_rep_0809/no_order__mode=none__incmp=0__barrier=A__mu=0.3__muord=0__mucyc=0.1__lr=0.0002__gamma=1__tau=0.1__stau=0.1__hard=1__hidden=20/d100_s0600_er6_result/m=1/metrics.json",
+  "reference_sha256": "2fcac033bb36373967bc1397b17d688c0123dafaa4ca09e4774aeb32087a3a5a",
+  "result_sha256": "3b93ff8eca0fc2dc7d7c6572a998765b41f639142fbb979557e9f09f004a2c36",
+  "runtime_seconds": 2347.407529352233,
+  "s0": 600,
+  "seed": 2600,
+  "status": "success",
+  "topk": {
+    "f1_dir": 0.8983333333333333,
+    "fn_dir": 61,
+    "fp_dir": 61,
+    "is_dag": true,
+    "precision_dir": 0.8983333333333333,
+    "pred_size_dir": 600,
+    "recall_dir": 0.8983333333333333,
+    "shd_directed_edgewise": 122,
+    "tp_dir": 539
+  }
+}

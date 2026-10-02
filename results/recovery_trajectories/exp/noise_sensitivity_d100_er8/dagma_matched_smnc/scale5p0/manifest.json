@@ -1,0 +1,122 @@
+{
+  "config": {
+    "T": 5,
+    "activation": "sigmoid",
+    "betas": [
+      0.99,
+      0.999
+    ],
+    "checkpoint": 1000,
+    "decoder_depth": 1,
+    "dtype": "float64",
+    "eps": 1e-08,
+    "hidden": 20,
+    "lambda1": 0.01,
+    "lambda2": 0.005,
+    "loss_fn": "log_mse",
+    "lr": 0.0002,
+    "main_iter": 10000,
+    "mu_factor": 0.1,
+    "mu_init": 0.3,
+    "s": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "threshold": 0.3,
+    "tol": 1e-06,
+    "warm_iter": 10000
+  },
+  "datasets": [
+    {
+      "d": 100,
+      "er": 8,
+      "m": 1,
+      "path": "/scratch/sfeng51/SMNC_proj/data/synthetic/exp_d100_er8_noise_levels/scale5p0/exp_nonlinear/dag_data_d=100_s0=800_m=1_without_standardization_exp_nonlinear.pt",
+      "s0": 800,
+      "seed": 2800,
+      "sha256": "3dffac3ed28de0a9af208164c8f29672586c907c1e0793ec0890d2196428010d"
+    },
+    {
+      "d": 100,
+      "er": 8,
+      "m": 2,
+      "path": "/scratch/sfeng51/SMNC_proj/data/synthetic/exp_d100_er8_noise_levels/scale5p0/exp_nonlinear/dag_data_d=100_s0=800_m=2_without_standardization_exp_nonlinear.pt",
+      "s0": 800,
+      "seed": 3800,
+      "sha256": "1adb879bbaeb8103ab9fa639b4c8ddb7501b5fe3cfa99f27ec9f366c3a63c0f9"
+    },
+    {
+      "d": 100,
+      "er": 8,
+      "m": 3,
+      "path": "/scratch/sfeng51/SMNC_proj/data/synthetic/exp_d100_er8_noise_levels/scale5p0/exp_nonlinear/dag_data_d=100_s0=800_m=3_without_standardization_exp_nonlinear.pt",
+      "s0": 800,
+      "seed": 4800,
+      "sha256": "dfe2edc61160a5cc9dd19d7d1f042fe26e6b1c8c7d02c2dd620ee9193f625eda"
+    },
+    {
+      "d": 100,
+      "er": 8,
+      "m": 4,
+      "path": "/scratch/sfeng51/SMNC_proj/data/synthetic/exp_d100_er8_noise_levels/scale5p0/exp_nonlinear/dag_data_d=100_s0=800_m=4_without_standardization_exp_nonlinear.pt",
+      "s0": 800,
+      "seed": 5800,
+      "sha256": "679ede5cc12d71c7c6e2629082810c4f18f12cd032b27945894bc7f8e70ea65a"
+    },
+    {
+      "d": 100,
+      "er": 8,
+      "m": 5,
+      "path": "/scratch/sfeng51/SMNC_proj/data/synthetic/exp_d100_er8_noise_levels/scale5p0/exp_nonlinear/dag_data_d=100_s0=800_m=5_without_standardization_exp_nonlinear.pt",
+      "s0": 800,
+      "seed": 6800,
+      "sha256": "c1a733ed35f8bd8ff87a9004a99a5712666c769de7efcdd3359957dcc74831bd"
+    }
+  ],
+  "device": "cuda",
+  "family": "exp_nonlinear",
+  "method": "DAGMA nonlinear copied from uncertainty_proj/dagma/nonlinear.py",
+  "notes": {
+    "evaluation": "Same threshold 0.3 and oracle-sparsity top-k evaluation (k=800) as SMNC recovery runs.",
+    "implementation": "Uses copied uncertainty_proj/DAGMA nonlinear source in experiments/dagma_smnc_matched/vendor_uncertainty_dagma/; source hashes are recorded below.",
+    "loss": "DagmaNonlinear.log_mse_loss; no SMNC cycle or closure terms.",
+    "matched_to_smnc": [
+      "T",
+      "s",
+      "mu_init",
+      "mu_factor",
+      "warm_iter",
+      "main_iter",
+      "lr",
+      "hidden",
+      "decoder_depth",
+      "threshold"
+    ],
+    "mu_by_stage": [
+      0.3,
+      0.03,
+      0.003,
+      0.0003,
+      3e-05
+    ],
+    "regularization_mapping": "DAGMA lambda1=SMNC lambda_A_l1=0.01; DAGMA lambda2=SMNC lambda_dec_l2=0.005; penalties act on DAGMA's MLP weights, so this is a coefficient transfer rather than an identical penalty."
+  },
+  "reference_hashes": {
+    "/scratch/sfeng51/SMNC_proj/results/recovery_trajectories/exp/noise_sensitivity_d100_er8/references/nonlinear/d100_s0800_er8_result/m=1/metrics.json": "3e4bcfdb1622d11b7edf6a10de029522194dd68775a0163c781b2eb36f38d0e5",
+    "/scratch/sfeng51/SMNC_proj/results/recovery_trajectories/exp/noise_sensitivity_d100_er8/references/nonlinear/d100_s0800_er8_result/m=2/metrics.json": "fbbeedb120027a6013287dc11a03e7a8f78b6e5f3ba81986175aa9653583a3a7",
+    "/scratch/sfeng51/SMNC_proj/results/recovery_trajectories/exp/noise_sensitivity_d100_er8/references/nonlinear/d100_s0800_er8_result/m=3/metrics.json": "a423b60eefb74fdef7939f9265a814d90d01a72114776ff9527a5825c1d14b04",
+    "/scratch/sfeng51/SMNC_proj/results/recovery_trajectories/exp/noise_sensitivity_d100_er8/references/nonlinear/d100_s0800_er8_result/m=4/metrics.json": "2a764445836741c7f9593da19287023db59e7f04caa7a31a088a26d158e4b57b",
+    "/scratch/sfeng51/SMNC_proj/results/recovery_trajectories/exp/noise_sensitivity_d100_er8/references/nonlinear/d100_s0800_er8_result/m=5/metrics.json": "b2e8861eef203e81d5f14439bad98046ed474e883cb7d476e74053a3a4d8a683"
+  },
+  "scale": "5p0",
+  "source_hashes": {
+    "/scratch/sfeng51/SMNC_proj/experiments/dagma_smnc_matched/run_exp_nonlinear.py": "d4497753cca617305fb7aeceae77d0e5a1a961ba2a58ee83915e6e2abbacd861",
+    "/scratch/sfeng51/SMNC_proj/experiments/dagma_smnc_matched/vendor_uncertainty_dagma/locally_connected.py": "04c7be56f2fd4050b5018734d73e3da3270064e579aa72e13ccf93902e96e621",
+    "/scratch/sfeng51/SMNC_proj/experiments/dagma_smnc_matched/vendor_uncertainty_dagma/nonlinear.py": "25226e9b8a86f0b315d21f66d127b457417457d4f73267ef4593a3c6c6b8415c",
+    "/scratch/sfeng51/SMNC_proj/experiments/dagma_smnc_matched/vendor_uncertainty_dagma/utils.py": "b6479ed893da82143e51ec33d5046595e221f7b38fcd96b470b2874367a456d3",
+    "/scratch/sfeng51/SMNC_proj/experiments/dagma_smnc_matched/vendor_uncertainty_dagma/utils_new.py": "083df2dc2155abb671e8cfecee8a44267920ae29c04fe8361e4ba1abd2bb063f"
+  }
+}

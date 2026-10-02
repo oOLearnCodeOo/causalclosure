@@ -1,0 +1,3 @@
+scale,method,view,n_expected,n_success,n_failed,n_pending,shd_directed_edgewise_mean,shd_directed_edgewise_std,f1_dir_mean,f1_dir_std,is_dag_mean,is_dag_std
+scale4p0,dagma_nonlinear,raw,5,5,0,0,660.2,13.103434664239753,0.30541577319654634,0.01757687779877738,1.0,0.0
+scale4p0,dagma_nonlinear,topk,5,5,0,0,305.6,28.22764602300376,0.8089999999999999,0.017642278764377385,0.2,0.44721359549995804

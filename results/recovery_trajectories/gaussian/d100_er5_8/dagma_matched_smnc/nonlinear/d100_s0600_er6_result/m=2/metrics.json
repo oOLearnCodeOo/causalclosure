@@ -1,0 +1,68 @@
+{
+  "cfg_used": {
+    "T": 5,
+    "activation": "sigmoid",
+    "betas": [
+      0.99,
+      0.999
+    ],
+    "checkpoint": 1000,
+    "decoder_depth": 1,
+    "dtype": "float64",
+    "eps": 1e-08,
+    "hidden": 20,
+    "lambda1": 0.01,
+    "lambda2": 0.005,
+    "loss_fn": "log_mse",
+    "lr": 0.0002,
+    "max_iter": 10000,
+    "mu_factor": 0.1,
+    "mu_init": 0.3,
+    "s": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "threshold": 0.3,
+    "tol": 1e-06,
+    "warm_iter": 10000
+  },
+  "d": 100,
+  "dataset_path": "/scratch/sfeng51/uncertainty_proj/Reachability_Continuous/data_experiment/gauss_nonlinear/dag_data_d=100_s0=600_m=2_without_standardization_gauss_nonlinear.pt",
+  "dataset_sha256": "34862c725fb36d323f918c167a36c342d086239b0e2b6fd42694b943798ea23a",
+  "er": 6,
+  "m": 2,
+  "manifest_sha256": "6bbc66b1ab0ca7c2cd318d9fa67ba413759de319403ebccb2d88cae5c4144e23",
+  "method": "dagma_nonlinear_matched_smnc",
+  "raw": {
+    "f1_dir": 0.8863232682060391,
+    "fn_dir": 101,
+    "fp_dir": 27,
+    "is_dag": true,
+    "precision_dir": 0.9486692015209125,
+    "pred_size_dir": 526,
+    "recall_dir": 0.8316666666666667,
+    "shd_directed_edgewise": 128,
+    "tp_dir": 499
+  },
+  "reference_path": "/scratch/sfeng51/SMNC_proj/results/smnc_nonlinear_rep_0809/no_order__mode=none__incmp=0__barrier=A__mu=0.3__muord=0__mucyc=0.1__lr=0.0002__gamma=1__tau=0.1__stau=0.1__hard=1__hidden=20/d100_s0600_er6_result/m=2/metrics.json",
+  "reference_sha256": "927908c1f20b7cc9d2d34bdbd86ce509f7ed14d590221d3d812f6d4a57eb4003",
+  "result_sha256": "fbce0952cd1ef902b4ae69c65abec1f5921b0dabdfc41e39a406be932fef1ff2",
+  "runtime_seconds": 2302.7786062173545,
+  "s0": 600,
+  "seed": 3600,
+  "status": "success",
+  "topk": {
+    "f1_dir": 0.8716666666666667,
+    "fn_dir": 77,
+    "fp_dir": 77,
+    "is_dag": true,
+    "precision_dir": 0.8716666666666667,
+    "pred_size_dir": 600,
+    "recall_dir": 0.8716666666666667,
+    "shd_directed_edgewise": 154,
+    "tp_dir": 523
+  }
+}

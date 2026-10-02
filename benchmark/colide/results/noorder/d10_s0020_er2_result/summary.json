@@ -1,0 +1,232 @@
+{
+  "method": "CoLiDE-EV",
+  "variant": "ev",
+  "d": 10,
+  "s0": 20,
+  "er": 2,
+  "n_datasets": 5,
+  "raw": {
+    "f1": {
+      "mean": 0.9948717948717949,
+      "std": 0.010256410256410265,
+      "n": 5
+    },
+    "f1_dir": {
+      "mean": 0.9948717948717949,
+      "std": 0.010256410256410265,
+      "n": 5
+    },
+    "fdr_dir": {
+      "mean": 0.0,
+      "std": 0.0,
+      "n": 5
+    },
+    "fn": {
+      "mean": 0.2,
+      "std": 0.4,
+      "n": 5
+    },
+    "fn_dir": {
+      "mean": 0.2,
+      "std": 0.4,
+      "n": 5
+    },
+    "fp": {
+      "mean": 0.0,
+      "std": 0.0,
+      "n": 5
+    },
+    "fp_dir": {
+      "mean": 0.0,
+      "std": 0.0,
+      "n": 5
+    },
+    "fpr_dir": {
+      "mean": 0.0,
+      "std": 0.0,
+      "n": 5
+    },
+    "is_dag": {
+      "mean": 1.0,
+      "std": 0.0,
+      "n": 5
+    },
+    "prec_dir": {
+      "mean": 1.0,
+      "std": 0.0,
+      "n": 5
+    },
+    "precision": {
+      "mean": 1.0,
+      "std": 0.0,
+      "n": 5
+    },
+    "pred_size_dir": {
+      "mean": 19.8,
+      "std": 0.39999999999999997,
+      "n": 5
+    },
+    "pred_size_und": {
+      "mean": 19.8,
+      "std": 0.39999999999999997,
+      "n": 5
+    },
+    "rec_dir": {
+      "mean": 0.99,
+      "std": 0.020000000000000018,
+      "n": 5
+    },
+    "recall": {
+      "mean": 0.99,
+      "std": 0.020000000000000018,
+      "n": 5
+    },
+    "reversed": {
+      "mean": 0.0,
+      "std": 0.0,
+      "n": 5
+    },
+    "shd_directed_edgewise": {
+      "mean": 0.2,
+      "std": 0.4,
+      "n": 5
+    },
+    "shd_structural": {
+      "mean": 0.2,
+      "std": 0.4,
+      "n": 5
+    },
+    "tn_dir": {
+      "mean": 70.0,
+      "std": 0.0,
+      "n": 5
+    },
+    "tp": {
+      "mean": 19.8,
+      "std": 0.39999999999999997,
+      "n": 5
+    },
+    "tp_dir": {
+      "mean": 19.8,
+      "std": 0.39999999999999997,
+      "n": 5
+    },
+    "tpr_dir": {
+      "mean": 0.99,
+      "std": 0.020000000000000018,
+      "n": 5
+    }
+  },
+  "topk": {
+    "f1": {
+      "mean": 1.0,
+      "std": 0.0,
+      "n": 5
+    },
+    "f1_dir": {
+      "mean": 1.0,
+      "std": 0.0,
+      "n": 5
+    },
+    "fdr_dir": {
+      "mean": 0.0,
+      "std": 0.0,
+      "n": 5
+    },
+    "fn": {
+      "mean": 0.0,
+      "std": 0.0,
+      "n": 5
+    },
+    "fn_dir": {
+      "mean": 0.0,
+      "std": 0.0,
+      "n": 5
+    },
+    "fp": {
+      "mean": 0.0,
+      "std": 0.0,
+      "n": 5
+    },
+    "fp_dir": {
+      "mean": 0.0,
+      "std": 0.0,
+      "n": 5
+    },
+    "fpr_dir": {
+      "mean": 0.0,
+      "std": 0.0,
+      "n": 5
+    },
+    "is_dag": {
+      "mean": 1.0,
+      "std": 0.0,
+      "n": 5
+    },
+    "prec_dir": {
+      "mean": 1.0,
+      "std": 0.0,
+      "n": 5
+    },
+    "precision": {
+      "mean": 1.0,
+      "std": 0.0,
+      "n": 5
+    },
+    "pred_size_dir": {
+      "mean": 20.0,
+      "std": 0.0,
+      "n": 5
+    },
+    "pred_size_und": {
+      "mean": 20.0,
+      "std": 0.0,
+      "n": 5
+    },
+    "rec_dir": {
+      "mean": 1.0,
+      "std": 0.0,
+      "n": 5
+    },
+    "recall": {
+      "mean": 1.0,
+      "std": 0.0,
+      "n": 5
+    },
+    "reversed": {
+      "mean": 0.0,
+      "std": 0.0,
+      "n": 5
+    },
+    "shd_directed_edgewise": {
+      "mean": 0.0,
+      "std": 0.0,
+      "n": 5
+    },
+    "shd_structural": {
+      "mean": 0.0,
+      "std": 0.0,
+      "n": 5
+    },
+    "tn_dir": {
+      "mean": 70.0,
+      "std": 0.0,
+      "n": 5
+    },
+    "tp": {
+      "mean": 20.0,
+      "std": 0.0,
+      "n": 5
+    },
+    "tp_dir": {
+      "mean": 20.0,
+      "std": 0.0,
+      "n": 5
+    },
+    "tpr_dir": {
+      "mean": 1.0,
+      "std": 0.0,
+      "n": 5
+    }
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "d": 60,
+  "er": 8,
+  "num_m_found": 5,
+  "num_m_expected": 5,
+  "cfg_by_m": {
+    "1": {
+      "method": "dagma_linear",
+      "loss_type": "l2",
+      "dtype": "float64",
+      "verbose": false,
+      "lambda1": 0.01,
+      "w_threshold": 0.1,
+      "lr": 0.005,
+      "warm_iter": 20000,
+      "max_iter": 10000,
+      "T": 5,
+      "mu_init": 10.0,
+      "mu_factor": 0.1,
+      "s": [
+        1.0,
+        0.9,
+        0.8,
+        0.7,
+        0.6
+      ],
+      "checkpoint": 1000,
+      "beta_1": 0.99,
+      "beta_2": 0.999
+    },
+    "2": {
+      "method": "dagma_linear",
+      "loss_type": "l2",
+      "dtype": "float64",
+      "verbose": false,
+      "lambda1": 0.01,
+      "w_threshold": 0.1,
+      "lr": 0.005,
+      "warm_iter": 20000,
+      "max_iter": 10000,
+      "T": 5,
+      "mu_init": 0.3,
+      "mu_factor": 0.1,
+      "s": [
+        1.0,
+        0.9,
+        0.8,
+        0.7,
+        0.6
+      ],
+      "checkpoint": 1000,
+      "beta_1": 0.99,
+      "beta_2": 0.999
+    },
+    "3": {
+      "method": "dagma_linear",
+      "loss_type": "l2",
+      "dtype": "float64",
+      "verbose": false,
+      "lambda1": 0.012,
+      "w_threshold": 0.1,
+      "lr": 0.005,
+      "warm_iter": 20000,
+      "max_iter": 10000,
+      "T": 5,
+      "mu_init": 10.0,
+      "mu_factor": 0.1,
+      "s": [
+        1.0,
+        0.9,
+        0.8,
+        0.7,
+        0.6
+      ],
+      "checkpoint": 1000,
+      "beta_1": 0.99,
+      "beta_2": 0.999
+    },
+    "4": {
+      "method": "dagma_linear",
+      "loss_type": "l2",
+      "dtype": "float64",
+      "verbose": false,
+      "lambda1": 0.0125,
+      "w_threshold": 0.1,
+      "lr": 0.005,
+      "warm_iter": 20000,
+      "max_iter": 10000,
+      "T": 5,
+      "mu_init": 0.3,
+      "mu_factor": 0.1,
+      "s": [
+        1.0,
+        0.9,
+        0.8,
+        0.7,
+        0.6
+      ],
+      "checkpoint": 1000,
+      "beta_1": 0.99,
+      "beta_2": 0.999
+    },
+    "5": {
+      "method": "dagma_linear",
+      "loss_type": "l2",
+      "dtype": "float64",
+      "verbose": false,
+      "lambda1": 0.0125,
+      "w_threshold": 0.1,
+      "lr": 0.005,
+      "warm_iter": 20000,
+      "max_iter": 10000,
+      "T": 5,
+      "mu_init": 10.0,
+      "mu_factor": 0.1,
+      "s": [
+        1.0,
+        0.9,
+        0.8,
+        0.7,
+        0.6
+      ],
+      "checkpoint": 1000,
+      "beta_1": 0.99,
+      "beta_2": 0.999
+    }
+  },
+  "raw_mean": {
+    "f1": 0.8058423649228542,
+    "f1_dir": 0.7897079621151877,
+    "shd_structural": 246.8,
+    "shd_directed_edgewise": 256.2,
+    "prec_dir": 0.6798410872922906,
+    "rec_dir": 0.9529166666666647
+  },
+  "topk_mean": {
+    "f1": 0.881249999999498,
+    "f1_dir": 0.871249999999498,
+    "shd_structural": 118.8,
+    "shd_directed_edgewise": 123.6,
+    "prec_dir": 0.8712499999999981,
+    "rec_dir": 0.8712499999999981
+  }
+}

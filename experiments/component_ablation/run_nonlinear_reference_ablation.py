@@ -58,8 +58,10 @@ def derive_config(reference: dict[str, Any], variant: str):
     canonical(reference)  # reject NaN/Inf in actual training settings, not optional metrics
     if variant not in VARIANTS:
         raise ValueError(f"Unknown nonlinear intervention: {variant}")
-    if float(reference["mu_order"]) != 0 or reference["barrier_on"] != "A":
-        raise ValueError("Reference must be cue-free with barrier_on=A")
+    # Historical mu_order may be nonzero even when no order cues were used.
+    # Discovery verifies cue absence; preserve the original coefficient.
+    if reference["barrier_on"] != "A":
+        raise ValueError("Reference must use barrier_on=A")
     if reference["order_edge_detach"] is not False:
         raise ValueError("Detached closure has no training gradient; refusing this reference")
     if float(reference["smnc_gamma"]) != 1 or float(reference["mu_cycle"]) <= 0:
@@ -111,7 +113,13 @@ def discover(args: argparse.Namespace) -> list[dict[str, Any]]:
             raise ValueError(f"Reference did not succeed: {path}")
         if payload.get("used_order") is not False or payload.get("order_mode") != "none":
             raise ValueError(f"Reference must explicitly record used_order=false, order_mode=none: {path}")
-        if payload.get("dataset_order_mode") != "none" or payload.get("order_source", "none") != "none":
+        # Historical no-order runs may retain dataset_order_mode="legacy" in
+        # metadata. The original runner ignores legacy cues when order_mode is
+        # "none"; still reject any evidence that a cue was actually used.
+        if (payload.get("dataset_order_mode") not in ("none", "legacy")
+                or payload.get("order_source", "none") != "none"
+                or payload.get("order_value") is not None
+                or payload.get("ord_stats") not in (None, {})):
             raise ValueError(f"Reference contains order/cue metadata: {path}")
         reference = payload.get("cfg_used")
         if not isinstance(reference, dict):

@@ -65,9 +65,10 @@ def args_for(reference, out, *extra):
 
 @pytest.mark.parametrize('variant,field', [('no_cycle','mu_cycle'),('closure_raw','smnc_gamma'),('smnc',None)])
 def test_only_expected_field_changes(variant, field):
-    ref = asdict(config())
+    ref = asdict(config(mu_order=1.))
     cfg, used, changed = replay.derive_config(ref, variant)
     assert set(changed) == ({field} if field else set())
+    assert used['mu_order'] == 1.
     assert used['hard_forbid_direct_from_order'] is True  # inert flag must NOT be rewritten
     assert used['cycle_scales'] == ref['cycle_scales']
     assert used['smnc_logit_clip'] == 50.
@@ -76,13 +77,12 @@ def test_only_expected_field_changes(variant, field):
             assert replay.canonical(ref[name]) == used[name]
 
 
-@pytest.mark.parametrize('bad', ['schema','linear','gamma','mu_order','detach','zero_cycle','nan'])
+@pytest.mark.parametrize('bad', ['schema','linear','gamma','detach','zero_cycle','nan'])
 def test_invalid_training_reference_rejected(bad):
     r = asdict(config())
     if bad == 'schema': r.pop('head_dtype')
     if bad == 'linear': r['lambda1'] = r.pop('lambda_A_l1')
     if bad == 'gamma': r['smnc_gamma'] = 0
-    if bad == 'mu_order': r['mu_order'] = 1
     if bad == 'detach': r['order_edge_detach'] = True
     if bad == 'zero_cycle': r['mu_cycle'] = 0
     if bad == 'nan': r['lr'] = float('nan')
@@ -98,6 +98,19 @@ def test_per_sample_settings_and_optional_nan_metadata(reference, tmp_path):
     assert [t['cfg_reference']['lambda_A_l1'] for t in tasks] == [.001,.002]
     assert all(t['reference_raw']['forbidden_direct_edge_rate'] is None for t in tasks)
     replay.canonical(tasks)
+
+
+def test_inert_legacy_order_metadata_accepted_but_active_cues_rejected(reference, tmp_path):
+    p = next(reference.rglob('metrics.json'))
+    value = json.loads(p.read_text())
+    value.update(dataset_order_mode='legacy', order_value=None, ord_stats={})
+    p.write_text(json.dumps(value))
+    args = replay.parse(args_for(reference, tmp_path/'out'))
+    assert len(replay.discover(args)) == 2
+    value['order_source'] = 'dataset_legacy'
+    p.write_text(json.dumps(value))
+    with pytest.raises(ValueError, match='order/cue metadata'):
+        replay.discover(args)
 
 
 def test_duplicate_and_active_cues_rejected(reference, tmp_path):

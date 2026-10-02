@@ -1,0 +1,46 @@
+{
+  "snapshot_utc": "2026-10-02T21:54:01.023564+00:00",
+  "source_root": "/scratch/sfeng51/SMNC_proj",
+  "excluded_local_backup": "CausalClosure/",
+  "result_status_counts": {
+    "results/smnc_rep_0807_per_m_lambda": {
+      "recorded": 305
+    },
+    "results/smnc_nonlinear_rep_0809": {
+      "recorded": 305
+    },
+    "results/dagma_linear_er8_smnc_matched_hparams_20260929": {
+      "recorded": 45
+    },
+    "results/recovery_trajectories/gaussian/d100_er5_8/dagma_matched_smnc": {
+      "success": 40
+    },
+    "results/recovery_trajectories/exp/d100_er8_m1_5": {
+      "success": 29,
+      "running": 1
+    },
+    "results/recovery_trajectories/exp/noise_sensitivity_d100_er8": {
+      "success": 210
+    },
+    "benchmark/golem/golem_results": {
+      "recorded": 305
+    },
+    "benchmark/colide/results": {
+      "recorded": 610
+    },
+    "benchmark/dagrad/results": {
+      "recorded": 611
+    },
+    "benchmark/dagma/results_nonlinear": {
+      "recorded": 305
+    },
+    "benchmark/dagma/results": {
+      "recorded": 305
+    },
+    "benchmark/cosmo-method/cosmo-main/cosmo_results": {
+      "recorded": 610
+    }
+  },
+  "selected_files": 4673,
+  "oversize_excluded": []
+}

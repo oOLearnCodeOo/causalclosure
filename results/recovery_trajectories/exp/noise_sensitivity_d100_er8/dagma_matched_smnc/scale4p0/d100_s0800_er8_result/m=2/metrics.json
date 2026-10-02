@@ -1,0 +1,66 @@
+{
+  "config": {
+    "T": 5,
+    "activation": "sigmoid",
+    "betas": [
+      0.99,
+      0.999
+    ],
+    "checkpoint": 1000,
+    "decoder_depth": 1,
+    "dtype": "float64",
+    "eps": 1e-08,
+    "hidden": 20,
+    "lambda1": 0.01,
+    "lambda2": 0.005,
+    "loss_fn": "log_mse",
+    "lr": 0.0002,
+    "main_iter": 10000,
+    "mu_factor": 0.1,
+    "mu_init": 0.3,
+    "s": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "threshold": 0.3,
+    "tol": 1e-06,
+    "warm_iter": 10000
+  },
+  "d": 100,
+  "dataset_path": "/scratch/sfeng51/SMNC_proj/data/synthetic/exp_d100_er8_noise_levels/scale4p0/exp_nonlinear/dag_data_d=100_s0=800_m=2_without_standardization_exp_nonlinear.pt",
+  "dataset_sha256": "bfe9a88733764ca74d4a30653fdb86a8a4b676ee5357e8723b077e1198337b6d",
+  "er": 8,
+  "m": 2,
+  "manifest_sha256": "79bdc30e0fe297212bd24f1e66435575020d0c64086137f3b92914ec3bffb168",
+  "method": "dagma_nonlinear",
+  "raw": {
+    "f1_dir": 0.2760084925690021,
+    "fn_dir": 670,
+    "fp_dir": 12,
+    "is_dag": true,
+    "precision_dir": 0.9154929577464789,
+    "pred_size_dir": 142,
+    "recall_dir": 0.1625,
+    "shd_directed_edgewise": 682,
+    "tp_dir": 130
+  },
+  "result_sha256": "ca823c30fa0d46db17704c5a008701586761845c36d1f0e5a04edada045a7fc9",
+  "runtime_seconds": 2328.0351183600724,
+  "s0": 800,
+  "seed": 3800,
+  "status": "success",
+  "topk": {
+    "f1_dir": 0.78375,
+    "fn_dir": 173,
+    "fp_dir": 173,
+    "is_dag": false,
+    "precision_dir": 0.78375,
+    "pred_size_dir": 800,
+    "recall_dir": 0.78375,
+    "shd_directed_edgewise": 346,
+    "tp_dir": 627
+  }
+}

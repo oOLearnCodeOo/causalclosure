@@ -1,0 +1,68 @@
+{
+  "cfg_used": {
+    "T": 5,
+    "activation": "sigmoid",
+    "betas": [
+      0.99,
+      0.999
+    ],
+    "checkpoint": 1000,
+    "decoder_depth": 1,
+    "dtype": "float64",
+    "eps": 1e-08,
+    "hidden": 20,
+    "lambda1": 0.01,
+    "lambda2": 0.005,
+    "loss_fn": "log_mse",
+    "lr": 0.0002,
+    "max_iter": 10000,
+    "mu_factor": 0.1,
+    "mu_init": 0.3,
+    "s": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "threshold": 0.3,
+    "tol": 1e-06,
+    "warm_iter": 10000
+  },
+  "d": 100,
+  "dataset_path": "/scratch/sfeng51/uncertainty_proj/Reachability_Continuous/data_experiment/gauss_nonlinear/dag_data_d=100_s0=700_m=4_without_standardization_gauss_nonlinear.pt",
+  "dataset_sha256": "0a0d2a908b1d209ab58c7529b809c4efb45167b54d97e17f3787ee7d7771fad3",
+  "er": 7,
+  "m": 4,
+  "manifest_sha256": "6bbc66b1ab0ca7c2cd318d9fa67ba413759de319403ebccb2d88cae5c4144e23",
+  "method": "dagma_nonlinear_matched_smnc",
+  "raw": {
+    "f1_dir": 0.8883792048929664,
+    "fn_dir": 119,
+    "fp_dir": 27,
+    "is_dag": true,
+    "precision_dir": 0.9555921052631579,
+    "pred_size_dir": 608,
+    "recall_dir": 0.83,
+    "shd_directed_edgewise": 146,
+    "tp_dir": 581
+  },
+  "reference_path": "/scratch/sfeng51/SMNC_proj/results/smnc_nonlinear_rep_0809/no_order__mode=none__incmp=0__barrier=A__mu=0.3__muord=0__mucyc=0.1__lr=0.0002__gamma=1__tau=0.1__stau=0.1__hard=1__hidden=20/d100_s0700_er7_result/m=4/metrics.json",
+  "reference_sha256": "30f59d8e5ebd210ca3b8e08d3e24ced8a4e7dc8c5ef5bbd88e7ab1b2cf65efd0",
+  "result_sha256": "8db50f3c1451a8333bc08b066d36895ae97922617f371f6bc41d41a29d7d60ea",
+  "runtime_seconds": 2338.1343819983304,
+  "s0": 700,
+  "seed": 5700,
+  "status": "success",
+  "topk": {
+    "f1_dir": 0.8928571428571429,
+    "fn_dir": 75,
+    "fp_dir": 75,
+    "is_dag": true,
+    "precision_dir": 0.8928571428571429,
+    "pred_size_dir": 700,
+    "recall_dir": 0.8928571428571429,
+    "shd_directed_edgewise": 150,
+    "tp_dir": 625
+  }
+}

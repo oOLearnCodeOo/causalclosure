@@ -27,8 +27,13 @@ cycle_scales、head dtype、gamma 之外的温度、sqrt epsilon、logit clip、
 也不换成另一种实现。不支持 CLI 的固定训练超参数覆盖。
 
 参考的 `hard_forbid_direct_from_order=True` 可以保留：在明确 `used_order=false`、
-`order_mode=none`、`dataset_order_mode=none` 且不传 cues 时，该开关不产生 hard mask。
+`order_mode=none` 且不传 cues 时，该开关不产生 hard mask。历史结果的
+`dataset_order_mode=legacy` 也可接受，但必须同时记录 `order_source=none`、
+空 `order_value` 与空 `ord_stats`；原 runner 在 `order_mode=none` 时不读取 legacy cues。
 程序不为了让目录名好看而改这个字段，也不会把数据内的 cues 传入 fit。
+
+旧结果中部分样本的 `cfg_used.mu_order=1`，但没有实际 order cues；回放保留此
+逐样本系数。原 solver 收到空监督时 order loss 为 0，不需改写配置。
 
 ## 更新与检查
 

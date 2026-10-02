@@ -1,0 +1,431 @@
+{
+  "results": [
+    {
+      "mode": "ev",
+      "d": 10,
+      "s0": 20,
+      "er": 2,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d10_s020_er2_result"
+    },
+    {
+      "mode": "ev",
+      "d": 10,
+      "s0": 40,
+      "er": 4,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d10_s040_er4_result"
+    },
+    {
+      "mode": "ev",
+      "d": 15,
+      "s0": 30,
+      "er": 2,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d15_s030_er2_result"
+    },
+    {
+      "mode": "ev",
+      "d": 15,
+      "s0": 60,
+      "er": 4,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d15_s060_er4_result"
+    },
+    {
+      "mode": "ev",
+      "d": 15,
+      "s0": 75,
+      "er": 5,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d15_s075_er5_result"
+    },
+    {
+      "mode": "ev",
+      "d": 15,
+      "s0": 90,
+      "er": 6,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d15_s090_er6_result"
+    },
+    {
+      "mode": "ev",
+      "d": 15,
+      "s0": 105,
+      "er": 7,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d15_s0105_er7_result"
+    },
+    {
+      "mode": "ev",
+      "d": 20,
+      "s0": 40,
+      "er": 2,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d20_s040_er2_result"
+    },
+    {
+      "mode": "ev",
+      "d": 20,
+      "s0": 80,
+      "er": 4,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d20_s080_er4_result"
+    },
+    {
+      "mode": "ev",
+      "d": 20,
+      "s0": 100,
+      "er": 5,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d20_s0100_er5_result"
+    },
+    {
+      "mode": "ev",
+      "d": 20,
+      "s0": 120,
+      "er": 6,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d20_s0120_er6_result"
+    },
+    {
+      "mode": "ev",
+      "d": 20,
+      "s0": 140,
+      "er": 7,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d20_s0140_er7_result"
+    },
+    {
+      "mode": "ev",
+      "d": 20,
+      "s0": 160,
+      "er": 8,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d20_s0160_er8_result"
+    },
+    {
+      "mode": "ev",
+      "d": 30,
+      "s0": 60,
+      "er": 2,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d30_s060_er2_result"
+    },
+    {
+      "mode": "ev",
+      "d": 30,
+      "s0": 120,
+      "er": 4,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d30_s0120_er4_result"
+    },
+    {
+      "mode": "ev",
+      "d": 30,
+      "s0": 150,
+      "er": 5,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d30_s0150_er5_result"
+    },
+    {
+      "mode": "ev",
+      "d": 30,
+      "s0": 180,
+      "er": 6,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d30_s0180_er6_result"
+    },
+    {
+      "mode": "ev",
+      "d": 30,
+      "s0": 210,
+      "er": 7,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d30_s0210_er7_result"
+    },
+    {
+      "mode": "ev",
+      "d": 30,
+      "s0": 240,
+      "er": 8,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d30_s0240_er8_result"
+    },
+    {
+      "mode": "ev",
+      "d": 40,
+      "s0": 80,
+      "er": 2,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d40_s080_er2_result"
+    },
+    {
+      "mode": "ev",
+      "d": 40,
+      "s0": 160,
+      "er": 4,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d40_s0160_er4_result"
+    },
+    {
+      "mode": "ev",
+      "d": 40,
+      "s0": 200,
+      "er": 5,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d40_s0200_er5_result"
+    },
+    {
+      "mode": "ev",
+      "d": 40,
+      "s0": 240,
+      "er": 6,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d40_s0240_er6_result"
+    },
+    {
+      "mode": "ev",
+      "d": 40,
+      "s0": 280,
+      "er": 7,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d40_s0280_er7_result"
+    },
+    {
+      "mode": "ev",
+      "d": 40,
+      "s0": 320,
+      "er": 8,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d40_s0320_er8_result"
+    },
+    {
+      "mode": "ev",
+      "d": 50,
+      "s0": 100,
+      "er": 2,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d50_s0100_er2_result"
+    },
+    {
+      "mode": "ev",
+      "d": 50,
+      "s0": 200,
+      "er": 4,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d50_s0200_er4_result"
+    },
+    {
+      "mode": "ev",
+      "d": 50,
+      "s0": 250,
+      "er": 5,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d50_s0250_er5_result"
+    },
+    {
+      "mode": "ev",
+      "d": 50,
+      "s0": 300,
+      "er": 6,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d50_s0300_er6_result"
+    },
+    {
+      "mode": "ev",
+      "d": 50,
+      "s0": 350,
+      "er": 7,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d50_s0350_er7_result"
+    },
+    {
+      "mode": "ev",
+      "d": 50,
+      "s0": 400,
+      "er": 8,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d50_s0400_er8_result"
+    },
+    {
+      "mode": "ev",
+      "d": 60,
+      "s0": 120,
+      "er": 2,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d60_s0120_er2_result"
+    },
+    {
+      "mode": "ev",
+      "d": 60,
+      "s0": 240,
+      "er": 4,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d60_s0240_er4_result"
+    },
+    {
+      "mode": "ev",
+      "d": 60,
+      "s0": 300,
+      "er": 5,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d60_s0300_er5_result"
+    },
+    {
+      "mode": "ev",
+      "d": 60,
+      "s0": 360,
+      "er": 6,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d60_s0360_er6_result"
+    },
+    {
+      "mode": "ev",
+      "d": 60,
+      "s0": 420,
+      "er": 7,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d60_s0420_er7_result"
+    },
+    {
+      "mode": "ev",
+      "d": 60,
+      "s0": 480,
+      "er": 8,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d60_s0480_er8_result"
+    },
+    {
+      "mode": "ev",
+      "d": 70,
+      "s0": 140,
+      "er": 2,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d70_s0140_er2_result"
+    },
+    {
+      "mode": "ev",
+      "d": 70,
+      "s0": 280,
+      "er": 4,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d70_s0280_er4_result"
+    },
+    {
+      "mode": "ev",
+      "d": 70,
+      "s0": 350,
+      "er": 5,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d70_s0350_er5_result"
+    },
+    {
+      "mode": "ev",
+      "d": 70,
+      "s0": 420,
+      "er": 6,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d70_s0420_er6_result"
+    },
+    {
+      "mode": "ev",
+      "d": 70,
+      "s0": 490,
+      "er": 7,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d70_s0490_er7_result"
+    },
+    {
+      "mode": "ev",
+      "d": 70,
+      "s0": 560,
+      "er": 8,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d70_s0560_er8_result"
+    },
+    {
+      "mode": "ev",
+      "d": 80,
+      "s0": 160,
+      "er": 2,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d80_s0160_er2_result"
+    },
+    {
+      "mode": "ev",
+      "d": 80,
+      "s0": 320,
+      "er": 4,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d80_s0320_er4_result"
+    },
+    {
+      "mode": "ev",
+      "d": 80,
+      "s0": 400,
+      "er": 5,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d80_s0400_er5_result"
+    },
+    {
+      "mode": "ev",
+      "d": 80,
+      "s0": 480,
+      "er": 6,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d80_s0480_er6_result"
+    },
+    {
+      "mode": "ev",
+      "d": 80,
+      "s0": 560,
+      "er": 7,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d80_s0560_er7_result"
+    },
+    {
+      "mode": "ev",
+      "d": 80,
+      "s0": 640,
+      "er": 8,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d80_s0640_er8_result"
+    },
+    {
+      "mode": "ev",
+      "d": 90,
+      "s0": 180,
+      "er": 2,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d90_s0180_er2_result"
+    },
+    {
+      "mode": "ev",
+      "d": 90,
+      "s0": 360,
+      "er": 4,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d90_s0360_er4_result"
+    },
+    {
+      "mode": "ev",
+      "d": 90,
+      "s0": 450,
+      "er": 5,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d90_s0450_er5_result"
+    },
+    {
+      "mode": "ev",
+      "d": 90,
+      "s0": 540,
+      "er": 6,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d90_s0540_er6_result"
+    },
+    {
+      "mode": "ev",
+      "d": 90,
+      "s0": 630,
+      "er": 7,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d90_s0630_er7_result"
+    },
+    {
+      "mode": "ev",
+      "d": 90,
+      "s0": 720,
+      "er": 8,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d90_s0720_er8_result"
+    },
+    {
+      "mode": "ev",
+      "d": 100,
+      "s0": 200,
+      "er": 2,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d100_s0200_er2_result"
+    },
+    {
+      "mode": "ev",
+      "d": 100,
+      "s0": 400,
+      "er": 4,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d100_s0400_er4_result"
+    },
+    {
+      "mode": "ev",
+      "d": 100,
+      "s0": 500,
+      "er": 5,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d100_s0500_er5_result"
+    },
+    {
+      "mode": "ev",
+      "d": 100,
+      "s0": 600,
+      "er": 6,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d100_s0600_er6_result"
+    },
+    {
+      "mode": "ev",
+      "d": 100,
+      "s0": 700,
+      "er": 7,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d100_s0700_er7_result"
+    },
+    {
+      "mode": "ev",
+      "d": 100,
+      "s0": 800,
+      "er": 8,
+      "group_dir": "/scratch/sfeng51/uncertainty_proj/benchmark/golem/golem_results/ev/d100_s0800_er8_result"
+    }
+  ]
+}

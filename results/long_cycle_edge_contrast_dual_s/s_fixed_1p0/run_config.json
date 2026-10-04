@@ -1,0 +1,318 @@
+{
+  "args": {
+    "solver_file": "src/differentiable_order_wg_newv2_debug.py",
+    "out_dir": "results/long_cycle_edge_contrast_dual_s",
+    "device": "cpu",
+    "seed": 20260822,
+    "threads": 1,
+    "d": 32,
+    "lengths": "4,8,16,24,32",
+    "rho": 0.8,
+    "q": 0.2,
+    "rho_values": null,
+    "q_values": "0.2,0.7,0.8,0.9",
+    "strength_pairs": null,
+    "q_position": "closing",
+    "approx_tol": 0.15,
+    "num_seeds": 1,
+    "gate_perturbation": 0.0,
+    "reference_length": 4,
+    "break_threshold": 0.1,
+    "s_protocol": "both",
+    "s": 1.0,
+    "s_schedule": "1.0,0.9,0.8,0.7,0.6",
+    "schedule_steps_per_stage": 500,
+    "schedule_mu_smnc_factor": 1.0,
+    "schedule_domain_policy": "increase_s",
+    "s_increase": 0.1,
+    "max_s_adjustments": 30,
+    "lr_shrink": 0.5,
+    "max_step_retries": 20,
+    "mu_logdet": 1.0,
+    "mu_smnc": 10.0,
+    "fidelity_weight": 5.0,
+    "optimizer": "sgd",
+    "steps": 500,
+    "lr": 0.2,
+    "beta1": 0.99,
+    "beta2": 0.999,
+    "adam_eps": 1e-08,
+    "z_min": -30.0,
+    "z_max": 30.0,
+    "record_every": 25,
+    "tau_g": 1.0,
+    "z_diag": -20.0,
+    "smnc_tau": 0.1,
+    "smnc_scale_tau": 0.1,
+    "smnc_rounds": 0,
+    "rounds_mode": "fixed_d",
+    "smnc_logit_clip": 0.0,
+    "head_dtype": "float64",
+    "smnc_matmul_backend": "exact",
+    "cycle_head": "smnc_final",
+    "cycle_scales": "all",
+    "check_exact": false,
+    "no_plots": false,
+    "run_matched_optimization": false
+  },
+  "protocol": {
+    "name": "fixed_s",
+    "s_values": [
+      1.0
+    ],
+    "steps_per_stage": 500
+  },
+  "protocol_directory": "s_fixed_1p0",
+  "solver_file": "/scratch/sfeng51/SMNC_proj/src/differentiable_order_wg_newv2_debug.py",
+  "device": "cpu",
+  "torch_version": "2.4.0",
+  "lengths": [
+    4,
+    8,
+    16,
+    24,
+    32
+  ],
+  "strength_profiles": [
+    {
+      "rho": 0.8,
+      "q": 0.2,
+      "regime": "q_lt_rho"
+    },
+    {
+      "rho": 0.8,
+      "q": 0.7,
+      "regime": "q_approx_lt_rho"
+    },
+    {
+      "rho": 0.8,
+      "q": 0.8,
+      "regime": "q_eq_rho"
+    },
+    {
+      "rho": 0.8,
+      "q": 0.9,
+      "regime": "q_gt_rho"
+    }
+  ],
+  "variants_by_profile": [
+    {
+      "rho": 0.8,
+      "q": 0.2,
+      "variants": [
+        {
+          "name": "logdet_only",
+          "gamma": 1.0,
+          "mu_smnc": 0.0,
+          "calibration": "none"
+        },
+        {
+          "name": "joint_gamma0_same",
+          "gamma": 0.0,
+          "mu_smnc": 10.0,
+          "calibration": "same_weight"
+        },
+        {
+          "name": "joint_gamma1_same",
+          "gamma": 1.0,
+          "mu_smnc": 10.0,
+          "calibration": "same_weight"
+        },
+        {
+          "name": "joint_gamma1_matched",
+          "gamma": 1.0,
+          "mu_smnc": 89.24161324777836,
+          "calibration": "match_gamma0_at_reference_length"
+        }
+      ]
+    },
+    {
+      "rho": 0.8,
+      "q": 0.7,
+      "variants": [
+        {
+          "name": "logdet_only",
+          "gamma": 1.0,
+          "mu_smnc": 0.0,
+          "calibration": "none"
+        },
+        {
+          "name": "joint_gamma0_same",
+          "gamma": 0.0,
+          "mu_smnc": 10.0,
+          "calibration": "same_weight"
+        },
+        {
+          "name": "joint_gamma1_same",
+          "gamma": 1.0,
+          "mu_smnc": 10.0,
+          "calibration": "same_weight"
+        },
+        {
+          "name": "joint_gamma1_matched",
+          "gamma": 1.0,
+          "mu_smnc": 228.77388408255243,
+          "calibration": "match_gamma0_at_reference_length"
+        }
+      ]
+    },
+    {
+      "rho": 0.8,
+      "q": 0.8,
+      "variants": [
+        {
+          "name": "logdet_only",
+          "gamma": 1.0,
+          "mu_smnc": 0.0,
+          "calibration": "none"
+        },
+        {
+          "name": "joint_gamma0_same",
+          "gamma": 0.0,
+          "mu_smnc": 10.0,
+          "calibration": "same_weight"
+        },
+        {
+          "name": "joint_gamma1_same",
+          "gamma": 1.0,
+          "mu_smnc": 10.0,
+          "calibration": "same_weight"
+        },
+        {
+          "name": "joint_gamma1_matched",
+          "gamma": 1.0,
+          "mu_smnc": 248.42705350730623,
+          "calibration": "match_gamma0_at_reference_length"
+        }
+      ]
+    },
+    {
+      "rho": 0.8,
+      "q": 0.9,
+      "variants": [
+        {
+          "name": "logdet_only",
+          "gamma": 1.0,
+          "mu_smnc": 0.0,
+          "calibration": "none"
+        },
+        {
+          "name": "joint_gamma0_same",
+          "gamma": 0.0,
+          "mu_smnc": 10.0,
+          "calibration": "same_weight"
+        },
+        {
+          "name": "joint_gamma1_same",
+          "gamma": 1.0,
+          "mu_smnc": 10.0,
+          "calibration": "same_weight"
+        },
+        {
+          "name": "joint_gamma1_matched",
+          "gamma": 1.0,
+          "mu_smnc": 266.402314203723,
+          "calibration": "match_gamma0_at_reference_length"
+        }
+      ]
+    }
+  ],
+  "calibration": {
+    "reference_length": 4,
+    "calibration_s": 1.0,
+    "calibration_target": "minimum_cost_edge_set",
+    "profiles": [
+      {
+        "rho": 0.8,
+        "q": 0.2,
+        "regime": "q_lt_rho",
+        "reference_length": 4,
+        "calibration_s": 1.0,
+        "calibration_target": "minimum_cost_edge_set",
+        "gamma0_reference_smnc_min_cost_gradient": 0.013540170669351035,
+        "gamma1_reference_smnc_min_cost_gradient": 0.001517248532000077,
+        "gamma1_match_factor": 8.924161324777836,
+        "base_mu_smnc": 10.0,
+        "matched_gamma1_mu_smnc": 89.24161324777836
+      },
+      {
+        "rho": 0.8,
+        "q": 0.7,
+        "regime": "q_approx_lt_rho",
+        "reference_length": 4,
+        "calibration_s": 1.0,
+        "calibration_target": "minimum_cost_edge_set",
+        "gamma0_reference_smnc_min_cost_gradient": 0.013305436145939514,
+        "gamma1_reference_smnc_min_cost_gradient": 0.0005815976853869511,
+        "gamma1_match_factor": 22.877388408255243,
+        "base_mu_smnc": 10.0,
+        "matched_gamma1_mu_smnc": 228.77388408255243
+      },
+      {
+        "rho": 0.8,
+        "q": 0.8,
+        "regime": "q_eq_rho",
+        "reference_length": 4,
+        "calibration_s": 1.0,
+        "calibration_target": "minimum_cost_edge_set",
+        "gamma0_reference_smnc_min_cost_gradient": 0.009706556951925925,
+        "gamma1_reference_smnc_min_cost_gradient": 0.00039072060852021723,
+        "gamma1_match_factor": 24.842705350730622,
+        "base_mu_smnc": 10.0,
+        "matched_gamma1_mu_smnc": 248.42705350730623
+      },
+      {
+        "rho": 0.8,
+        "q": 0.9,
+        "regime": "q_gt_rho",
+        "reference_length": 4,
+        "calibration_s": 1.0,
+        "calibration_target": "minimum_cost_edge_set",
+        "gamma0_reference_smnc_min_cost_gradient": 0.010603224666915092,
+        "gamma1_reference_smnc_min_cost_gradient": 0.00039801548641227644,
+        "gamma1_match_factor": 26.640231420372302,
+        "base_mu_smnc": 10.0,
+        "matched_gamma1_mu_smnc": 266.402314203723
+      }
+    ],
+    "interpretation": "For each nominal (rho,q) profile, the matched gamma=1 coefficient makes its initial mean SMNC gradient on the minimum-cost edge set equal to gamma=0 at the reference cycle length. For q<rho this set is the designated q edge; for tied or q>rho regimes the complete minimum-cost set is used. Coefficients are then frozen across L and s stages."
+  },
+  "plots": [
+    "plots/rho_0p8_q_0p2/01_initial_joint_gradient.png",
+    "plots/rho_0p8_q_0p2/02_gradient_retention.png",
+    "plots/rho_0p8_q_0p2/03_gradient_matching_diagnostic.png",
+    "plots/rho_0p8_q_0p2/04_final_q_edge_gate.png",
+    "plots/rho_0p8_q_0p2/05_final_minimum_gate.png",
+    "plots/rho_0p8_q_0p2/06_retained_edge_ratio.png",
+    "plots/rho_0p8_q_0p2/07_dag_success.png",
+    "plots/rho_0p8_q_0p2/08_optimal_single_break.png",
+    "plots/rho_0p8_q_0p7/01_initial_joint_gradient.png",
+    "plots/rho_0p8_q_0p7/02_gradient_retention.png",
+    "plots/rho_0p8_q_0p7/03_gradient_matching_diagnostic.png",
+    "plots/rho_0p8_q_0p7/04_final_q_edge_gate.png",
+    "plots/rho_0p8_q_0p7/05_final_minimum_gate.png",
+    "plots/rho_0p8_q_0p7/06_retained_edge_ratio.png",
+    "plots/rho_0p8_q_0p7/07_dag_success.png",
+    "plots/rho_0p8_q_0p7/08_optimal_single_break.png",
+    "plots/rho_0p8_q_0p8/01_initial_joint_gradient.png",
+    "plots/rho_0p8_q_0p8/02_gradient_retention.png",
+    "plots/rho_0p8_q_0p8/03_gradient_matching_diagnostic.png",
+    "plots/rho_0p8_q_0p8/04_final_q_edge_gate.png",
+    "plots/rho_0p8_q_0p8/05_final_minimum_gate.png",
+    "plots/rho_0p8_q_0p8/06_retained_edge_ratio.png",
+    "plots/rho_0p8_q_0p8/07_dag_success.png",
+    "plots/rho_0p8_q_0p8/08_optimal_single_break.png",
+    "plots/rho_0p8_q_0p9/01_initial_joint_gradient.png",
+    "plots/rho_0p8_q_0p9/02_gradient_retention.png",
+    "plots/rho_0p8_q_0p9/03_gradient_matching_diagnostic.png",
+    "plots/rho_0p8_q_0p9/04_final_q_edge_gate.png",
+    "plots/rho_0p8_q_0p9/05_final_minimum_gate.png",
+    "plots/rho_0p8_q_0p9/06_retained_edge_ratio.png",
+    "plots/rho_0p8_q_0p9/07_dag_success.png",
+    "plots/rho_0p8_q_0p9/08_optimal_single_break.png"
+  ],
+  "notes": {
+    "continuation_semantics": "Edge logits are warm-started across s stages; optimizer state is reset at each stage.",
+    "coefficient_semantics": "By default mu_logdet, fidelity_weight, and mu_smnc are fixed across s stages. Set --schedule-mu-smnc-factor only for a separate coefficient-schedule ablation."
+  }
+}

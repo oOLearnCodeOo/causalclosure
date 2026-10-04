@@ -1,0 +1,60 @@
+{
+  "reference_length": 4,
+  "calibration_s": 1.0,
+  "calibration_target": "minimum_cost_edge_set",
+  "profiles": [
+    {
+      "rho": 0.8,
+      "q": 0.2,
+      "regime": "q_lt_rho",
+      "reference_length": 4,
+      "calibration_s": 1.0,
+      "calibration_target": "minimum_cost_edge_set",
+      "gamma0_reference_smnc_min_cost_gradient": 0.013540170669351035,
+      "gamma1_reference_smnc_min_cost_gradient": 0.001517248532000077,
+      "gamma1_match_factor": 8.924161324777836,
+      "base_mu_smnc": 10.0,
+      "matched_gamma1_mu_smnc": 89.24161324777836
+    },
+    {
+      "rho": 0.8,
+      "q": 0.7,
+      "regime": "q_approx_lt_rho",
+      "reference_length": 4,
+      "calibration_s": 1.0,
+      "calibration_target": "minimum_cost_edge_set",
+      "gamma0_reference_smnc_min_cost_gradient": 0.013305436145939514,
+      "gamma1_reference_smnc_min_cost_gradient": 0.0005815976853869511,
+      "gamma1_match_factor": 22.877388408255243,
+      "base_mu_smnc": 10.0,
+      "matched_gamma1_mu_smnc": 228.77388408255243
+    },
+    {
+      "rho": 0.8,
+      "q": 0.8,
+      "regime": "q_eq_rho",
+      "reference_length": 4,
+      "calibration_s": 1.0,
+      "calibration_target": "minimum_cost_edge_set",
+      "gamma0_reference_smnc_min_cost_gradient": 0.009706556951925925,
+      "gamma1_reference_smnc_min_cost_gradient": 0.00039072060852021723,
+      "gamma1_match_factor": 24.842705350730622,
+      "base_mu_smnc": 10.0,
+      "matched_gamma1_mu_smnc": 248.42705350730623
+    },
+    {
+      "rho": 0.8,
+      "q": 0.9,
+      "regime": "q_gt_rho",
+      "reference_length": 4,
+      "calibration_s": 1.0,
+      "calibration_target": "minimum_cost_edge_set",
+      "gamma0_reference_smnc_min_cost_gradient": 0.010603224666915092,
+      "gamma1_reference_smnc_min_cost_gradient": 0.00039801548641227644,
+      "gamma1_match_factor": 26.640231420372302,
+      "base_mu_smnc": 10.0,
+      "matched_gamma1_mu_smnc": 266.402314203723
+    }
+  ],
+  "interpretation": "For each nominal (rho,q) profile, the matched gamma=1 coefficient makes its initial mean SMNC gradient on the minimum-cost edge set equal to gamma=0 at the reference cycle length. For q<rho this set is the designated q edge; for tied or q>rho regimes the complete minimum-cost set is used. Coefficients are then frozen across L and s stages."
+}

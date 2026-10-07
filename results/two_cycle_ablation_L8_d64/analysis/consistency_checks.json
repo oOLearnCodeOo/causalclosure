@@ -1,0 +1,18 @@
+{
+  "60": {
+    "matching_prefix_rows": 1212,
+    "short_q_max_difference_across_long_lengths": {
+      "logdet_only": 0.0,
+      "raw": 0.0,
+      "smnc": 0.0
+    }
+  },
+  "80": {
+    "matching_prefix_rows": 1212,
+    "short_q_max_difference_across_long_lengths": {
+      "logdet_only": 0.0,
+      "raw": 0.0,
+      "smnc": 0.0
+    }
+  }
+}

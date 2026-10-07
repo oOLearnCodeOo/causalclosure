@@ -1,0 +1,21 @@
+{
+  "runs_completed": 12,
+  "settings": {
+    "d": 64,
+    "short_length": 8,
+    "rho": 0.8,
+    "q": 0.2,
+    "mu_cycle": 80.0,
+    "fidelity_weight": 5.0,
+    "s": 1.0,
+    "steps": 5000,
+    "lr": 0.2,
+    "threshold": 0.1,
+    "tau_g": 1.0,
+    "smnc_tau": 0.1,
+    "backend": "exact",
+    "optimizer": "sgd",
+    "record_every": 5,
+    "device": "cuda"
+  }
+}

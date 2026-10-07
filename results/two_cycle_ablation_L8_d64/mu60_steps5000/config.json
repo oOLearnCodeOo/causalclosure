@@ -1,0 +1,49 @@
+{
+  "d": 64,
+  "short_length": 8,
+  "rho": 0.8,
+  "q": 0.2,
+  "mu_cycle": 60.0,
+  "fidelity_weight": 5.0,
+  "s": 1.0,
+  "steps": 5000,
+  "lr": 0.2,
+  "threshold": 0.1,
+  "tau_g": 1.0,
+  "smnc_tau": 0.1,
+  "backend": "exact",
+  "optimizer": "sgd",
+  "record_every": 5,
+  "device": "cuda",
+  "long_lengths": [
+    24,
+    32,
+    40,
+    48
+  ],
+  "methods": [
+    "logdet_only",
+    "raw",
+    "smnc"
+  ],
+  "runs": 12,
+  "rounds": 6,
+  "normalizer": 64,
+  "gradient_matching": false,
+  "dtype": "float64",
+  "head_dtype": "float64",
+  "head_logit_clip": 0,
+  "num_threads": 1,
+  "solver": {
+    "path": "/scratch/sfeng51/SMNC_proj/src/differentiable_order_wg_newv2_debug.py",
+    "sha256": "5779ed8a8f4f887b274dbb1bc5e132b363b9f96e6f0a72ef5794a483ad0f347c",
+    "git_blob_sha1": "8ce878e1fb5fe36bec0464fa4449d3151436f458"
+  },
+  "runner": {
+    "path": "/scratch/sfeng51/SMNC_proj/experiments/probes/two_cycle_joint_smnc_probe.py",
+    "sha256": "cd0c04009d7bfd8e552e2e32e06d15d4450a534ad4f8dd1de4f716ac40ebd751",
+    "git_blob_sha1": "f0a6562df8837a99a11cf2871f26e24b4ae63348"
+  },
+  "torch_version": "2.4.0",
+  "git_head": null
+}

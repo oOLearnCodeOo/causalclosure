@@ -1,0 +1,686 @@
+@misc{notears,
+      title={DAGs with NO TEARS: Continuous Optimization for Structure Learning}, 
+      author={Xun Zheng and Bryon Aragam and Pradeep Ravikumar and Eric P. Xing},
+      year={2018},
+      eprint={1803.01422},
+      archivePrefix={arXiv},
+      primaryClass={stat.ML},
+      url={https://arxiv.org/abs/1803.01422}, 
+}
+
+@misc{nofears,
+      title={DAGs with No Fears: A Closer Look at Continuous Optimization for Learning Bayesian Networks}, 
+      author={Dennis Wei and Tian Gao and Yue Yu},
+      year={2020},
+      eprint={2010.09133},
+      archivePrefix={arXiv},
+      primaryClass={cs.LG},
+      url={https://arxiv.org/abs/2010.09133}, 
+}
+
+@misc{dagma,
+      title={DAGMA: Learning DAGs via M-matrices and a Log-Determinant Acyclicity Characterization}, 
+      author={Kevin Bello and Bryon Aragam and Pradeep Ravikumar},
+      year={2023},
+      eprint={2209.08037},
+      archivePrefix={arXiv},
+      primaryClass={cs.LG},
+      url={https://arxiv.org/abs/2209.08037}, 
+}
+
+@misc{changswap,
+      title={Optimizing NOTEARS Objectives via Topological Swaps}, 
+      author={Chang Deng and Kevin Bello and Bryon Aragam and Pradeep Ravikumar},
+      year={2023},
+      eprint={2305.17277},
+      archivePrefix={arXiv},
+      primaryClass={stat.ML},
+      url={https://arxiv.org/abs/2305.17277}, 
+}
+
+
+
+@inproceedings{differentialorder,
+  title     = {Differentiable Structure Learning with Partial Orders},
+  author    = {Ban, Taiyu and Chen, Lyuzhou and Wang, Xiangyu and Wang, Xin and Lyu, Derui and Chen, Huanhuan},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {37},
+  pages     = {117426--117455},
+  year      = {2024},
+  publisher = {Curran Associates, Inc.},
+  doi       = {10.52202/079017-3728},
+  url       = {https://proceedings.neurips.cc/paper_files/paper/2024/hash/d51cd79a85833b022841f7a2383b32d3-Abstract-Conference.html}
+}
+ %publisher = {Curran Associates, Inc.},
+ ,
+ %
+ volume = {37},
+ year = {2024}
+
+
+@misc{differentiableCI,
+      title={Differentiable Constraint-Based Causal Discovery}, 
+      author={Jincheng Zhou and Mengbo Wang and Anqi He and Yumeng Zhou and Hessam Olya and Murat Kocaoglu and Bruno Ribeiro},
+      year={2025},
+      eprint={2510.22031},
+      archivePrefix={arXiv},
+      primaryClass={cs.LG},
+      url={https://arxiv.org/abs/2510.22031}, 
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%Causal Fundemental Background %%%%%%%%%%%%%%%%%
+@article{pearlcausal,
+  title={Causality: Models, Reasoning, and Inference},
+  author={Pearl, Judea},
+  journal={Cambridge University Press},
+  year={2009},
+  edition={2nd}
+}
+
+@article{nphard,
+  title={Learning Bayesian networks is NP-complete},
+  author={Chickering, David Maxwell and Geiger, Dan and Heckerman, David},
+  journal={Learning Bayesian Networks},
+  pages={1--38},
+  year={2004},
+  publisher={Springer}
+}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%% causal order ref %%%%%%%%%%%%%%%%%%%%%%
+@misc{singleintervention_1,
+      title={Deriving Causal Order from Single-Variable Interventions: Guarantees \& Algorithm}, 
+      author={Mathieu Chevalley and Patrick Schwab and Arash Mehrjou},
+      year={2025},
+      eprint={2405.18314},
+      archivePrefix={arXiv},
+      primaryClass={cs.LG},
+      url={https://arxiv.org/abs/2405.18314}, 
+}
+
+@article{singleintervention_2,
+    author = {Murphy, S. A.},
+    title = {Optimal Dynamic Treatment Regimes},
+    journal = {Journal of the Royal Statistical Society Series B: Statistical Methodology},
+    volume = {65},
+    number = {2},
+    pages = {331-355},
+    year = {2003},
+    month = {04},
+    abstract = {A dynamic treatment regime is a list of decision rules, one per time interval, for how the level of treatment will be tailored through time to an individual’s changing status. The goal of this paper is to use experimental or observational data to estimate decision regimes that result in a maximal mean response. To explicate our objective and to state the assumptions, we use the potential outcomes model. The method proposed makes smooth parametric assumptions only on quantities that are directly relevant to the goal of estimating the optimal rules. We illustrate the methodology proposed via a small simulation.},
+    issn = {1369-7412},
+    doi = {10.1111/1467-9868.00389},
+    url = {https://doi.org/10.1111/1467-9868.00389},
+    eprint = {https://academic.oup.com/jrsssb/article-pdf/65/2/331/49684411/jrsssb_65_2_331.pdf},
+}
+
+@article{temporalorder_1,
+author = {Yang, Xing and Zhang, Chen and Zheng, Baihua},
+title = {Segment-Wise Time-Varying Dynamic Bayesian Network with Graph Regularization},
+year = {2022},
+issue_date = {December 2022},
+publisher = {Association for Computing Machinery},
+address = {New York, NY, USA},
+volume = {16},
+number = {6},
+issn = {1556-4681},
+url = {https://doi.org/10.1145/3522589},
+doi = {10.1145/3522589},
+abstract = {Time-varying dynamic Bayesian network (TVDBN) is essential for describing time-evolving directed conditional dependence structures in complex multivariate systems. In this article, we construct a TVDBN model, together with a score-based method for its structure learning. The model adopts a vector autoregressive (VAR) model to describe inter-slice and intra-slice relations between variables. By allowing VAR parameters to change segment-wisely over time, the time-varying dynamics of the network structure can be described. Furthermore, considering some external information can provide additional similarity information of variables. Graph Laplacian is further imposed to regularize similar nodes to have similar network structures. The regularized maximum a posterior estimation in the Bayesian inference framework is used as a score function for TVDBN structure evaluation, and the alternating direction method of multipliers (ADMM) with L-BFGS-B algorithm is used for optimal structure learning. Thorough simulation studies and a real case study are carried out to verify our proposed method’s efficacy and efficiency.},
+journal = {ACM Trans. Knowl. Discov. Data},
+month = sep,
+articleno = {113},
+numpages = {23},
+keywords = {Time-varying dynamic Bayesian network, structure learning, segment-wise change, acyclic property, graph Laplacian, ADMM, directed acyclic graph}
+}
+
+@misc{temporalorder_2,
+      title={NTS-NOTEARS: Learning Nonparametric DBNs With Prior Knowledge}, 
+      author={Xiangyu Sun and Oliver Schulte and Guiliang Liu and Pascal Poupart},
+      year={2023},
+      eprint={2109.04286},
+      archivePrefix={arXiv},
+      primaryClass={cs.LG},
+      url={https://arxiv.org/abs/2109.04286}, 
+}
+
+@misc{temporalorder_3,
+      title={Causal Inference for Time series Analysis: Problems, Methods and Evaluation}, 
+      author={Raha Moraffah and Paras Sheth and Mansooreh Karami and Anchit Bhattacharya and Qianru Wang and Anique Tahir and Adrienne Raglin and Huan Liu},
+      year={2021},
+      eprint={2102.05829},
+      archivePrefix={arXiv},
+      primaryClass={cs.LG},
+      url={https://arxiv.org/abs/2102.05829}, 
+}
+
+@misc{ordereffective_1,
+      title={Ordering-Based Search: A Simple and Effective Algorithm for Learning Bayesian Networks}, 
+      author={Marc Teyssier and Daphne Koller},
+      year={2012},
+      eprint={1207.1429},
+      archivePrefix={arXiv},
+      primaryClass={cs.LG},
+      url={https://arxiv.org/abs/1207.1429}, 
+}
+
+@article{ordereffective_2,
+author = {Cooper, Gregory F. and Herskovits, Edward},
+title = {A Bayesian Method for the Induction of Probabilistic Networks from Data},
+year = {1992},
+issue_date = {Oct. 1992},
+publisher = {Kluwer Academic Publishers},
+address = {USA},
+volume = {9},
+number = {4},
+issn = {0885-6125},
+url = {https://doi.org/10.1023/A:1022649401552},
+doi = {10.1023/A:1022649401552},
+abstract = {This paper presents a Bayesian method for constructing probabilistic networks from databases. In particular, we focus on constructing Bayesian belief networks. Potential applications include computer-assisted hypothesis testing, automated scientific discovery, and automated construction of probabilistic expert systems. We extend the basic method to handle missing data and hidden (latent) variables. We show how to perform probabilistic inference by averaging over the inferences of multiple belief networks. Results are presented of a preliminary evaluation of an algorithm for constructing a belief network from a database of cases. Finally, we relate the methods in this paper to previous work, and we discuss open problems.},
+journal = {Mach. Learn.},
+month = oct,
+pages = {309–347},
+numpages = {39},
+keywords = {Bayesian belief networks, induction, machine learning, probabilistic networks}
+}
+
+
+@misc{ordereffective_3,
+      title={Theory Refinement on Bayesian Networks}, 
+      author={Wray L. Buntine},
+      year={2013},
+      eprint={1303.5709},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/1303.5709}, 
+}
+
+@inproceedings{
+ordereffective_4,
+title={Differentiable Structure Learning with Ancestral Constraints},
+author={Taiyu Ban and Changxin Rong and Xiangyu Wang and Lyuzhou Chen and Xin Wang and Derui Lyu and Qinrui Zhu and Huanhuan Chen},
+booktitle={Forty-second International Conference on Machine Learning},
+year={2025},
+url={https://openreview.net/forum?id=fyLsLTi1rE}
+}
+
+@misc{ordereffective_5,
+      title={Score-Based Causal Discovery with Temporal Background Information}, 
+      author={Tobias Ellegaard Larsen and Claus Thorn Ekstrøm and Anne Helby Petersen},
+      year={2025},
+      eprint={2502.06232},
+      archivePrefix={arXiv},
+      primaryClass={stat.ME},
+      url={https://arxiv.org/abs/2502.06232}, 
+}
+
+@inproceedings{nonlinearorder_1,
+ author = {Hoyer, Patrik and Janzing, Dominik and Mooij, Joris M and Peters, Jonas and Sch\"{o}lkopf, Bernhard},
+ booktitle = {Advances in Neural Information Processing Systems},
+ editor = {D. Koller and D. Schuurmans and Y. Bengio and L. Bottou},
+ pages = {},
+ publisher = {Curran Associates, Inc.},
+ title = {Nonlinear causal discovery with additive noise models},
+ url = {https://proceedings.neurips.cc/paper_files/paper/2008/file/f7664060cc52bc6f3d620bcedc94a4b6-Paper.pdf},
+ volume = {21},
+ year = {2008}
+}
+
+@misc{nonlinearorder_2,
+      title={Causal Discovery with Continuous Additive Noise Models}, 
+      author={Jonas Peters and Joris Mooij and Dominik Janzing and Bernhard Schölkopf},
+      year={2014},
+      eprint={1309.6779},
+      archivePrefix={arXiv},
+      primaryClass={stat.ML},
+      url={https://arxiv.org/abs/1309.6779}, 
+}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%Equivalent Class %%%%%%%%%%%%%%%%%%
+
+@misc{equiv_class_1,
+      title={Learning Equivalence Classes of Bayesian Networks Structures}, 
+      author={David Maxwell Chickering},
+      year={2013},
+      eprint={1302.3566},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/1302.3566}, 
+}
+
+@misc{equiv_class_2,
+      title={Characterizing and Learning Equivalence Classes of Causal DAGs under Interventions}, 
+      author={Karren D. Yang and Abigail Katcoff and Caroline Uhler},
+      year={2019},
+      eprint={1802.06310},
+      archivePrefix={arXiv},
+      primaryClass={stat.ME},
+      url={https://arxiv.org/abs/1802.06310}, 
+}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%% DAG %%%%%%%%%%%%%%%%%%%%%%%%
+@misc{dag_1,
+      title={DAG-GNN: DAG Structure Learning with Graph Neural Networks}, 
+      author={Yue Yu and Jie Chen and Tian Gao and Mo Yu},
+      year={2019},
+      eprint={1904.10098},
+      archivePrefix={arXiv},
+      primaryClass={cs.LG},
+      url={https://arxiv.org/abs/1904.10098}, 
+}
+
+
+%%%%%%%%%%%%%%%%%%%% benchmark %%%%%%%%%%%%%%%%
+
+@misc{benchmark_sdcd,
+      title={Stable Differentiable Causal Discovery}, 
+      author={Achille Nazaret and Justin Hong and Elham Azizi and David Blei},
+      year={2024},
+      eprint={2311.10263},
+      archivePrefix={arXiv},
+      primaryClass={cs.LG},
+      url={https://arxiv.org/abs/2311.10263}, 
+}
+
+@inproceedings{benchmark_golem,
+  author = {Ng, Ignavier and Ghassami, AmirEmad and Zhang, Kun},
+  title = {{On the Role of Sparsity and DAG Constraints for Learning Linear DAGs}},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year = {2020},
+}
+
+@misc{benchmark_cosmo,
+      title={Constraint-Free Structure Learning with Smooth Acyclic Orientations}, 
+      author={Riccardo Massidda and Francesco Landolfi and Martina Cinquini and Davide Bacciu},
+      year={2023},
+      eprint={2309.08406},
+      archivePrefix={arXiv},
+      primaryClass={cs.LG},
+      url={https://arxiv.org/abs/2309.08406}, 
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%% Literature Review Additions %%%%%%%%%%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%% Classic causal discovery and BN structure learning %%%%%%%%%%%%%%%%%%%%
+
+@book{spirtes2000causation,
+  title     = {Causation, Prediction, and Search},
+  author    = {Spirtes, Peter and Glymour, Clark and Scheines, Richard},
+  edition   = {2},
+  year      = {2000},
+  publisher = {MIT Press},
+  series    = {Adaptive Computation and Machine Learning},
+  url       = {https://direct.mit.edu/books/monograph/2057/Causation-Prediction-and-Search}
+}
+
+@book{peters2017elements,
+  title     = {Elements of Causal Inference: Foundations and Learning Algorithms},
+  author    = {Peters, Jonas and Janzing, Dominik and Sch{\"o}lkopf, Bernhard},
+  year      = {2017},
+  publisher = {MIT Press},
+  series    = {Adaptive Computation and Machine Learning},
+  isbn      = {9780262037310},
+  url       = {https://mitpress.mit.edu/9780262037310/elements-of-causal-inference/}
+}
+
+@article{heinze2018causal,
+  title   = {Causal Structure Learning},
+  author  = {Heinze-Deml, Christina and Maathuis, Marloes H. and Meinshausen, Nicolai},
+  journal = {Annual Review of Statistics and Its Application},
+  volume  = {5},
+  pages   = {371--391},
+  year    = {2018},
+  doi     = {10.1146/annurev-statistics-031017-100630}
+}
+
+@article{kitson2023survey,
+  title   = {A Survey of {Bayesian Network} Structure Learning},
+  author  = {Kitson, Neville K. and Constantinou, Anthony C. and Guo, Zhigao and Liu, Yang and Chobtham, Kiattikun},
+  journal = {Artificial Intelligence Review},
+  volume  = {56},
+  number  = {8},
+  pages   = {8721--8814},
+  year    = {2023},
+  doi     = {10.1007/s10462-022-10351-w},
+  url     = {https://doi.org/10.1007/s10462-022-10351-w}
+}
+
+@article{chickering2002optimal,
+  title   = {Optimal Structure Identification with Greedy Search},
+  author  = {Chickering, David Maxwell},
+  journal = {Journal of Machine Learning Research},
+  volume  = {3},
+  pages   = {507--554},
+  year    = {2002},
+  url     = {https://jmlr.org/papers/v3/chickering02b.html}
+}
+
+@article{heckerman1995learning,
+  title   = {Learning {Bayesian} Networks: The Combination of Knowledge and Statistical Data},
+  author  = {Heckerman, David and Geiger, Dan and Chickering, David M.},
+  journal = {Machine Learning},
+  volume  = {20},
+  number  = {3},
+  pages   = {197--243},
+  year    = {1995},
+  doi     = {10.1007/BF00994016}
+}
+
+@article{chickering2004large,
+  title   = {Large-Sample Learning of {Bayesian} Networks is {NP}-Hard},
+  author  = {Chickering, David Maxwell and Heckerman, David and Meek, Christopher},
+  journal = {Journal of Machine Learning Research},
+  volume  = {5},
+  pages   = {1287--1330},
+  year    = {2004},
+  url     = {https://jmlr.org/papers/v5/chickering04a.html}
+}
+
+@article{tsamardinos2006maxmin,
+  title     = {The {Max-Min} Hill-Climbing {Bayesian} Network Structure Learning Algorithm},
+  author    = {Tsamardinos, Ioannis and Brown, Laura E. and Aliferis, Constantin F.},
+  journal   = {Machine Learning},
+  volume    = {65},
+  number    = {1},
+  pages     = {31--78},
+  year      = {2006},
+  publisher = {Springer},
+  doi       = {10.1007/s10994-006-6889-7}
+}
+
+@article{gasse2014hybrid,
+  title   = {A Hybrid Algorithm for {Bayesian} Network Structure Learning with Application to Multi-Label Learning},
+  author  = {Gasse, Maxime and Aussem, Alex and Elghazel, Haytham},
+  journal = {Expert Systems with Applications},
+  volume  = {41},
+  number  = {15},
+  pages   = {6755--6772},
+  year    = {2014},
+  doi     = {10.1016/j.eswa.2014.04.037}
+}
+
+%%%%%%%%%%%%%%%%%%%% Identifiability, SEMs, and nonlinear causal discovery %%%%%%%%%%%%%%%%%%%%
+
+@article{shimizu2006lingam,
+  title   = {A Linear Non-Gaussian Acyclic Model for Causal Discovery},
+  author  = {Shimizu, Shohei and Hoyer, Patrik O. and Hyv{\"a}rinen, Aapo and Kerminen, Antti},
+  journal = {Journal of Machine Learning Research},
+  volume  = {7},
+  pages   = {2003--2030},
+  year    = {2006},
+  url     = {https://jmlr.org/papers/v7/shimizu06a.html}
+}
+
+@article{buehlmann2014cam,
+  title   = {{CAM}: Causal Additive Models, High-Dimensional Order Search and Penalized Regression},
+  author  = {B{\"u}hlmann, Peter and Peters, Jonas and Ernest, Jan},
+  journal = {The Annals of Statistics},
+  volume  = {42},
+  number  = {6},
+  pages   = {2526--2556},
+  year    = {2014},
+  doi     = {10.1214/14-AOS1260}
+}
+
+@article{loh2014highdim,
+  title   = {High-Dimensional Learning of Linear Causal Networks via Inverse Covariance Estimation},
+  author  = {Loh, Po-Ling and B{\"u}hlmann, Peter},
+  journal = {Journal of Machine Learning Research},
+  volume  = {15},
+  number  = {88},
+  pages   = {3065--3105},
+  year    = {2014},
+  url     = {https://jmlr.org/papers/v15/loh14a.html}
+}
+
+@article{kalainathan2022sam,
+  title   = {Structural Agnostic Modeling: Adversarial Learning of Causal Graphs},
+  author  = {Kalainathan, Diviyan and Goudet, Olivier and Guyon, Isabelle and Lopez-Paz, David and Sebag, Mich{\`e}le},
+  journal = {Journal of Machine Learning Research},
+  volume  = {23},
+  number  = {219},
+  pages   = {1--62},
+  year    = {2022},
+  url     = {https://jmlr.org/papers/v23/19-529.html}
+}
+
+%%%%%%%%%%%%%%%%%%%% Continuous / differentiable DAG learning %%%%%%%%%%%%%%%%%%%%
+
+@inproceedings{zheng2020sparseNonparametric,
+  title     = {Learning Sparse Nonparametric {DAGs}},
+  author    = {Zheng, Xun and Dan, Chen and Aragam, Bryon and Ravikumar, Pradeep and Xing, Eric},
+  booktitle = {Proceedings of the Twenty Third International Conference on Artificial Intelligence and Statistics},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {108},
+  pages     = {3414--3425},
+  year      = {2020},
+  publisher = {PMLR},
+  url       = {https://proceedings.mlr.press/v108/zheng20a.html}
+}
+
+@inproceedings{lachapelle2020grandag,
+  title     = {Gradient-Based Neural {DAG} Learning},
+  author    = {Lachapelle, S{\'e}bastien and Brouillard, Philippe and Deleu, Tristan and Lacoste-Julien, Simon},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2020},
+  url       = {https://openreview.net/forum?id=rklbKA4YDS}
+}
+
+@inproceedings{brouillard2020dcdi,
+  title     = {Differentiable Causal Discovery from Interventional Data},
+  author    = {Brouillard, Philippe and Lachapelle, S{\'e}bastien and Lacoste, Alexandre and Lacoste-Julien, Simon and Drouin, Alexandre},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {33},
+  year      = {2020},
+  url       = {https://proceedings.neurips.cc/paper/2020/hash/f8b7aa3a0d349d9562b424160ad18612-Abstract.html}
+}
+
+@inproceedings{yu2021nocurl,
+  title     = {{DAGs} with No Curl: An Efficient {DAG} Structure Learning Approach},
+  author    = {Yu, Yue and Gao, Tian and Yin, Naiyu and Ji, Qiang},
+  booktitle = {Proceedings of the 38th International Conference on Machine Learning},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {139},
+  pages     = {12156--12166},
+  year      = {2021},
+  publisher = {PMLR},
+  url       = {https://proceedings.mlr.press/v139/yu21a.html}
+}
+
+@inproceedings{ng2022convergence,
+  title     = {On the Convergence of Continuous Constrained Optimization for Structure Learning},
+  author    = {Ng, Ignavier and Lachapelle, S{\'e}bastien and Ke, Nan Rosemary and Lacoste-Julien, Simon and Zhang, Kun},
+  booktitle = {Proceedings of The 25th International Conference on Artificial Intelligence and Statistics},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {151},
+  pages     = {8176--8198},
+  year      = {2022},
+  publisher = {PMLR},
+  url       = {https://proceedings.mlr.press/v151/ng22b.html}
+}
+
+@inproceedings{deng2023global,
+  title     = {Global Optimality in Bivariate Gradient-Based {DAG} Learning},
+  author    = {Deng, Chang and Bello, Kevin and Ravikumar, Pradeep and Aragam, Bryon},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {36},
+  year      = {2023},
+  url       = {https://papers.neurips.cc/paper_files/paper/2023/hash/3a02b6df276223b68c69ca572cb3c4a8-Abstract-Conference.html}
+}
+
+@inproceedings{deng2024markov,
+  title     = {Markov Equivalence and Consistency in Differentiable Structure Learning},
+  author    = {Deng, Chang and Bello, Kevin and Ravikumar, Pradeep and Aragam, Bryon},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {37},
+  pages     = {91756--91797},
+  year      = {2024},
+  publisher = {Curran Associates, Inc.},
+  url       = {https://proceedings.neurips.cc/paper_files/paper/2024/hash/a6eeb95990fc2704bacbba9b5aca3cff-Abstract-Conference.html}
+}
+
+@inproceedings{ng2024sober,
+  title     = {Structure Learning with Continuous Optimization: A Sober Look and Beyond},
+  author    = {Ng, Ignavier and Huang, Biwei and Zhang, Kun},
+  booktitle = {Proceedings of the Third Conference on Causal Learning and Reasoning},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {236},
+  pages     = {71--105},
+  year      = {2024},
+  publisher = {PMLR},
+  url       = {https://proceedings.mlr.press/v236/ng24a.html}
+}
+
+@inproceedings{zhu2020rl,
+  title     = {Causal Discovery with Reinforcement Learning},
+  author    = {Zhu, Shengyu and Ng, Ignavier and Chen, Zhitang},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2020},
+  url       = {https://openreview.net/forum?id=S1g2skStPB}
+}
+
+@inproceedings{bhattacharya2021unmeasured,
+  title     = {Differentiable Causal Discovery Under Unmeasured Confounding},
+  author    = {Bhattacharya, Rohit and Nagarajan, Tushar and Malinsky, Daniel and Shpitser, Ilya},
+  booktitle = {Proceedings of The 24th International Conference on Artificial Intelligence and Statistics},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {130},
+  pages     = {2314--2322},
+  year      = {2021},
+  publisher = {PMLR},
+  url       = {https://proceedings.mlr.press/v130/bhattacharya21a.html}
+}
+
+%%%%%%%%%%%%%%%%%%%% Time-series / dynamic causal discovery %%%%%%%%%%%%%%%%%%%%
+
+@inproceedings{pamfil2020dynotears,
+  title     = {{DYNOTEARS}: Structure Learning from Time-Series Data},
+  author    = {Pamfil, Roxana and Sriwattanaworachai, Nisara and Desai, Shaan and Pilgerstorfer, Philip and Georgatzis, Konstantinos and Beaumont, Paul and Aragam, Bryon},
+  booktitle = {Proceedings of the Twenty Third International Conference on Artificial Intelligence and Statistics},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {108},
+  pages     = {1595--1605},
+  year      = {2020},
+  publisher = {PMLR},
+  url       = {https://proceedings.mlr.press/v108/pamfil20a.html}
+}
+
+@article{runge2019pcmci,
+  title   = {Detecting and Quantifying Causal Associations in Large Nonlinear Time Series Datasets},
+  author  = {Runge, Jakob and Nowack, Peer and Kretschmer, Marlene and Flaxman, Seth and Sejdinovic, Dino},
+  journal = {Science Advances},
+  volume  = {5},
+  number  = {11},
+  pages   = {eaau4996},
+  year    = {2019},
+  doi     = {10.1126/sciadv.aau4996},
+  url     = {https://www.science.org/doi/10.1126/sciadv.aau4996}
+}
+
+%%%%%%%%%%%%%%%%%%%% Prior knowledge, orders, ancestral constraints %%%%%%%%%%%%%%%%%%%%
+
+@inproceedings{chen2016ancestral,
+  title     = {Learning {Bayesian} Networks with Ancestral Constraints},
+  author    = {Chen, Eunice Yuh-Jie and Shen, Yujia and Choi, Arthur and Darwiche, Adnan},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {29},
+  year      = {2016},
+  publisher = {Curran Associates, Inc.},
+  url       = {https://papers.nips.cc/paper/6386-learning-bayesian-networks-with-ancestral-constraints}
+}
+
+@inproceedings{li2018sideconstraints,
+  title     = {{Bayesian} Network Structure Learning with Side Constraints},
+  author    = {Li, Andrew and van Beek, Peter},
+  booktitle = {Proceedings of the Ninth International Conference on Probabilistic Graphical Models},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {72},
+  pages     = {225--236},
+  year      = {2018},
+  publisher = {PMLR},
+  url       = {https://proceedings.mlr.press/v72/li18a.html}
+}
+
+@article{raskutti2018sparsest,
+  title   = {Learning Directed Acyclic Graph Models Based on Sparsest Permutations},
+  author  = {Raskutti, Garvesh and Uhler, Caroline},
+  journal = {Stat},
+  volume  = {7},
+  number  = {1},
+  pages   = {e183},
+  year    = {2018},
+  doi     = {10.1002/sta4.183}
+}
+
+@article{solus2021greedy,
+  title   = {Consistency Guarantees for Greedy Permutation-Based Causal Inference Algorithms},
+  author  = {Solus, Liam and Wang, Yuhao and Uhler, Caroline},
+  journal = {Biometrika},
+  volume  = {108},
+  number  = {4},
+  pages   = {795--814},
+  year    = {2021},
+  doi     = {10.1093/biomet/asaa091}
+}
+
+@inproceedings{squires2020permutation,
+  title     = {Permutation-Based Causal Structure Learning with Unknown Intervention Targets},
+  author    = {Squires, Chandler and Wang, Yuhao and Uhler, Caroline},
+  booktitle = {Proceedings of the 36th Conference on Uncertainty in Artificial Intelligence},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {124},
+  pages     = {1039--1048},
+  year      = {2020},
+  publisher = {PMLR},
+  url       = {https://proceedings.mlr.press/v124/squires20a.html}
+}
+
+%%%%%%%%%%%%%%%%%%%% Closure, reachability, and semiring background %%%%%%%%%%%%%%%%%%%%
+
+@article{warshall1962boolean,
+  title   = {A Theorem on {Boolean} Matrices},
+  author  = {Warshall, Stephen},
+  journal = {Journal of the ACM},
+  volume  = {9},
+  number  = {1},
+  pages   = {11--12},
+  year    = {1962},
+  doi     = {10.1145/321105.321107}
+}
+
+@book{gondran2008graphs,
+  title     = {Graphs, Dioids and Semirings: New Models and Algorithms},
+  author    = {Gondran, Michel and Minoux, Michel},
+  year      = {2008},
+  publisher = {Springer},
+  series    = {Operations Research/Computer Science Interfaces Series},
+  doi       = {10.1007/978-0-387-75450-5},
+  url       = {https://link.springer.com/book/10.1007/978-0-387-75450-5}
+}
+
+%%%%%%%%%%%%%%%%%%%% Benchmark caveats and evaluation practice %%%%%%%%%%%%%%%%%%%%
+
+@inproceedings{reisach2021beware,
+  title     = {Beware of the Simulated {DAG}! Causal Discovery Benchmarks May Be Easy to Game},
+  author    = {Reisach, Alexander G. and Seiler, Christof and Weichwald, Sebastian},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {34},
+  year      = {2021},
+  url       = {https://proceedings.neurips.cc/paper/2021/hash/e987eff4a7c7b7e580d659feb6f60c1a-Abstract.html}
+}
+
+@article{
+sachs,
+author = {Karen Sachs  and Omar Perez  and Dana Pe'er  and Douglas A. Lauffenburger  and Garry P. Nolan },
+title = {Causal Protein-Signaling Networks Derived from Multiparameter Single-Cell Data},
+journal = {Science},
+volume = {308},
+number = {5721},
+pages = {523-529},
+year = {2005},
+doi = {10.1126/science.1105809},
+URL = {https://www.science.org/doi/abs/10.1126/science.1105809},
+eprint = {https://www.science.org/doi/pdf/10.1126/science.1105809},
+abstract = {Machine learning was applied for the automated derivation of causal influences in cellular signaling networks. This derivation relied on the simultaneous measurement of multiple phosphorylated protein and phospholipid components in thousands of individual primary human immune system cells. Perturbing these cells with molecular interventions drove the ordering of connections between pathway components, wherein Bayesian network computational methods automatically elucidated most of the traditionally reported signaling relationships and predicted novel interpathway network causalities, which we verified experimentally. Reconstruction of network models from physiologically relevant primary single cells might be applied to understanding native-state tissue signaling biology, complex drug actions, and dysfunctional signaling in diseased cells.}}

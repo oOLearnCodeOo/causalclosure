@@ -1,0 +1,17 @@
+# Generated compilation outputs
+/build/
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+*.lof
+*.lot
+/nips2026_merge_revised.pdf
+# Local system files
+.DS_Store
+__MACOSX/

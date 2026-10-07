@@ -1,0 +1,111 @@
+\section{Normalizer-class formalism (supplement)}
+\label{app:normalizer_class_supplement}
+
+\paragraph{Normalizer class and active-candidate gradient law.}
+We now formalize the first-level criterion behind SMNC. The role of a
+path-length normalizer is to control how an active path-scale candidate
+routes gradient to its participating edges. This statement is local: it
+concerns a dominant path-scale candidate in the hard max-plus readout, or
+the corresponding limit of the smooth readout when the active candidate
+dominates.
+
+Let \(b_k\) denote the path-length budget at scale \(k\). For the dyadic
+SMNC scan, \(b_k=2^k\). Let \(c_k>0\) be a positive normalizer attached
+to scale \(k\), and define the hard normalized closure logit
+\[
+S^{c,\max}_{ij}(\Omega)=\max_{k\in\Omega}\frac{U^{(k)}_{ij}}{c_k}.
+\]
+The SMNC member used in the paper corresponds to
+\[
+b_k=2^k,\qquad
+c_k=2^k
+\]
+for the main \(\gamma=1\) setting.
+
+\begin{theorem}[Active-candidate gradient law for normalized closure]
+\label{thm:class_level_normalizer}
+Fix \(i,j\) and a scale set \(\Omega\). Suppose that the hard normalized
+readout \(S^{c,\max}_{ij}(\Omega)\) has a unique active scale \(k^\star\),
+and that \(U^{(k^\star)}_{ij}\) has a unique active path candidate
+\(\pi^\star\). Let \(x_e(\pi^\star)\) denote the number of times edge
+\(e\) appears in \(\pi^\star\). Then
+\[
+\frac{\partial S^{c,\max}_{ij}(\Omega)}{\partial \log g_e}
+=
+\frac{x_e(\pi^\star)}{c_{k^\star}}.
+\]
+In particular, if \(e\) appears exactly once on the active candidate, then
+\[
+\frac{\partial S^{c,\max}_{ij}(\Omega)}{\partial \log g_e}
+=
+\frac{1}{c_{k^\star}}.
+\]
+For a zero-target BCE loss
+\[
+\ell_{\mathrm{BCE}}\!\left(S^{c,\max}_{ij}(\Omega),0\right)
+=
+\operatorname{softplus}\!\left(S^{c,\max}_{ij}(\Omega)\right),
+\]
+the corresponding derivative is
+\[
+\frac{\partial \ell_{\mathrm{BCE}}}{\partial \log g_e}
+=
+\sigma\!\left(S^{c,\max}_{ij}(\Omega)\right)
+\frac{x_e(\pi^\star)}{c_{k^\star}}.
+\]
+\end{theorem}
+
+\begin{corollary}[Uniform-cycle specialization]
+\label{cor:uniform_cycle_normalizer}
+Consider a simple directed cycle of length \(L\), with all gates on the
+cycle equal to \(p\in(0,1)\). Let \(k_L\) be the minimal covering scale,
+so \(b_{k_L-1}<L\le b_{k_L}\). If the cycle is the unique active candidate
+at scale \(k_L\), then for every edge \(e\) on the cycle,
+\[
+\frac{\partial \ell_{\mathrm{BCE}}}{\partial \log g_e}
+=
+\frac{1}{c_{k_L}}
+\sigma\!\left(\frac{L\log p}{c_{k_L}}\right).
+\]
+Thus the normalizer controls both the explicit incidence factor
+\(1/c_{k_L}\) and the magnitude of the active logit.
+\end{corollary}
+
+\begin{corollary}[Linear normalization gives the \(1/L\) law]
+\label{cor:linear_normalizer_one_over_L}
+In the setting of Corollary~\ref{cor:uniform_cycle_normalizer}, suppose
+\(b_{k_L}=2^{k_L}\) and \(c_{k_L}=b_{k_L}\). Since
+\(2^{k_L-1}<L\le 2^{k_L}\), we have
+\[
+\frac{L}{c_{k_L}}\in(1/2,1].
+\]
+Therefore
+\[
+\frac{\sigma(\log p)}{2L}
+\;\le\;
+\frac{\partial \ell_{\mathrm{BCE}}}{\partial \log g_e}
+\;\le\;
+\frac{\sigma((1/2)\log p)}{L}.
+\]
+For fixed \(p\in(0,1)\), the active edge-gradient is therefore
+\(\Theta(1/L)\).
+\end{corollary}
+
+\begin{corollary}[Dyadic SMNC as the efficient second-level criterion]
+\label{cor:dyadic_smnc_one_over_L}
+The SMNC choice \(b_k=2^k\), \(c_k=2^k\) realizes the linear normalizer
+with only \(K=\lceil\log_2 d\rceil\) scan levels. Hence, at the minimal
+covering scale and under the unique active-candidate assumption, SMNC
+obtains the \(\Theta(1/L)\) edge-gradient law while remaining
+\(O(\log d)\)-depth in the max-plus scan.
+\end{corollary}
+
+\begin{remark}[What the class theorem does and does not say]
+The class-level theorem gives the local incidence law \(1/c_k\). A
+polynomial BCE-gradient law additionally requires the normalized active
+logit to remain bounded away from \(-\infty\) as path length grows. The
+linear dyadic choice \(c_k=2^k\) has exactly this property at the minimal
+covering scale. By contrast, sublinear normalizers \(c_L=L^\gamma\) with
+\(0<\gamma<1\) still leave a stretched-exponential factor through
+\(\sigma(L^{1-\gamma}\log p)\).
+\end{remark}

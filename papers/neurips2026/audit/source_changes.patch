@@ -1,0 +1,353 @@
+--- uploaded/NIPS2026/nips2026_merge_revised.tex
++++ clean/nips2026_merge_revised.tex
+@@ -94,8 +94,8 @@
+ % Force bracketed parenthetical author-year citations throughout.
+ \let\cite\citep
+ 
+-% Resolve figures consistently when compiling from NIPS2026/ or project root.
+-\graphicspath{{./}{../}}
++% Compile this entry file from the cleaned project root.
++\graphicspath{{./}}
+ 
+ \title{Structure--Magnitude Factorization with\\
+ \large Scale-Normalized Cycle Signals for Continuous DAG Learning}
+@@ -419,7 +419,7 @@
+ 
+ \begin{figure}[t]
+   \centering
+-  \includegraphics[width=0.6\linewidth]{../images/c1a_exp/c1a_long_cycle_prob_total.pdf}
++  \includegraphics[width=0.6\linewidth]{images/c1a_exp/c1a_long_cycle_prob_total.pdf}
+   \caption{
+     \textbf{Total sensitivity on symmetric long cycles.}
+     We evaluate local structural sensitivity on matched directed \(L\)-cycles
+@@ -442,13 +442,13 @@
+   \centering
+   \begin{subfigure}[t]{0.4\textwidth}
+     \centering
+-    \includegraphics[width=\linewidth]{../images/gradient_prob/dagma_field.pdf}
++    \includegraphics[width=\linewidth]{images/gradient_prob/dagma_field.pdf}
+     \caption{DAGMA barrier field in \(A\)-space}
+   \end{subfigure}
+   \hspace{0.06\textwidth}
+   \begin{subfigure}[t]{0.4\textwidth}
+     \centering
+-    \includegraphics[width=\linewidth]{../images/gradient_prob/newv2_multihop_noisyor_z_route_field.pdf}
++    \includegraphics[width=\linewidth]{images/gradient_prob/newv2_multihop_noisyor_z_route_field.pdf}
+     \caption{Structural-gate route induced field}
+   \end{subfigure}
+   \caption{\textbf{Two-edge local vector-field probe.}
+@@ -718,7 +718,7 @@
+ \newpage
+ \appendix
+ \onecolumn
+-\input{nips2026_appendix_normalizer_class.tex}
++\input{appendices/nips2026_appendix_normalizer_class.tex}
+ 
+ \section{Additional mechanistic probes}
+ \label{app:mechan_more}
+@@ -774,9 +774,9 @@
+ This probe is not a training benchmark; it is a fixed-point local-sensitivity diagnostic. Its purpose is to compare how different structural surrogates decay with cycle length under a matched symmetric cycle input. The resulting total-sensitivity curves reveal a clear hierarchy. DAGMA and the WG backbone alone collapse rapidly with cycle length, showing that factorization by itself does not alter the barrier's long-cycle scaling. SMNC remains the flattest among all compared surrogates, while WG+SMNC preserves most of this advantage in the implementation-faithful setting. Taken together, these results indicate that the dominant source of long-cycle robustness comes from the closure head---especially SMNC---rather than from factorization alone, and that SMNC is much closer to a \(1/L\)-type decay regime than DAGMA, NOTEARS.
+ 
+ 
+-\input{NIPS2026/nips_2026_appendix_cycle_probe.tex}
+-
+-\input{nips2026_appendix_dominant_cycle_snippet.tex}
++\input{appendices/nips_2026_appendix_cycle_probe.tex}
++
++\input{appendices/nips2026_appendix_dominant_cycle_snippet.tex}
+ 
+ 
+ \subsection{Induced structural matrix in the nonlinear solver}
+@@ -981,7 +981,7 @@
+ \end{remark}
+ 
+ 
+-\subsection{Induced \(A\)-space update under \(M,Z\) steps}
++\subsection{Induced \texorpdfstring{\(A\)}{A}-space update under \texorpdfstring{\(M,Z\)}{M,Z} steps}
+ \label{app:induced-A-update}
+ 
+ Because \(A=W_f\circ G\), first-order updates split into a magnitude route and a structural-gate route. The following decomposition is used only as a local route-isolation diagnostic; it is not meant to describe a full optimizer trajectory.
+@@ -1265,7 +1265,7 @@
+ scale-normalization statement, not a global optimization guarantee.
+ \end{remark}
+ % Sufficient-weight analysis for the controlled cycle probes.
+-\input{NIPS2026/nips_2026_appendix_cycle_weight_bounds.tex}
++\input{appendices/nips_2026_appendix_cycle_weight_bounds.tex}
+ 
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+ \newpage
+@@ -1282,13 +1282,13 @@
+ 
+     \begin{subfigure}[t]{0.48\textwidth}
+         \centering
+-        \includegraphics[width=0.96\linewidth]{../images/plots_benchmark_linear/mean_std/ER2_main_shd_directed_edgewise_mean_std.pdf}
++        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_linear/mean_std/ER2_main_shd_directed_edgewise_mean_std.pdf}
+         \caption{ER = 2}
+     \end{subfigure}
+     \hfill
+     \begin{subfigure}[t]{0.48\textwidth}
+         \centering
+-        \includegraphics[width=0.96\linewidth]{../images/plots_benchmark_linear/mean_std/ER4_main_shd_directed_edgewise_mean_std.pdf}
++        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_linear/mean_std/ER4_main_shd_directed_edgewise_mean_std.pdf}
+         \caption{ER = 4}
+     \end{subfigure}
+ 
+@@ -1296,13 +1296,13 @@
+ 
+     \begin{subfigure}[t]{0.48\textwidth}
+         \centering
+-        \includegraphics[width=0.96\linewidth]{../images/plots_benchmark_linear/mean_std/ER5_main_shd_directed_edgewise_mean_std.pdf}
++        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_linear/mean_std/ER5_main_shd_directed_edgewise_mean_std.pdf}
+         \caption{ER = 5}
+     \end{subfigure}
+     \hfill
+     \begin{subfigure}[t]{0.48\textwidth}
+         \centering
+-        \includegraphics[width=0.96\linewidth]{../images/plots_benchmark_linear/mean_std/ER6_main_shd_directed_edgewise_mean_std.pdf}
++        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_linear/mean_std/ER6_main_shd_directed_edgewise_mean_std.pdf}
+         \caption{ER = 6}
+     \end{subfigure}
+ 
+@@ -1310,13 +1310,13 @@
+ 
+     \begin{subfigure}[t]{0.48\textwidth}
+         \centering
+-        \includegraphics[width=0.96\linewidth]{../images/plots_benchmark_linear/mean_std/ER7_main_shd_directed_edgewise_mean_std.pdf}
++        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_linear/mean_std/ER7_main_shd_directed_edgewise_mean_std.pdf}
+         \caption{ER = 7}
+     \end{subfigure}
+     \hfill
+     \begin{subfigure}[t]{0.48\textwidth}
+         \centering
+-        \includegraphics[width=0.96\linewidth]{../images/plots_benchmark_linear/mean_std/ER8_main_shd_directed_edgewise_mean_std.pdf}
++        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_linear/mean_std/ER8_main_shd_directed_edgewise_mean_std.pdf}
+         \caption{ER = 8}
+     \end{subfigure}
+ 
+@@ -1336,13 +1336,13 @@
+ 
+     \begin{subfigure}[t]{0.48\textwidth}
+         \centering
+-        \includegraphics[width=0.96\linewidth]{../images/plots_benchmark_linear/mean_std/ER2_topk_shd_directed_edgewise_mean_std.pdf}
++        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_linear/mean_std/ER2_topk_shd_directed_edgewise_mean_std.pdf}
+         \caption{ER = 2}
+     \end{subfigure}
+     \hfill
+     \begin{subfigure}[t]{0.48\textwidth}
+         \centering
+-        \includegraphics[width=0.96\linewidth]{../images/plots_benchmark_linear/mean_std/ER4_topk_shd_directed_edgewise_mean_std.pdf}
++        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_linear/mean_std/ER4_topk_shd_directed_edgewise_mean_std.pdf}
+         \caption{ER = 4}
+     \end{subfigure}
+ 
+@@ -1350,13 +1350,13 @@
+ 
+     \begin{subfigure}[t]{0.48\textwidth}
+         \centering
+-        \includegraphics[width=0.96\linewidth]{../images/plots_benchmark_linear/mean_std/ER5_topk_shd_directed_edgewise_mean_std.pdf}
++        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_linear/mean_std/ER5_topk_shd_directed_edgewise_mean_std.pdf}
+         \caption{ER = 5}
+     \end{subfigure}
+     \hfill
+     \begin{subfigure}[t]{0.48\textwidth}
+         \centering
+-        \includegraphics[width=0.96\linewidth]{../images/plots_benchmark_linear/mean_std/ER6_topk_shd_directed_edgewise_mean_std.pdf}
++        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_linear/mean_std/ER6_topk_shd_directed_edgewise_mean_std.pdf}
+         \caption{ER = 6}
+     \end{subfigure}
+ 
+@@ -1364,13 +1364,13 @@
+ 
+     \begin{subfigure}[t]{0.48\textwidth}
+         \centering
+-        \includegraphics[width=0.96\linewidth]{../images/plots_benchmark_linear/mean_std/ER7_topk_shd_directed_edgewise_mean_std.pdf}
++        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_linear/mean_std/ER7_topk_shd_directed_edgewise_mean_std.pdf}
+         \caption{ER = 7}
+     \end{subfigure}
+     \hfill
+     \begin{subfigure}[t]{0.48\textwidth}
+         \centering
+-        \includegraphics[width=0.96\linewidth]{../images/plots_benchmark_linear/mean_std/ER8_topk_shd_directed_edgewise_mean_std.pdf}
++        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_linear/mean_std/ER8_topk_shd_directed_edgewise_mean_std.pdf}
+         \caption{ER = 8}
+     \end{subfigure}
+ 
+@@ -1393,13 +1393,13 @@
+ 
+     \begin{subfigure}[t]{0.48\textwidth}
+         \centering
+-        \includegraphics[width=0.96\linewidth]{../images/plots_benchmark_nonlinear/mean_std/ER2_main_shd_directed_edgewise_mean_std.pdf}
++        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_nonlinear/mean_std/ER2_main_shd_directed_edgewise_mean_std.pdf}
+         \caption{ER = 2}
+     \end{subfigure}
+     \hfill
+     \begin{subfigure}[t]{0.48\textwidth}
+         \centering
+-        \includegraphics[width=0.96\linewidth]{../images/plots_benchmark_nonlinear/mean_std/ER4_main_shd_directed_edgewise_mean_std.pdf}
++        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_nonlinear/mean_std/ER4_main_shd_directed_edgewise_mean_std.pdf}
+         \caption{ER = 4}
+     \end{subfigure}
+ 
+@@ -1407,13 +1407,13 @@
+ 
+     \begin{subfigure}[t]{0.48\textwidth}
+         \centering
+-        \includegraphics[width=0.96\linewidth]{../images/plots_benchmark_nonlinear/mean_std/ER5_main_shd_directed_edgewise_mean_std.pdf}
++        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_nonlinear/mean_std/ER5_main_shd_directed_edgewise_mean_std.pdf}
+         \caption{ER = 5}
+     \end{subfigure}
+     \hfill
+     \begin{subfigure}[t]{0.48\textwidth}
+         \centering
+-        \includegraphics[width=0.96\linewidth]{../images/plots_benchmark_nonlinear/mean_std/ER6_main_shd_directed_edgewise_mean_std.pdf}
++        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_nonlinear/mean_std/ER6_main_shd_directed_edgewise_mean_std.pdf}
+         \caption{ER = 6}
+     \end{subfigure}
+ 
+@@ -1421,13 +1421,13 @@
+ 
+     \begin{subfigure}[t]{0.48\textwidth}
+         \centering
+-        \includegraphics[width=0.96\linewidth]{../images/plots_benchmark_nonlinear/mean_std/ER7_main_shd_directed_edgewise_mean_std.pdf}
++        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_nonlinear/mean_std/ER7_main_shd_directed_edgewise_mean_std.pdf}
+         \caption{ER = 7}
+     \end{subfigure}
+     \hfill
+     \begin{subfigure}[t]{0.48\textwidth}
+         \centering
+-        \includegraphics[width=0.96\linewidth]{../images/plots_benchmark_nonlinear/mean_std/ER8_main_shd_directed_edgewise_mean_std.pdf}
++        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_nonlinear/mean_std/ER8_main_shd_directed_edgewise_mean_std.pdf}
+         \caption{ER = 8}
+     \end{subfigure}
+ 
+@@ -1447,13 +1447,13 @@
+ 
+     \begin{subfigure}[t]{0.48\textwidth}
+         \centering
+-        \includegraphics[width=0.96\linewidth]{../images/plots_benchmark_nonlinear/mean_std/ER2_topk_shd_directed_edgewise_mean_std.pdf}
++        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_nonlinear/mean_std/ER2_topk_shd_directed_edgewise_mean_std.pdf}
+         \caption{ER = 2}
+     \end{subfigure}
+     \hfill
+     \begin{subfigure}[t]{0.48\textwidth}
+         \centering
+-        \includegraphics[width=0.96\linewidth]{../images/plots_benchmark_nonlinear/mean_std/ER4_topk_shd_directed_edgewise_mean_std.pdf}
++        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_nonlinear/mean_std/ER4_topk_shd_directed_edgewise_mean_std.pdf}
+         \caption{ER = 4}
+     \end{subfigure}
+ 
+@@ -1461,13 +1461,13 @@
+ 
+     \begin{subfigure}[t]{0.48\textwidth}
+         \centering
+-        \includegraphics[width=0.96\linewidth]{../images/plots_benchmark_nonlinear/mean_std/ER5_topk_shd_directed_edgewise_mean_std.pdf}
++        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_nonlinear/mean_std/ER5_topk_shd_directed_edgewise_mean_std.pdf}
+         \caption{ER = 5}
+     \end{subfigure}
+     \hfill
+     \begin{subfigure}[t]{0.48\textwidth}
+         \centering
+-        \includegraphics[width=0.96\linewidth]{../images/plots_benchmark_nonlinear/mean_std/ER6_topk_shd_directed_edgewise_mean_std.pdf}
++        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_nonlinear/mean_std/ER6_topk_shd_directed_edgewise_mean_std.pdf}
+         \caption{ER = 6}
+     \end{subfigure}
+ 
+@@ -1475,13 +1475,13 @@
+ 
+     \begin{subfigure}[t]{0.48\textwidth}
+         \centering
+-        \includegraphics[width=0.96\linewidth]{../images/plots_benchmark_nonlinear/mean_std/ER7_topk_shd_directed_edgewise_mean_std.pdf}
++        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_nonlinear/mean_std/ER7_topk_shd_directed_edgewise_mean_std.pdf}
+         \caption{ER = 7}
+     \end{subfigure}
+     \hfill
+     \begin{subfigure}[t]{0.48\textwidth}
+         \centering
+-        \includegraphics[width=0.96\linewidth]{../images/plots_benchmark_nonlinear/mean_std/ER8_topk_shd_directed_edgewise_mean_std.pdf}
++        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_nonlinear/mean_std/ER8_topk_shd_directed_edgewise_mean_std.pdf}
+         \caption{ER = 8}
+     \end{subfigure}
+ 
+@@ -1496,12 +1496,12 @@
+ \subsection{Gaussian linear tables}
+ \label{app:full-linear-tables}
+ 
+-\IfFileExists{../images/plots_benchmark_linear/tables/linear_table_compact_main_topk_bold.tex}{\input{../images/plots_benchmark_linear/tables/linear_table_compact_main_topk_bold.tex}}{\paragraph{Placeholder.} Full Gaussian linear tables are omitted in the sandbox preview because the external table file is not available.}
++\input{images/plots_benchmark_linear/tables/linear_table_compact_main_topk_bold.tex}
+ 
+ \subsection{Gaussian nonlinear tables}
+ \label{app:full-nonlinear-tables}
+ 
+-\IfFileExists{../images/plots_benchmark_nonlinear/tables/nonlinear_table_compact_main_topk_bold.tex}{\input{../images/plots_benchmark_nonlinear/tables/nonlinear_table_compact_main_topk_bold.tex}}{\paragraph{Placeholder.} Full Gaussian nonlinear tables are omitted in the sandbox preview because the external table file is not available.}
++\input{images/plots_benchmark_nonlinear/tables/nonlinear_table_compact_main_topk_bold.tex}
+ 
+ %%%%% Sachs Order %%%%%%%%%
+ 
+@@ -1536,11 +1536,11 @@
+ \mathrm{PKC}\to\mathrm{P38},\;
+ \mathrm{PKC}\to\mathrm{Jnk},\\
+ &
+-\mathrm{PKA}\to\mathrm{Raf},\;
+-\mathrm{PKA}\to\mathrm{Mek},\;
+-\mathrm{PKA}\to\mathrm{Erk},\;
+-\mathrm{PKA}\to\mathrm{Akt},\;
+-\mathrm{PKA}\to\mathrm{P38},\;
++\mathrm{PKA}\to\mathrm{Raf},\,
++\mathrm{PKA}\to\mathrm{Mek},\,
++\mathrm{PKA}\to\mathrm{Erk},\,
++\mathrm{PKA}\to\mathrm{Akt},\,
++\mathrm{PKA}\to\mathrm{P38},\,
+ \mathrm{PKA}\to\mathrm{Jnk},\\
+ &
+ \mathrm{Raf}\to\mathrm{Mek},\;
+@@ -1712,13 +1712,13 @@
+ 
+     \begin{subfigure}[t]{0.48\textwidth}
+         \centering
+-        \includegraphics[width=0.96\linewidth]{../images/linear_order/by_er_across_d_mean_std/ER4_barrierA_main_shd_directed_edgewise_across_d.pdf}
++        \includegraphics[width=0.96\linewidth]{images/linear_order/by_er_across_d_mean_std/ER4_barrierA_main_shd_directed_edgewise_across_d.pdf}
+         \caption{ER = 2}
+     \end{subfigure}
+     \hfill
+     \begin{subfigure}[t]{0.48\textwidth}
+         \centering
+-        \includegraphics[width=0.96\linewidth]{../images/linear_order/by_er_across_d_mean_std/ER5_barrierA_main_shd_directed_edgewise_across_d.pdf}
++        \includegraphics[width=0.96\linewidth]{images/linear_order/by_er_across_d_mean_std/ER5_barrierA_main_shd_directed_edgewise_across_d.pdf}
+         \caption{ER = 4}
+     \end{subfigure}
+ 
+@@ -1726,13 +1726,13 @@
+ 
+     \begin{subfigure}[t]{0.48\textwidth}
+         \centering
+-        \includegraphics[width=0.96\linewidth]{../images/linear_order/by_er_across_d_mean_std/ER7_barrierA_main_shd_directed_edgewise_across_d.pdf}
++        \includegraphics[width=0.96\linewidth]{images/linear_order/by_er_across_d_mean_std/ER7_barrierA_main_shd_directed_edgewise_across_d.pdf}
+         \caption{ER = 6}
+     \end{subfigure}
+     \hfill
+     \begin{subfigure}[t]{0.48\textwidth}
+         \centering
+-        \includegraphics[width=0.96\linewidth]{../images/linear_order/by_er_across_d_mean_std/ER8_barrierA_main_shd_directed_edgewise_across_d.pdf}
++        \includegraphics[width=0.96\linewidth]{images/linear_order/by_er_across_d_mean_std/ER8_barrierA_main_shd_directed_edgewise_across_d.pdf}
+         \caption{ER = 7}
+     \end{subfigure}
+ 
+@@ -1930,6 +1930,6 @@
+ 
+ 
+ \newpage
+-\input{checklist.tex}
++\input{appendices/checklist.tex}
+ 
+ \end{document}
+--- uploaded/NIPS2026/nips_2026_appendix_cycle_probe.tex
++++ clean/appendices/nips_2026_appendix_cycle_probe.tex
+@@ -6,7 +6,7 @@
+ % 96f11c7e8c54c54aa5fc3b8261076cde38c65e48,
+ % results/two_cycle_ablation_L8_d64/{mu60,mu80}_steps{500,5000}/.
+ % The independent bound statement/proof is in
+-% NIPS2026/nips_2026_appendix_cycle_weight_bounds.tex.
++% appendices/nips_2026_appendix_cycle_weight_bounds.tex.
+ 
+ \subsection{Controlled decycling under the log-det barrier and closure-side cycle loss}
+ \label{app:controlled-long-cycle}

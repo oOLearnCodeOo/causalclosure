@@ -1,0 +1,271 @@
+% REPLACEMENT for the entire original cycle-probe input file.
+% Original B.2 source file was not supplied with nips2026_merge.tex.
+% Single-cycle/calibration/continuation content is reconstructed from the
+% supplied manuscript PDF, pp. 17--19; reported numerical values are preserved.
+% Two-cycle source: hyan46/CausalClosure commit
+% 96f11c7e8c54c54aa5fc3b8261076cde38c65e48,
+% results/two_cycle_ablation_L8_d64/{mu60,mu80}_steps{500,5000}/.
+% The independent bound statement/proof is in
+% appendices/nips_2026_appendix_cycle_weight_bounds.tex.
+
+\subsection{Controlled decycling under the log-det barrier and closure-side cycle loss}
+\label{app:controlled-long-cycle}
+
+The fixed-point probe in Appendix~\ref{app:long_cycle_decay} measures local
+sensitivity, but not whether cycle pressure overcomes an edge-retention cost.
+Here we separate reference-gradient calibration, single-cycle optimization,
+two-cycle optimization, and barrier continuation.
+
+\paragraph{Shared construction and objectives.}
+On a candidate support $\mathcal E$, all edge logits are optimized independently,
+all other edges are exactly masked out, and $W_{f,e}=1$, so $A=G$.
+Write $g_e=G_e$, let $G^{(0)}$ be the initial gate matrix, and set
+$K=\lceil\log_2d\rceil$ and $b=2^K$.
+The fidelity term penalizes deviations from the initial graph:
+\[
+\mathcal L_{\mathrm{fid}}(G)
+=\frac{\lambda_{\mathrm{fid}}}{2}
+ \sum_{e\in\mathcal E}(g_e-g_e^{(0)})^2.
+\]
+The raw and SMNC heads use the same closure states but different final logits:
+\[
+\begin{aligned}
+\mathcal L_{\mathrm{cyc}}^{\mathrm{raw}}(G)
+&=\frac1d\sum_{i=1}^d\operatorname{softplus}(U_{ii}^{(K)}),\\
+\mathcal L_{\mathrm{cyc}}(G)
+&=\frac1d\sum_{i=1}^d\operatorname{softplus}(U_{ii}^{(K)}/b).
+\end{aligned}
+\]
+Thus the diagonal average includes all $d$ nodes, whereas fidelity is a sum
+over candidate edges. We compare
+\[
+\begin{aligned}
+\text{log-det only:}\quad
+&\mathcal L_{\mathrm{fid}}+h_s(A),\\
+\text{log-det + raw:}\quad
+&\mathcal L_{\mathrm{fid}}+h_s(A)
+ +\mu_{\mathrm{cycle}}\mathcal L_{\mathrm{cyc}}^{\mathrm{raw}},\\
+\text{log-det + SMNC:}\quad
+&\mathcal L_{\mathrm{fid}}+h_s(A)
+ +\mu_{\mathrm{cycle}}\mathcal L_{\mathrm{cyc}}.
+\end{aligned}
+\]
+Unless stated otherwise, $\lambda_{\mathrm{fid}}=5$, $s=1$, and we use 500
+full-gradient SGD updates with learning rate $0.2$, float64 arithmetic, and
+the exact soft max-plus backend. A gate is removed for evaluation only when
+$g_e<\delta=0.1$. The log-det-only objective is a gate-parameterized control,
+not a run of the complete DAGMA learning algorithm.
+
+\paragraph{Reference-gradient calibration.}
+For the single-cycle experiments, fix $d=32$ and embed
+\[
+1\xrightarrow{\rho}2\xrightarrow{\rho}\cdots
+ \xrightarrow{\rho}L\xrightarrow{q_0}1,
+\qquad L\in\{4,8,16,24,32\},\quad \rho=0.8,\quad q_0=0.2.
+\]
+The arrows specify initial gates, not fixed edge values. Denote the closing
+edge by $e_q$ and its logit by $z_q$.
+To separate reference amplitude from length response, calibrate only at the
+initial $L=4$ graph:
+\begin{equation}
+10\left|\frac{\partial\mathcal L_{\mathrm{cyc}}^{\mathrm{raw}}}{\partial z_q}\right|_{L=4}
+=
+\mu_{\mathrm{cycle}}^{\mathrm{match}}
+\left|\frac{\partial\mathcal L_{\mathrm{cyc}}}{\partial z_q}\right|_{L=4},
+\qquad \mu_{\mathrm{cycle}}^{\mathrm{match}}=89.2416.
+\label{eq:controlled-cycle-calibration}
+\end{equation}
+Keep these coefficients fixed across $L$ and evaluate, without optimization,
+\[
+\begin{aligned}
+g_{\mathrm{ld}}(L)
+&=\left|\frac{\partial h_1(A)}{\partial z_q}\right|,\\
+g_{\mathrm{raw}}(L)
+&=\left|\frac{\partial[h_1(A)+10\mathcal L_{\mathrm{cyc}}^{\mathrm{raw}}]}{\partial z_q}\right|,\\
+g_{\mathrm{SMNC}}^{\mathrm{match}}(L)
+&=\left|\frac{\partial[h_1(A)+89.2416\mathcal L_{\mathrm{cyc}}]}{\partial z_q}\right|.
+\end{aligned}
+\]
+Fidelity has zero gradient at initialization, and the two cycle terms have
+the same sign as log-det here; hence the joint gradients also match at $L=4$.
+Table~\ref{tab:controlled-cycle-gradients} shows a stronger long-cycle
+response after this calibration. These are aggregate edge gradients:
+the designated edge contributes to all $L$ cyclic diagonal losses.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{7pt}
+\caption{Initial $z_q$ gradient at $d=32$, $s=1$. Raw uses weight $10$;
+SMNC uses the reference-matched weight $89.2416$. This calibration is used
+only for the gradient diagnostic, not for the optimization tables.}
+\label{tab:controlled-cycle-gradients}
+\begin{tabular}{@{}rcccc@{}}
+\toprule
+$L$ & $g_{\mathrm{ld}}$ & $g_{\mathrm{raw}}$
+& $g_{\mathrm{SMNC}}^{\mathrm{match}}$
+& $g_{\mathrm{SMNC}}^{\mathrm{match}}/g_{\mathrm{raw}}$\\
+\midrule
+4  & $1.696\times10^{-2}$ & $1.524\times10^{-1}$ & $1.524\times10^{-1}$ & 1.000\\
+8  & $2.820\times10^{-3}$ & $1.783\times10^{-1}$ & $2.715\times10^{-1}$ & 1.523\\
+16 & $7.923\times10^{-5}$ & $9.682\times10^{-2}$ & $5.257\times10^{-1}$ & 5.429\\
+24 & $2.230\times10^{-6}$ & $2.213\times10^{-2}$ & $7.636\times10^{-1}$ & 34.513\\
+32 & $6.277\times10^{-8}$ & $1.584\times10^{-3}$ & $9.678\times10^{-1}$ & 610.845\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Single-cycle optimization with equal coefficients.}
+We now optimize the same initial graphs with $\mu_{\mathrm{cycle}}=10$ for
+\emph{both} closure heads, without reference matching.
+Table~\ref{tab:controlled-cycle-fixed-s} shows that raw breaks
+the $L=4,8$ cycles but SMNC does not, whereas SMNC breaks the $L=16,24,32$
+cycles and raw does not. For a cycle $C_r$ with one designated closing edge
+$e_{q,r}$, path-gate retention after $N$ updates is
+\[
+R_r^{(N)}=
+\frac{\sum_{e\in C_r\setminus\{e_{q,r}\}}g_e^{(N)}}{\rho(L_r-1)}.
+\]
+This is retained gate mass, not the fraction of edges retained.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{8pt}
+\caption{Single-cycle optimization at $d=32$, $s=1$, and 500 updates.
+Both closure heads use $\mu_{\mathrm{cycle}}=10$.
+Entries are final closing-edge gates; bold values are below $0.1$.
+The final column is SMNC path-gate retention.}
+\label{tab:controlled-cycle-fixed-s}
+\begin{tabular}{@{}rcccc@{}}
+\toprule
+$L$ & Log-det only & + raw & + SMNC & $R^{(500)}$ (\%)\\
+\midrule
+4  & 0.1814 & $\mathbf{0.03918}$ & 0.1605 & 99.00\\
+8  & 0.1966 & $\mathbf{0.02979}$ & 0.1471 & 98.77\\
+16 & 0.1999 & 0.1045 & $\mathbf{0.007290}$ & 97.77\\
+24 & 0.2000 & 0.1762 & $\mathbf{8.575\times10^{-5}}$ & 97.01\\
+32 & 0.2000 & 0.1981 & $\mathbf{5.864\times10^{-6}}$ & 96.42\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Two-cycle optimization with one shared coefficient.}
+\label{app:two-cycle-optimization}
+Next, embed two node-disjoint cycles in $d=64$ nodes, with
+$L_s=8$ and $L_\ell\in\{24,32,40,48\}$, retaining the same $\rho$, $q_0$,
+fidelity, and fixed-$s$ barrier. Each cycle has its own closing edge.
+Both heads use the same $\mu_{\mathrm{cycle}}\in\{60,80\}$ within each
+comparison, and both cycles share that coefficient. We set $\tau_g=1$,
+$\tau_c=0.1$, and $K=6$, disable logit clipping, and compare 500 and 5000
+updates from identical initializations. Thresholding never removes or freezes
+edges during training, and runs continue for their full budgets.
+These are deterministic controlled runs, not random-graph success-rate estimates.
+
+Table~\ref{tab:two-cycle-shared-weight} reports the first update at which
+both thresholded cycles are broken and the long-cycle path retention after
+5000 updates. Every successful run removes only the two designated closing
+edges, and success persists through the final update. SMNC succeeds on all
+four pairs at both weights; raw succeeds only at $L_\ell=24$, where it is
+faster and retains more path-gate mass. Log-det alone leaves both cycles intact.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\caption{Two-cycle optimization at $d=64$, $L_s=8$, and $s=1$.
+A dash means that both cycles have not been broken by update 5000.
+$R_\ell^{(5000)}$ is long-cycle path-gate retention, not a success criterion.
+No additional path edges are removed. The log-det coefficient is fixed at
+one and does not depend on $\mu_{\mathrm{cycle}}$.}
+\label{tab:two-cycle-shared-weight}
+\begin{tabular}{@{}rrccccc@{}}
+\toprule
+& & \multicolumn{3}{c}{First break of both cycles}
+& \multicolumn{2}{c}{$R_\ell^{(5000)}$ (\%)}\\
+\cmidrule(lr){3-5}\cmidrule(l){6-7}
+$\mu_{\mathrm{cycle}}$ & $L_\ell$ & Log-det only & + raw & + SMNC & Raw & SMNC\\
+\midrule
+60 & 24 & -- & 65 & 296 & 99.88 & 98.12\\
+60 & 32 & -- & -- & 296 & 98.69 & 98.01\\
+60 & 40 & -- & -- & 296 & 99.54 & 97.96\\
+60 & 48 & -- & -- & 296 & 99.91 & 97.92\\
+\midrule
+80 & 24 & -- & 43 & 124 & 99.93 & 98.00\\
+80 & 32 & -- & -- & 124 & 98.52 & 97.93\\
+80 & 40 & -- & -- & 124 & 99.42 & 97.89\\
+80 & 48 & -- & -- & 124 & 99.89 & 97.87\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Increasing the budget from 500 to 5000 updates does not change any
+success/failure outcome. SMNC's long-cycle path retention nevertheless
+improves from $89.45\%$--$95.08\%$ to $97.87\%$--$98.12\%$; its short-cycle
+retention reaches $98.57\%$--$98.75\%$.
+Increasing the weight from 60 to 80 reduces the time to break both cycles
+from 296 to 124 updates, with slightly greater remaining path-gate shrinkage.
+The surviving raw long-cycle blocks at $L_\ell=32,40,48$ have maximum absolute
+logit gradients below $7\times10^{-16}$ after 5000 updates, consistent with
+near-stationary cancellation between fidelity and decycling terms.
+
+Proposition~\ref{prop:cycle-pressure-bounds} gives
+$\max\{B_{\mathrm{SMNC}}(8;64),B_{\mathrm{SMNC}}(L_\ell;64)\}\approx59.74$
+for every tested pair, so both shared weights exceed this sufficient bound.
+This links the experiments to a net-gradient condition; it neither estimates
+the minimal successful weight nor establishes asymptotic scaling.
+
+The earlier $d=64$, $(L_s,L_\ell)=(4,32)$, $\mu_{\mathrm{cycle}}=10$ pilot
+leaves both cycles intact under SMNC, so the follow-up changes both short-cycle
+length and weight. Moreover, changing $d$ from 32 to 64 changes both the
+diagonal average and the final-scale normalizer. At fixed $d,K$, the two
+blocks are separable: this probe tests a shared coefficient across lengths,
+not competition between overlapping cycles.
+
+\paragraph{Single-cycle barrier continuation.}
+Return to the $d=32$ single-cycle construction and the equal closure weights
+$\mu_{\mathrm{cycle}}=10$. We run
+$s=1.0,0.9,0.8,0.7,0.6$ in sequence, warm-starting the logits, holding the
+fidelity and cycle coefficients fixed, and taking 500 updates per stage.
+Table~\ref{tab:controlled-cycle-continuation} reports the first stage whose
+exit graph has a minimum-cost single-edge break.
+This schedule uses up to 2500 updates, is not compute-matched to the
+500-update fixed-$s$ run, and does not reproduce the complete benchmark
+schedule. Reducing $s$ restores log-det pressure on long cycles; SMNC's
+advantage here is breaking them already at $s=1$, not an inability of
+log-det continuation to remove them.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{12pt}
+\caption{Single-cycle $s$-continuation at $d=32$ and
+$\mu_{\mathrm{cycle}}=10$ for both closure heads.
+Entries give the first successful stage parameter $s$, not an update count;
+a dash denotes no minimum-cost single-edge break through $s=0.6$.}
+\label{tab:controlled-cycle-continuation}
+\begin{tabular}{@{}rccc@{}}
+\toprule
+$L$ & Log-det only & + raw & + SMNC\\
+\midrule
+4  & --  & 1.0 & 0.6\\
+8  & --  & 1.0 & 0.6\\
+16 & 0.6 & 0.7 & 1.0\\
+24 & 0.6 & 0.6 & 1.0\\
+32 & 0.6 & 0.6 & 1.0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Cycle removal versus edge identification.}
+Under fidelity, moving an initially retained edge to the threshold costs
+$V_e(\delta)=\lambda_{\mathrm{fid}}(g_e^{(0)}-\delta)^2/2$.
+Thus $q_0<\rho$ makes $e_q$ the unique minimum-cost break, $q_0=\rho$ makes
+all cycle edges equivalent, and $q_0>\rho$ favors a path edge.
+Additional $d=32$, $L=32$, fixed-$s$ runs with $q_0\in\{0.7,0.8,0.9\}$
+do not cross the removal threshold at $\mu_{\mathrm{cycle}}=10$; for
+$q_0=0.9$, the minimum gate lies on a $\rho$ path edge rather than $e_q$.
+These are edge-selection diagnostics, not successful decycling runs.
+Their detailed values and the full optimization traces are retained in the
+reproduction materials. Normalization changes cycle pressure; it does not
+by itself identify a causally incorrect edge.

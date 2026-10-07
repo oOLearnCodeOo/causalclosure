@@ -8,6 +8,12 @@
 - `src/` 中的实现和 `runners/` 中的入口是当前优先维护对象。
 - 代码需要 Python 3.10+；训练和 CLI 导入还需要安装 PyTorch 的实验环境。
 
+## Method overview
+
+![SMNC computation pipeline and full-model integration](docs/figures/smnc/smnc_02_full_model_integration_600dpi.png)
+
+[View vector PDF](docs/figures/smnc/smnc_02_full_model_integration.pdf) · [Editable TikZ source](docs/figures/smnc/smnc_02_full_model_integration.tex) · [Figure documentation](docs/figures/smnc/README.md)
+
 ## 目录
 
 ```text

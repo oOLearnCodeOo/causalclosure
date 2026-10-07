@@ -1,0 +1,304 @@
+% Editable SMNC figure. Compile this file with pdfLaTeX.
+% No raster images or external figure files are used.
+% All coordinates are in centimetres, with y increasing downwards.
+% Mathematical corrections to the image-generation drafts are listed in README.md.
+\documentclass[tikz,border=5pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext}
+\usepackage{amsmath,amssymb}
+\usepackage{newtxmath}
+\usepackage{anyfontsize}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\definecolor{ink}{HTML}{111C38}
+\definecolor{muted}{HTML}{4E5A6F}
+\definecolor{blue}{HTML}{226CAE}
+\definecolor{green}{HTML}{28764C}
+\definecolor{orange}{HTML}{A66418}
+\definecolor{purple}{HTML}{6841A5}
+\definecolor{red}{HTML}{B13C4D}
+\definecolor{paleblue}{HTML}{F1F8FE}
+\definecolor{palegreen}{HTML}{F1FAF4}
+\definecolor{paleorange}{HTML}{FFF8EF}
+\definecolor{palepurple}{HTML}{F7F2FD}
+\definecolor{palered}{HTML}{FFF3F4}
+\definecolor{pathfill}{HTML}{8EBBE3}
+\definecolor{cyclefill}{HTML}{E49AA4}
+\definecolor{absentfill}{HTML}{F1F3F6}
+\definecolor{gridline}{HTML}{ABBED1}
+\newcommand{\ff}[2]{\fontsize{#1}{#2}\selectfont}
+\DeclareMathOperator{\softplus}{softplus}
+\setlength{\arraycolsep}{2.8pt}
+
+% Panel: top-left x, top-left y, width, height, accent, background.
+\newcommand{\Panel}[6]{%
+  \draw[draw=#5!48,fill=#6,rounded corners=3pt,line width=.65pt]
+    (#1,#2) rectangle ({#1+#3},{#2+#4});
+  \begin{scope}
+    \clip[rounded corners=3pt] (#1,#2) rectangle ({#1+#3},{#2+#4});
+    \shade[top color=#5!10,bottom color=#6]
+      (#1,#2) rectangle ({#1+#3},{#2+.85});
+  \end{scope}
+}
+
+% Matrix glyph for the directed four-cycle, NOT a numerical heatmap.
+% #1,#2 = top-left; #3 = cell size; #4 = max walk-length budget;
+% #5 = 1 emphasizes the cycle-loss diagonal, 0 shows ordinary closure support.
+% Row is source i, column is target j. Positive-length walks only.
+\newcommand{\ClosureGrid}[5]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \foreach \ri in {0,1,2,3}{%
+      \foreach \cj in {0,1,2,3}{%
+        \pgfmathtruncatemacro{\dist}{mod(\cj-\ri+4,4)}
+        \ifnum\dist=0 \def\dist{4}\fi
+        \def\cellcolor{absentfill}
+        \ifnum\dist>#4\relax\else
+          \ifnum\ri=\cj
+            \def\cellcolor{cyclefill}
+          \else
+            \ifnum#5=1 \def\cellcolor{pathfill!35!white}\else\def\cellcolor{pathfill}\fi
+          \fi
+        \fi
+        \fill[\cellcolor] ({\cj*#3},{\ri*#3}) rectangle ({(\cj+1)*#3},{(\ri+1)*#3});
+      }
+    }
+    \foreach \k in {0,1,2,3,4}{%
+      \draw[draw=gridline,line width=.35pt] ({\k*#3},0) -- ({\k*#3},{4*#3});
+      \draw[draw=gridline,line width=.35pt] (0,{\k*#3}) -- ({4*#3},{\k*#3});
+    }
+    \ifnum#5=1
+      \foreach \k in {0,1,2,3}{%
+        \draw[draw=red,line width=.9pt] ({\k*#3},{\k*#3}) rectangle ({(\k+1)*#3},{(\k+1)*#3});
+      }
+    \fi
+  \end{scope}
+}
+
+\begin{document}
+\begin{tikzpicture}[
+  x=1cm,y=-1cm,text=ink,font=\ff{10.080}{12.096},
+  every node/.style={inner sep=0pt,outer sep=0pt},
+  flow/.style={-{Latex[length=2.5mm,width=1.9mm]},draw=blue,line width=.95pt},
+  blackflow/.style={-{Latex[length=2.3mm,width=1.7mm]},draw=ink,line width=.8pt},
+  altflow/.style={-{Latex[length=2.2mm,width=1.6mm]},draw=muted,line width=.75pt,dashed},
+  vertex/.style={circle,draw=blue!80!black,line width=.85pt,minimum size=7.3mm,font=\ff{11.760}{13.440}\bfseries},
+  chip/.style={rounded corners=2.5pt,draw=purple!35,fill=white,inner xsep=7pt,inner ysep=5pt}
+]
+\path[use as bounding box] (0,0) rectangle (32,19.92);
+\node[font=\ff{17.976}{20.160}\bfseries] at (16,.38) {SMNC: from reachability to trainable cycle supervision};
+
+% ======================================================================
+% A. MOTIVATION: walk counts, Boolean path existence, and trainable scores.
+% ======================================================================
+\draw[draw=blue!40,fill=paleblue,rounded corners=3pt] (0,1.00) rectangle (22.10,6.52);
+\node[anchor=west,font=\ff{13.440}{15.120}\bfseries,text=blue!55!black] at (.32,1.38)
+  {A. Motivation: from path existence to a trainable structural objective};
+\Panel{.28}{1.76}{12.50}{4.50}{blue}{paleblue}
+\Panel{13.05}{1.76}{8.76}{4.50}{orange}{paleorange}
+\Panel{22.38}{1.00}{9.62}{5.52}{green}{palegreen}
+
+\node[anchor=west,font=\ff{11.340}{13.272}\bfseries,text=blue!55!black] at (.55,2.09)
+  {1. Ordinary matrix powers count walks, not only reachability.};
+% Binary three-node example: two paths from node 1 to node 3.
+\node[vertex,fill=red!18] (b1) at (1.00,4.04) {1};
+\node[vertex,fill=blue!18] (b2) at (2.19,2.97) {2};
+\node[vertex,fill=green!18] (b3) at (3.17,4.04) {3};
+\draw[blackflow] (b1) -- node[above left=3pt] {$1$} (b2);
+\draw[blackflow] (b2) -- node[above right=3pt] {$1$} (b3);
+\draw[blackflow] (b1) -- node[above=3pt] {$1$} (b3);
+\node[font=\ff{10.164}{12.180}] at (5.45,3.71)
+ {$B=\begin{pmatrix}0&1&1\\0&0&1\\0&0&0\end{pmatrix}$};
+\node[font=\ff{9.660}{11.340},text=muted] at (5.43,4.70) {binary adjacency};
+\node[align=center,font=\ff{9.828}{11.592}] at (10.35,2.88) {Two paths from $1$ to $3$};
+\node[font=\ff{10.164}{12.180}] at (9.52,3.94)
+ {$W=B+B^2+B^3=\begin{pmatrix}0&1&\boxed{\color{red}2}\\0&0&1\\0&0&0\end{pmatrix}$};
+\draw[draw=purple!28,fill=palepurple,rounded corners=3pt] (.85,5.12) rectangle (12.15,5.98);
+\node[align=center,text width=10.85cm,font=\ff{10.332}{12.180}] at (6.50,5.55)
+ {Arithmetic sums count walks. Path existence needs only\\$R_{ij}=\mathbf{1}[W_{ij}>0]$.};
+
+\node[anchor=west,font=\ff{11.256}{13.188}\bfseries,text=orange!65!black] at (13.32,2.09)
+ {2. Boolean semiring: OR / AND.};
+\node[font=\ff{11.760}{14.280}] at (17.43,3.00)
+ {$(X\otimes_{\rm bool}Y)_{ij}=\displaystyle\bigvee_m(X_{im}\land Y_{mj})$};
+\draw[draw=orange!20,fill=orange!6,rounded corners=3pt] (13.52,3.66) rectangle (15.92,4.89);
+\draw[draw=orange!20,fill=orange!6,rounded corners=3pt] (16.19,3.66) rectangle (18.59,4.89);
+\draw[draw=orange!30,fill=orange!5,rounded corners=3pt] (18.87,3.66) rectangle (21.34,4.89);
+\node[align=center,font=\ff{10.332}{12.516}] at (14.72,4.27)
+ {\textbf{AND ($\land$)}\\connect two\\path segments};
+\node[align=center,font=\ff{10.332}{12.516}] at (17.39,4.27)
+ {\textbf{OR ($\lor$)}\\merge different\\paths};
+\node[align=center,font=\ff{10.332}{12.516}] at (20.10,4.27)
+ {$1\lor1=1$\\existence,\\not counting};
+\draw[-{Latex[length=1.7mm]},orange,line width=.65pt] (16.50,3.39) -- (15.11,3.59);
+\draw[-{Latex[length=1.7mm]},orange,line width=.65pt] (17.72,3.39) -- (17.42,3.59);
+\node[align=center,text width=7.85cm,font=\ff{9.912}{12.012}] at (17.45,5.59)
+ {Existence semantics, not path counts.\\A smooth relaxation is used for training.};
+\draw[flow] (12.72,3.94) -- (13.20,3.94);
+\draw[flow] (21.78,3.94) -- (22.58,3.94);
+
+\node[anchor=north west,font=\ff{11.508}{13.440}\bfseries,text=green!55!black,text width=8.91cm] at (22.67,1.27)
+ {3. Differentiable scores\\and length-aware normalization.};
+\node[anchor=north west,text width=8.63cm,align=left,font=\ff{10.416}{12.936}] at (22.86,2.38)
+ {Discrete path existence needs a smooth surrogate.\\[5pt]
+ Log-gates and soft maxima yield differentiable multi-hop scores.\\[5pt]
+ Longer paths have lower log-scores: $L\log p$ for $p<1$.\\[5pt]
+ Normalize by $2^K$ before the cycle BCE to reduce length bias.};
+\draw[draw=green!20,fill=green!5,rounded corners=3pt] (22.72,5.52) rectangle (31.63,6.20);
+\node[align=center,text width=8.50cm,font=\ff{10.248}{11.844}] at (27.18,5.86)
+ {\textbf{Goal:} preserve usable structural cycle signals.};
+
+% ======================================================================
+% B. ACTUAL COMPUTATION. All example matrices are 4 x 4.
+% ======================================================================
+\draw[draw=purple!50,fill=palepurple,rounded corners=3pt] (0,6.83) rectangle (32,14.05);
+\node[anchor=west,font=\ff{13.440}{15.540}\bfseries,text=purple!55!black] at (.32,7.16)
+ {B. SMNC computation pipeline};
+\node[anchor=west,font=\ff{10.500}{12.180}] at (8.72,7.17)
+ {(four-node cycle: $d=4$, $K=\lceil\log_2d\rceil=2$, $\gamma=1$)};
+\node[anchor=east,font=\ff{8.820}{10.080},text=muted] at (31.65,7.18)
+ {Matrix colors indicate support, not magnitude.};
+
+\Panel{.14}{7.57}{5.75}{6.22}{blue}{paleblue}
+\Panel{6.06}{7.57}{5.77}{6.22}{green}{palegreen}
+\Panel{12.00}{7.57}{8.24}{6.22}{orange}{paleorange}
+\Panel{20.41}{7.57}{5.25}{6.22}{purple}{palepurple}
+\Panel{25.83}{7.57}{6.03}{6.22}{red}{palered}
+
+\node[align=center,font=\ff{12.432}{13.944}\bfseries,text=blue!60!black] at (3.02,7.98) {1. Structural gates $G$};
+\node[align=center,font=\ff{10.248}{12.012}] at (3.02,8.47) {(learned continuous support)};
+\node[align=center,font=\ff{12.432}{13.944}\bfseries,text=green!50!black] at (8.95,7.98) {2. Log-gate mapping};
+\node[align=center,font=\ff{12.096}{13.776}\bfseries,text=orange!65!black] at (16.12,7.98) {3. Dyadic closure in log domain};
+\node[font=\ff{10.248}{12.012}] at (16.12,8.47) {(soft max-plus; multi-hop connection)};
+\node[align=center,font=\ff{11.928}{13.440}\bfseries,text=purple!65!black] at (23.035,8.09) {4. Scale normalization\\(SMNC)};
+\node[align=center,font=\ff{12.432}{13.944}\bfseries,text=red!70!black] at (28.845,7.98) {5. Cycle supervision};
+\node[font=\ff{10.248}{12.012}] at (28.845,8.47) {(diagonal BCE with logits)};
+
+% Stage 1: draw the same gates as in the numeric matrix.
+\node[vertex,fill=red!20] (g1) at (.91,9.91) {1};
+\node[vertex,fill=blue!20] (g2) at (2.30,9.91) {2};
+\node[vertex,fill=green!20] (g3) at (2.30,11.64) {3};
+\node[vertex,fill=orange!22] (g4) at (.91,11.64) {4};
+\draw[blackflow] (g1) -- node[above=3.5pt,font=\ff{10.080}{11.760}] {$0.8$} (g2);
+\draw[blackflow] (g2) -- node[left=3.7pt,font=\ff{10.080}{11.760}] {$0.8$} (g3);
+\draw[blackflow] (g3) -- node[below=3.5pt,font=\ff{10.080}{11.760}] {$0.8$} (g4);
+\draw[blackflow] (g4) -- node[left=3.7pt,font=\ff{10.080}{11.760}] {$0.2$} (g1);
+\node[font=\ff{8.820}{10.920}] at (4.43,10.77)
+ {$\begin{pmatrix}0&0.8&0&0\\0&0&0.8&0\\0&0&0&0.8\\0.2&0&0&0\end{pmatrix}$};
+\node[font=\ff{11.424}{13.440}] at (3.02,12.65) {$g_e=\sigma(z_e/\tau_g)$};
+\node[align=center,text width=5.15cm,font=\ff{10.164}{12.096}] at (3.02,13.30)
+ {Direct edges only;\\non-candidate edges are zero.};
+
+% Stage 2: entrywise log; masked zero entries map to -infinity.
+\node[font=\ff{12.600}{15.120}] at (8.95,9.02) {$E=U^{(0)}=\log G$};
+\node[font=\ff{9.576}{11.760}] at (8.95,10.79)
+ {$\begin{pmatrix}
+ -\infty&-0.223&-\infty&-\infty\\
+ -\infty&-\infty&-0.223&-\infty\\
+ -\infty&-\infty&-\infty&-0.223\\
+ -1.609&-\infty&-\infty&-\infty
+ \end{pmatrix}$};
+\draw[draw=green!22,fill=green!5,rounded corners=3pt] (6.27,12.49) rectangle (11.62,13.52);
+\node[align=center,text width=5.0cm,font=\ff{10.500}{12.516}] at (8.945,13.0)
+ {Path products become log-sums.\\$-\infty$ denotes an absent edge.};
+
+% Stage 3: support diagrams are exact for the example's directed support.
+\node[font=\ff{11.088}{13.440}] at (16.12,9.11)
+ {$U^{(k+1)}=U^{(k)}\vee_{\tau_c}\bigl(U^{(k)}\otimes_{\tau_c}U^{(k)}\bigr)$};
+\node[align=center,font=\ff{10.500}{12.600}] at (13.41,9.94) {$U^{(0)}$\\budget $1$};
+\node[align=center,font=\ff{10.500}{12.600}] at (16.09,9.94) {$U^{(1)}$\\budget $2$};
+\node[align=center,font=\ff{10.500}{12.600}] at (18.78,9.94) {$U^{(2)}$\\budget $4$};
+\ClosureGrid{12.57}{10.49}{.42}{1}{0}
+\ClosureGrid{15.25}{10.49}{.42}{2}{0}
+\ClosureGrid{17.94}{10.49}{.42}{4}{0}
+\draw[blackflow] (14.36,11.33) -- (15.08,11.33);
+\draw[blackflow] (17.05,11.33) -- (17.77,11.33);
+\draw[draw=red,line width=1.1pt] (19.20,11.75) rectangle (19.62,12.17);
+\draw[draw=orange!23,fill=orange!5,rounded corners=3pt] (12.22,12.50) rectangle (20.02,13.53);
+\node[align=center,text width=7.50cm,font=\ff{10.332}{12.516}] at (16.12,13.00)
+ {Compose paths; all states remain $d\times d$.\\Only the length budget grows: $1,2,4,\ldots,2^K$.};
+
+% Stage 4: final-scale normalization, gamma=1.
+\node[font=\ff{13.440}{15.960}] at (23.035,9.20) {$S^{\rm cyc}=\dfrac{U^{(K)}}{b}$};
+\node[font=\ff{10.500}{12.600}] at (23.035,9.94) {$b=2^K\quad(b=4\text{ here})$};
+\ClosureGrid{22.195}{10.49}{.42}{4}{0}
+\draw[draw=red,line width=1.1pt] (23.455,11.75) rectangle (23.875,12.17);
+\node[font=\ff{10.248}{12.180},text=red!70!black] at (23.035,12.48)
+ {$S^{\rm cyc}_{vv}\approx-0.570$};
+\node[align=center,text width=4.75cm,font=\ff{10.248}{12.180}] at (23.035,13.18)
+ {Normalize logits before BCE.\\No change in path support.};
+
+% Stage 5: select ALL diagonal entries, not just a single red cell.
+\node[font=\ff{12.600}{15.120}] at (28.845,9.34)
+ {$\mathcal L_{\rm cyc}=\dfrac1d\displaystyle\sum_{v=1}^{d}\softplus(S^{\rm cyc}_{vv})$};
+\ClosureGrid{27.985}{10.49}{.43}{4}{1}
+\node[align=center,text width=5.48cm,font=\ff{10.668}{12.600}] at (28.845,13.00)
+ {Use diagonal self-reachability\\for zero-target cycle supervision.};
+
+\draw[flow] (5.72,10.91) -- (6.19,10.91);
+\draw[flow] (11.72,10.91) -- (12.17,10.91);
+\draw[flow] (20.15,10.91) -- (20.59,10.91);
+\draw[flow] (25.57,10.91) -- (26.04,10.91);
+
+% ======================================================================
+% C. EXPONENTIATED REPRESENTATION; an exact algebraic view, not another head.
+% ======================================================================
+\draw[draw=blue!75,fill=paleblue,rounded corners=3pt,dashed,line width=.65pt]
+  (.14,14.36) rectangle (21.63,17.66);
+\node[anchor=west,font=\ff{12.768}{14.700}\bfseries,text=blue!65!black] at (.45,14.74)
+ {C. Equivalent exponentiated representation};
+\node[anchor=west,font=\ff{10.332}{12.180}] at (11.55,14.75) {(for analysis and intuition)};
+\node[font=\ff{9.660}{11.760}] at (4.08,16.30)
+ {$\widehat G=G^{\circ(1/\tau_c)}=
+ \begin{pmatrix}0&0.8^{1/\tau_c}&0&0\\
+ 0&0&0.8^{1/\tau_c}&0\\0&0&0&0.8^{1/\tau_c}\\
+ 0.2^{1/\tau_c}&0&0&0\end{pmatrix}$};
+\node[font=\ff{12.600}{14.280}] (uk) at (8.02,16.34) {$U^{(k)}$};
+\node[font=\ff{12.600}{14.280}] (hk) at (11.95,16.34) {$H^{(k)}$};
+\draw[blackflow] (8.72,16.14) -- (11.25,16.14);
+\draw[blackflow] (11.25,16.54) -- (8.72,16.54);
+\node[font=\ff{10.668}{12.600}] at (9.985,15.62) {$\exp(\,\cdot\,/\tau_c)$};
+\node[font=\ff{10.668}{12.600}] at (9.985,17.02) {$\tau_c\log(\,\cdot\,)$};
+\node[font=\ff{9.072}{10.668},text=muted] at (10.0,17.43) {Both maps are entrywise.};
+\node[font=\ff{10.920}{13.020}] at (16.87,15.40)
+ {$H^{(0)}=\widehat G,\quad H^{(k+1)}=H^{(k)}+(H^{(k)})^2$};
+\node[font=\ff{12.264}{14.700}] at (16.87,16.26)
+ {$H^{(K)}=\displaystyle\sum_{\ell=1}^{2^K}c_{K,\ell}\,\widehat G^{\ell}$};
+\node[align=center,text width=8.7cm,font=\ff{9.324}{10.920}] at (16.87,17.29)
+ {Weighted walk sums, with repeated derivations;\\not reachability probabilities.};
+
+% Alternative loss head: never added on top of the normalized head.
+\draw[draw=muted!50,fill=black!2,rounded corners=3pt,dashed,line width=.65pt]
+  (22.03,14.36) rectangle (31.86,17.66);
+\node[font=\ff{11.928}{13.860}\bfseries,text=purple!55!black] at (26.94,14.75)
+ {Raw ablation: no normalization};
+\node[font=\ff{10.920}{13.020}] at (24.21,15.32) {$S^{\rm raw}=U^{(K)}$};
+\ClosureGrid{23.57}{15.66}{.32}{4}{0}
+\draw[draw=red,line width=.9pt] (24.53,16.62) rectangle (24.85,16.94);
+\node[font=\ff{9.828}{11.760},text=red!70!black] at (24.21,17.27) {$U^{(2)}_{vv}\approx-2.279$};
+\draw[blackflow] (25.12,16.29) -- (25.71,16.29);
+\node[font=\ff{11.424}{13.860}] at (28.76,15.95)
+ {$\mathcal L^{\rm raw}_{\rm cyc}=\dfrac1d\displaystyle\sum_v\softplus(S^{\rm raw}_{vv})$};
+\node[align=center,text width=5.25cm,font=\ff{10.164}{11.928}] at (28.78,17.04)
+ {Same closure; an alternative head.\\Not added to the SMNC loss.};
+% This branch begins at the final RAW closure, before normalization.
+\draw[altflow] (19.62,11.96) -- (20.12,11.96) -- (20.12,14.19)
+ -- (22.31,14.19) -- (22.31,15.40) -- (23.17,15.40);
+
+% ======================================================================
+% D. COMPACT CONTEXT (version 1).
+% ======================================================================
+\draw[draw=purple!60,fill=palepurple,rounded corners=3pt,dashed,line width=.7pt]
+ (.14,17.94) rectangle (31.86,19.36);
+\node[anchor=west,font=\ff{12.768}{14.700}\bfseries,text=purple!60!black] at (.47,18.28)
+ {D. Context in the full model};
+\node[font=\ff{13.692}{15.960}] at (9.10,18.75) {$A=W_f\circ G$};
+\node[align=center,font=\ff{10.416}{12.600},text width=19.0cm] at (21.15,18.72)
+ {Data fitting, sparsity and the log-det penalty act on effective adjacency $A$.\\
+ SMNC applies cycle supervision to multi-hop closure scores computed from the shared $G$.};
+\node[anchor=west,text=muted,font=\ff{8.988}{10.416}] at (.22,19.70)
+ {Support glyphs: gray = absent path, blue = finite off-diagonal score, red = finite self-reachability.};
+\node[anchor=east,text=muted,font=\ff{8.988}{10.416}] at (31.78,19.70)
+ {Soft maxima retain multiplicity at finite temperature.};
+
+\end{tikzpicture}
+\end{document}

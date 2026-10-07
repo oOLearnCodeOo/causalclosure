@@ -1,0 +1,38 @@
+% Include ONE of these full explanatory diagrams, not both in the paper body.
+% These are insertion snippets, NOT standalone main documents.
+% In the paper preamble: \usepackage{graphicx}
+% The examples assume the PDF has been copied into the paper's images/ directory.
+
+% Full explanatory version 01; suited to an appendix or a full-size presentation.
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\linewidth]{images/smnc_01_motivation_pipeline.pdf}
+  \caption{SMNC computation and its exponentiated walk representation.
+  (A) Arithmetic matrix powers count walks, whereas Boolean closure encodes path
+  existence. Smooth log-domain scores and scale normalization provide a
+  differentiable structural surrogate.
+  (B) A four-node directed cycle illustrates the gate-to-closure pipeline.
+  The matrices remain $4\times4$ as the walk-length budget doubles; finite
+  diagonal scores first appear at budget $4$. The final-scale head with
+  $\gamma=1$ divides by $b=2^K$ before applying zero-target diagonal BCE.
+  (C) The exponentiated state is an equivalent weighted-walk representation,
+  not a reachability probability; finite-temperature recursion retains
+  repeated derivations. The raw ablation omits normalization.
+  (D) Data-fitting, sparsity and log-det terms act on $A=W_f\circ G$.
+  Matrix colors show support, not score magnitude.}
+  \label{fig:smnc-full-computation}
+\end{figure}
+
+% Alternative version 02; replace the example above rather than inserting both.
+%\begin{figure}[p]
+%  \centering
+%  \includegraphics[width=\linewidth]{images/smnc_02_full_model_integration.pdf}
+%  \caption{SMNC from reachability to trainable cycle supervision.
+%  Panels A--C explain path-existence semantics, soft dyadic closure,
+%  scale normalization, and the equivalent exponentiated representation.
+%  Panel D shows how the same learned gates $G$ enter the effective adjacency
+%  $A=W_f\circ G$ and the closure-side structural losses. Observations $X$
+%  enter the data-fitting term; optional relation supervision is disabled
+%  in cue-free settings. Matrix colors encode support, not numerical magnitude.}
+%  \label{fig:smnc-full-integration}
+%\end{figure}

@@ -12178,3 +12178,19 @@ codex_extension_errors.txt
 !/results/recovery_trajectories/nonlinear/d100_er8_m1/sessions/b8ffb8a0c90d4cd5819acdcdfc525564.json
 !/results/recovery_trajectories/nonlinear/d100_er8_m1/trajectory_all_attempts.csv
 !/results/recovery_trajectories/nonlinear/d100_er8_m1/trajectory_success.csv
+
+# toy_cycle_breaking_validation: small result artifacts kept for reproducibility
+!/experiments/toy_cycle_breaking_validation/results/
+!/experiments/toy_cycle_breaking_validation/results/fig2_reproduction/
+!/experiments/toy_cycle_breaking_validation/results/fig2_reproduction/curve_noorder.csv
+!/experiments/toy_cycle_breaking_validation/results/fig2_reproduction/curve_noorder_main.png
+!/experiments/toy_cycle_breaking_validation/results/fig2_reproduction/curve_noorder_main.pdf
+!/experiments/toy_cycle_breaking_validation/results/two_cycle_L4_L8_3way_400steps/
+!/experiments/toy_cycle_breaking_validation/results/two_cycle_L4_L8_3way_400steps/optimization_summary.csv
+!/experiments/toy_cycle_breaking_validation/results/two_cycle_L4_L8_3way_400steps/trajectories.csv
+!/experiments/toy_cycle_breaking_validation/results/two_cycle_L4_L8_3way_400steps/final_edges.csv
+!/experiments/toy_cycle_breaking_validation/results/two_cycle_L4_L8_3way_400steps/plots/
+!/experiments/toy_cycle_breaking_validation/results/two_cycle_L4_L8_3way_400steps/plots/*.png
+!/experiments/toy_cycle_breaking_validation/results/two_cycle_L4_L16_3way_2000steps/
+!/experiments/toy_cycle_breaking_validation/results/two_cycle_L4_L16_3way_2000steps/optimization_summary.csv
+!/experiments/toy_cycle_breaking_validation/results/two_cycle_L4_L16_3way_2000steps/final_edges.csv

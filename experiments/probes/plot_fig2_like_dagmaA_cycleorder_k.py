@@ -53,6 +53,7 @@ import numpy as np
 import torch
 
 
+REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_PROJECT_ROOT = Path("/scratch/sfeng51/uncertainty_proj").resolve()
 
 
@@ -84,6 +85,10 @@ def import_wg_classes(project_root: Path, wg_file: Optional[Path] = None):
     candidates = [
         project_root / "differentiable_framework" / "differentiable_linear.py",
         project_root / "differentiable_framework" / "dagma_wg_linear.py",
+        # Fall back to this repo's own current location so the script runs
+        # out of the box from a fresh clone, without requiring --wg-file or
+        # access to the original /scratch/sfeng51 development path.
+        REPO_ROOT / "baselines" / "classical_linear" / "dagma_wg_linear.py",
     ]
     for p in candidates:
         tried.append(str(p))

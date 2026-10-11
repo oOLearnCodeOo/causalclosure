@@ -14,21 +14,21 @@ from utils import hard_adj_topk_global, eval_dag_metrics_whole
 
 
 # =============================================================================
-# 路径：基于脚本所在目录，避免 Slurm / 不同 cwd 导致相对路径翻车
+# Paths: based on the script's own directory, to avoid relative paths breaking under Slurm / a different cwd
 # =============================================================================
 SCRIPT_DIR = Path(__file__).resolve().parent           # .../uncertainty_proj/differentiable_framework
 PROJECT_DIR = SCRIPT_DIR.parent                        # .../uncertainty_proj
 
-# 默认数据路径：.../uncertainty_proj/Reachability_Continuous/data_experiment/gauss_linear
+# Default data path: .../uncertainty_proj/Reachability_Continuous/data_experiment/gauss_linear
 DATA_DIR = PROJECT_DIR / "Reachability_Continuous" / "data_experiment" / "gauss_linear"
 
-# 默认输出路径：.../uncertainty_proj/differentiable_framework/gaussian_linear_output
+# Default output path: .../uncertainty_proj/differentiable_framework/gaussian_linear_output
 OUT_DIR = SCRIPT_DIR / "gaussian_linear_output"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 
 # =============================================================================
-# 配置（按你的要求修改）
+# Configuration (modified per your request)
 #   #1 lambda1 = 1e-2
 #   #3 warm_iter = 10000
 # =============================================================================
@@ -125,7 +125,7 @@ class Tee:
 @contextmanager
 def tee_to(log_path: Path):
     log_path.parent.mkdir(parents=True, exist_ok=True)
-    logf = open(log_path, "w", buffering=1)  # 行缓冲
+    logf = open(log_path, "w", buffering=1)  # line-buffered
     old_out, old_err = sys.stdout, sys.stderr
     sys.stdout = Tee(old_out, logf)
     sys.stderr = Tee(old_err, logf)
@@ -199,15 +199,15 @@ def _print_mean_std(title: str, mean: dict, std: dict):
 
 
 # =============================================================================
-# cov_cond 计算 + 按阈值动态调整 mu_init
-#   #2 当 cov_cond >= 1e16 时，mu_init -> 1e-2
+# cov_cond computation + threshold-based dynamic adjustment of mu_init
+#   #2 when cov_cond >= 1e16, mu_init -> 1e-2
 # =============================================================================
 def compute_cov_cond(X: torch.Tensor, eps: float = 1e-30) -> float:
     """
     cov_cond: cond(cov) = lambda_max / lambda_min  (using eigvalsh on covariance)
     - X: [n, d]
     """
-    # 用 float64 更稳
+    # float64 is more numerically stable
     Xd = X.detach()
     if Xd.dtype != torch.float64:
         Xd = Xd.to(dtype=torch.float64)

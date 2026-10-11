@@ -13,9 +13,9 @@ from numpy.typing import ArrayLike
 # =========================================================
 def _topological_order_from_adj(adj: np.ndarray) -> np.ndarray:
     """
-    从 0/1 DAG 邻接矩阵得到一个拓扑序。
-    adj[u, v] = 1 表示 u -> v
-    返回 shape (d,) 的 np.int64 ndarray。
+    Get a topological order from a 0/1 DAG adjacency matrix.
+    adj[u, v] = 1 means u -> v
+    Returns an np.int64 ndarray of shape (d,).
     """
     adj = (np.asarray(adj) != 0).astype(np.uint8)
     if adj.ndim != 2 or adj.shape[0] != adj.shape[1]:
@@ -44,10 +44,10 @@ def _topological_order_from_adj(adj: np.ndarray) -> np.ndarray:
 
 def _reachability_matrix_from_adj(adj: np.ndarray) -> np.ndarray:
     """
-    基于 DAG 邻接矩阵计算 reachability matrix。
+    Compute the reachability matrix from a DAG adjacency matrix.
     reach[i, j] = True iff i can reach j by a directed path of length >= 1.
 
-    复杂度更接近 O(s0 * d)，其中 s0 是边数。
+    The complexity is closer to O(s0 * d), where s0 is the number of edges.
     """
     adj = (np.asarray(adj) != 0).astype(np.uint8)
     if adj.ndim != 2 or adj.shape[0] != adj.shape[1]:
@@ -69,10 +69,10 @@ def _reachability_matrix_from_adj(adj: np.ndarray) -> np.ndarray:
 
 def _reachability_matrix_from_adj(adj: np.ndarray) -> np.ndarray:
     """
-    基于 0/1 DAG 邻接矩阵计算精确的传递闭包。
-    返回 reach，其中:
-        reach[i, j] = True  <=>  i 能到达 j
-    对角线默认是 False（不把长度 0 路径算作 reachability）。
+    Compute the exact transitive closure from a 0/1 DAG adjacency matrix.
+    Returns reach, where:
+        reach[i, j] = True  <=>  i can reach j
+    The diagonal defaults to False (a length-0 path does not count as reachability).
     """
     adj = (adj != 0).astype(np.uint8)
     d = adj.shape[0]
@@ -80,7 +80,7 @@ def _reachability_matrix_from_adj(adj: np.ndarray) -> np.ndarray:
     topo = _topological_order_from_adj(adj)
     reach = np.zeros((d, d), dtype=bool)
 
-    # 逆拓扑序处理：先知道孩子们能到谁，再回推到父节点
+    # process in reverse topological order: first know who the children can reach, then propagate back to the parents
     for u in reversed(topo):
         children = np.flatnonzero(adj[u])
         for v in children:
@@ -477,12 +477,12 @@ def sample_node_subset_orderinfo(
     dtype: torch.dtype = torch.float32,
 ):
     """
-    生成 node-subset 的 order supervision 信息。
+    Generate order-supervision information for a node subset.
 
-    规则：
-    1) 先采样一部分 nodes
-    2) 对采样节点对 (i, j)：
-       - 若 i ->* j:
+    Rules:
+    1) First sample a subset of nodes
+    2) For a sampled node pair (i, j):
+       - if i ->* j:
            back:
                order_back[j, i] = 0
                back_mask[j, i] = 1
@@ -490,7 +490,7 @@ def sample_node_subset_orderinfo(
                order_reach[i, j] = 1, reach_mask[i, j] = 1
                order_reach[j, i] = 0, reach_mask[j, i] = 1
 
-       - 若 j ->* i:
+       - if j ->* i:
            back:
                order_back[i, j] = 0
                back_mask[i, j] = 1
@@ -498,7 +498,7 @@ def sample_node_subset_orderinfo(
                order_reach[j, i] = 1, reach_mask[j, i] = 1
                order_reach[i, j] = 0, reach_mask[i, j] = 1
 
-       - 若 i, j 互不可达:
+       - if i and j are mutually unreachable:
            * include_incomparable=True:
                back:
                    order_back[i, j] = 0
@@ -506,11 +506,11 @@ def sample_node_subset_orderinfo(
                    back_mask[i, j] = 1
                    back_mask[j, i] = 1
                reach:
-                   不写
+                   nothing written
            * include_incomparable=False:
-               不写任何信息
+               nothing written at all
 
-    返回：
+    Returns:
       order_back:   (d, d) torch tensor
       back_mask:    (d, d) torch tensor
       order_reach:  (d, d) torch tensor
@@ -557,10 +557,10 @@ def sample_node_subset_orderinfo(
     incomparable_pairs = 0
 
     if num_selected >= 2:
-        # 只在 selected subset 上计算关系
+        # only compute relations within the selected subset
         sub_reach = reach_true[np.ix_(selected_idx, selected_idx)].copy()  # (k, k)
 
-        # comp_ij[a,b] = True 表示 selected_idx[a] ->* selected_idx[b]
+        # comp_ij[a,b] = True means selected_idx[a] ->* selected_idx[b]
         comp_ij = sub_reach.copy()
         comp_ji = sub_reach.T.copy()
 
@@ -571,22 +571,22 @@ def sample_node_subset_orderinfo(
         np.fill_diagonal(incomparable, False)
 
         # ---------- back ----------
-        # 若 i ->* j，则禁止 j -> i
-        # 所以对 comp_ij=True 的位置，在反向位置写 back mask
+        # if i ->* j, then j -> i is forbidden
+        # so for positions where comp_ij=True, write the back mask at the reversed position
         back_mask_sub = comp_ji.copy()
 
         if include_incomparable:
             back_mask_sub |= incomparable
 
         # ---------- reach ----------
-        # 若 i ->* j，则
+        # if i ->* j, then
         #   order_reach[i,j] = 1
         #   order_reach[j,i] = 0
-        #   两个位置的 reach_mask 都为 1
+        #   reach_mask is 1 at both positions
         reach_pos_sub = comp_ij.copy()
         reach_mask_sub = (comp_ij | comp_ji)
 
-        # 写回 full matrix
+        # write back into the full matrix
         ridx, cidx = np.ix_(selected_idx, selected_idx)
 
         back_mask[ridx, cidx] = back_mask_sub.astype(np.float32)

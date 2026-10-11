@@ -1,24 +1,24 @@
-# 编译检查
+# Compilation Check
 
-两份 standalone TikZ 源码已分别使用 pdfLaTeX 成功编译。生成 PDF 经 Poppler 渲染后逐张查看，矩阵与标注示例另经标准库脚本核对。
+Both standalone TikZ source files were each successfully compiled with pdfLaTeX. The generated PDFs were rendered via Poppler and reviewed page by page; the matrix and annotation examples were additionally checked with a standard-library script.
 
-| 项目 | 版本 01 | 版本 02 |
+| Item | Version 01 | Version 02 |
 |---|---:|---:|
-| PDF 页数 | 1 | 1 |
-| 嵌入的栅格图片数 | 0 | 0 |
-| Overfull 提示 | 0 | 0 |
-| Underfull 提示 | 0 | 0 |
-| LaTeX Warning | 0 | 0 |
-| LaTeX 错误 | 0 | 0 |
-| PNG（600 DPI） | 7643 × 4789 | 7643 × 5311 |
+| PDF page count | 1 | 1 |
+| Embedded raster images | 0 | 0 |
+| Overfull warnings | 0 | 0 |
+| Underfull warnings | 0 | 0 |
+| LaTeX Warnings | 0 | 0 |
+| LaTeX errors | 0 | 0 |
+| PNG (600 DPI) | 7643 × 4789 | 7643 × 5311 |
 
-图中文字、数学公式与几何元素均可在 TeX 中编辑。PDF 中的数学字体由本机 TeX 宏包正常嵌入，未打包任何字体文件。
+The text, math formulas, and geometric elements in the figures are all editable in TeX. The math fonts in the PDF are embedded normally by the local TeX package manager; no font files are bundled.
 
-## 数学示例核对
+## Math example check
 
-- 预算 1、2、4 的有限元素数：4、8、16。
-- 四节点环在预算 1、2 下没有有限对角项；预算 4 下四个对角项均有限。
-- Q_C = 0.1024；U^(2)_vv = −2.278868566；S^cyc_vv = −0.569717142。
-- verify_example.py 在 tau_c=0.1, 0.5, 1.0 下分别检查了这个特定示例。
+- Number of finite elements at budgets 1, 2, 4: 4, 8, 16.
+- The four-node cycle has no finite diagonal terms at budgets 1 and 2; at budget 4, all four diagonal terms are finite.
+- Q_C = 0.1024; U^(2)_vv = −2.278868566; S^cyc_vv = −0.569717142.
+- verify_example.py checked this specific example at tau_c=0.1, 0.5, 1.0 respectively.
 
-这是图件的独立编译检查，不是把它们插入整篇论文后的篇幅、浮动位置检查。
+This is an independent compilation check of the figure files, not a check of page length or float placement after inserting them into the full paper.

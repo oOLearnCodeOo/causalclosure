@@ -1,19 +1,18 @@
-# 本次迁移校验
+# This Migration's Validation
 
-## 文件完整性
+## File integrity
 
-本次将指定源提交中的四个 solver/runner 和三份测试复制到
-`experiments/component_ablation/`。七个文件在目标仓库创建的 Git blob SHA
-均与源文件 SHA 完全一致，逐文件记录在 `SOURCE_MANIFEST.json`。
-没有修改算法、默认参数、import、指标定义或训练规则。
+This migration copies the four solver/runner files and three test files from the specified source commit into
+`experiments/component_ablation/`. The Git blob SHA created for all seven files in the target repository
+exactly matches the source file SHA, recorded per file in `SOURCE_MANIFEST.json`.
+No changes were made to the algorithm, default parameters, imports, metric definitions, or training rules.
 
-新的 README 负责说明 CausalClosure 的目录与结果路径；不保留会引导用户切换到旧仓库
-分支的过时运行命令。目标仓库既有 src、runners、baselines 和 experiments/probes
-不在本次修改范围，原仓库也不修改。
+The new README explains CausalClosure's directory layout and result paths; it does not keep outdated run commands that would direct users back to the old repository branch. The target repository's existing src, runners, baselines, and experiments/probes
+are not within the scope of this change, and the original repository is also not modified.
 
-## 本次实际执行的测试
+## Tests actually run in this migration
 
-在本地迁移后的目录布局下执行：
+Run under the locally migrated directory layout:
 
 ```bash
 python -m pytest -q \
@@ -21,19 +20,18 @@ python -m pytest -q \
   experiments/component_ablation/tests/test_smnc_linear_ablation_audit.py
 ```
 
-结果：**30 passed / 8 skipped**。其中 5 项跳过是未设置历史 newv2 模块路径，
-3 项跳过是未安装官方 dagma 包。环境为 Python 3.13.5、PyTorch 2.10.0+cpu、
-NumPy 2.3.5，无 CUDA。
+Result: **30 passed / 8 skipped**. Of these, 5 were skipped because the historical newv2 module path was not set,
+and 3 were skipped because the official dagma package is not installed. Environment: Python 3.13.5, PyTorch 2.10.0+cpu,
+NumPy 2.3.5, no CUDA.
 
-本次没有重新执行 nonlinear 数值测试；对其 solver、runner、测试代码做了完整的
-源/目标 Git blob 校验，并保留原有同层 import 和 tests 的相对布局。
-源提交曾记录的测试结果不是本次运行结果，不在此重复认定为通过。
+The nonlinear numerical tests were not rerun this time; a full source/target Git blob check was performed on its solver, runner, and test code, and the original same-level import and tests layout was preserved.
+Test results previously recorded in the source commit are not results of this run and are not re-counted as passing here.
 
-未运行用户完整 linear/nonlinear 数据、A100/CUDA 或官方包数值对照；
-本次是代码迁移，不是新一轮科研实验。服务器上可执行完整测试：
+The user's full linear/nonlinear data, A100/CUDA, or the official-package numerical comparison were not run this time;
+this is a code migration, not a new round of scientific experiments. The full tests can be run on the server:
 
 ```bash
 python -m pytest -q experiments/component_ablation/tests
 ```
 
-未提供历史参考模块或官方包的项目会明确 skipped；需要对应依赖后才能实际运行。
+Items for which the historical reference module or the official package is not provided are explicitly marked skipped; the corresponding dependency is needed before they can actually be run.

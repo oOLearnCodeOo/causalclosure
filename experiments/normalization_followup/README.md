@@ -1,10 +1,10 @@
-# 连续数据 Normalization：下一轮实验运行说明
+# Continuous Data Normalization: Next-Round Experiment Run Instructions
 
-已实现方案 1（共同预热后开启结构项）和方案 2（长短候选环与梯度匹配对照）。正式实验由你启动；无需助手持续监控。所有新代码在本目录，所有结果在 /scratch/sfeng51/SMNC_proj/CausalClosure/results 下。没有改动原核心求解器。
+Scheme 1 (shared warmup before turning on the structural term) and Scheme 2 (long/short candidate cycle and gradient-matching control) have been implemented. You start the formal experiments; no continuous assistant monitoring is needed. All new code is in this directory, and all results go under /scratch/sfeng51/SMNC_proj/CausalClosure/results. The original core solver was not modified.
 
-## 1. 在 server 上启动后台实验
+## 1. Launching the background experiment on the server
 
-在你已申请计算资源的 VS Code server 终端中执行：
+Run in your VS Code server terminal, in an already-allocated compute session:
 
 ~~~bash
 cd /scratch/sfeng51/SMNC_proj/CausalClosure
@@ -12,62 +12,62 @@ conda activate uncertainty
 bash experiments/normalization_followup/launch.sh 8
 ~~~
 
-8 是并行进程数，每个进程使用一个计算线程。启动命令会立即返回，并打印 PID、结果目录和检查命令。每次启动都会创建一个新的结果目录，不覆盖旧实验。不要重复执行启动命令来检查进度，否则会启动另一轮实验。
+8 is the number of parallel processes, each using one compute thread. The launch command returns immediately, printing the PID, the result directory, and the check command. Each launch creates a new result directory and does not overwrite an old experiment. Do not repeat the launch command just to check progress, or it will start another round of experiments.
 
-nohup 允许进程在关闭终端连接后继续运行；如果当前计算节点属于 SLURM 作业，作业资源到期或被取消时实验仍会终止，nohup 不会延长 SLURM 时限。
+nohup allows the process to keep running after the terminal connection is closed; if the current compute node belongs to a SLURM job, the experiment will still terminate when the job's resources expire or are cancelled — nohup does not extend the SLURM time limit.
 
-## 2. 想检查时执行一次
+## 2. Run this once when you want to check
 
 ~~~bash
 cd /scratch/sfeng51/SMNC_proj/CausalClosure
 bash experiments/normalization_followup/check.sh
 ~~~
 
-默认检查最近一次由启动脚本创建的目录。若同时运行了多轮，请使用启动时打印的完整命令，显式指定那一轮目录：
+By default this checks the most recent directory created by the launch script. If multiple rounds are running at once, use the full command printed at launch time to explicitly specify that round's directory:
 
 ~~~bash
-bash experiments/normalization_followup/check.sh /scratch/sfeng51/SMNC_proj/CausalClosure/results/你的那轮目录
+bash experiments/normalization_followup/check.sh /scratch/sfeng51/SMNC_proj/CausalClosure/results/your_round_directory
 ~~~
 
-状态含义：
+Status meanings:
 
-- RUNNING：状态文件记录的当前阶段；检查脚本也会在同一主机核对进程是否仍存在，避免误把中断后遗留的状态当成运行中。
-- COMPLETE：全部步骤成功，且汇总和结果包已经生成后才写 DONE。
-- COMPLETE_WITH_FAILURES：有验证候选失败，已有合格候选及完整的选定测试结果；失败信息也需一起分析。
-- FAILED / INTERRUPTED：不能视为成功。状态中保留错误原因；不会对失败的选定测试进行不完整平均。
+- RUNNING: the current stage recorded in the status file; the check script also verifies on the same host whether the process still exists, to avoid mistaking a leftover state from an interrupted run for one still running.
+- COMPLETE: all steps succeeded, and DONE is written only after the summary and the results package have been generated.
+- COMPLETE_WITH_FAILURES: some validation candidates failed, but there are qualifying candidates and complete selected-test results; the failure information still needs to be analyzed together with the results.
+- FAILED / INTERRUPTED: cannot be treated as success. The reason for the error is kept in the status; a failed selected test is never partially averaged in.
 
-如果想看日志末尾：
+To see the tail of the log:
 
 ~~~bash
 run_dir=$(cat results/normalization_followup_latest.txt)
 tail -n 80 "$run_dir/run.log"
 ~~~
 
-不需要一直打开 tail，也没有自动监控或通知任务。
+There's no need to keep tail open continuously, and there is no automatic monitoring or notification task.
 
-## 3. 完成后发给助手什么
+## 3. What to send the assistant once it's done
 
-检查脚本明确显示“已结束”后，发送该目录内的 send_to_assistant.tar.gz 即可。它包含配置、选参、汇总、逐种子结果、长短环恢复、梯度诊断、失败记录及代码快照；大型原始数据和拟合参数仍保留在 server 上，不放进小结果包。
+Once the check script clearly shows "finished," just send the send_to_assistant.tar.gz file inside that directory. It contains the configuration, selected parameters, summary, per-seed results, long/short cycle recovery, gradient diagnostics, failure records, and a code snapshot; the large raw data and fitted parameters remain on the server and are not included in the small results package.
 
-如果不方便发送压缩包，先贴 REPORT.md、summary.csv 和 paired_intervals.csv。若失败，发送 STATUS.json 与 run.log 最后 80 行。
+If sending the archive isn't convenient, paste REPORT.md, summary.csv, and paired_intervals.csv first. If it failed, send STATUS.json and the last 80 lines of run.log.
 
-## 实验设置
+## Experiment setup
 
-正式配置：验证 3 个新种子，测试 8 个新种子；测试数据在验证配置锁定后才生成。允许闭包权重为 0，记录选参是否触及网格上界。第一组测试 8 个变量的链图/稀疏 DAG 与 0.4/0.1 两档强度；第二组为 28 个变量、4/8/16 节点链块的受限候选环机制诊断。第二组使用真实结构构造候选集合，不能直接解释为一般因果发现结果。
+Formal configuration: 3 new validation seeds, 8 new test seeds; the test data is generated only after the validation configuration is locked in. A closure weight of 0 is allowed, and whether the selected parameter hits the grid's upper bound is recorded. The first group tests an 8-variable chain graph/sparse DAG at two strength levels, 0.4/0.1; the second group is a restricted candidate-cycle mechanism diagnostic with 28 variables, in chain blocks of 4/8/16 nodes. The second group constructs the candidate set from the true structure, so it cannot be directly interpreted as a general causal-discovery result.
 
-主要指标为独立测试有向 F1，辅以 AP、SHD、DAG 比例、塌缩率。保留基线、raw、normalized 和相应对照。延迟与渐进开启在本轮作为一个组合策略；动态范数匹配是梯度控制而非固定目标函数，所有对照均关闭基于目标值的提前停止。
+The main metric is independent-test directed F1, supplemented by AP, SHD, DAG fraction, and collapse rate. The baseline, raw, normalized, and the corresponding controls are all kept. Delayed and gradual activation are used together as one combined strategy in this round; dynamic-norm matching is a gradient control rather than a fixed objective function, and all controls have objective-value-based early stopping disabled.
 
-详见 PROTOCOL.md。
+See PROTOCOL.md for details.
 
-## 可选：自己检查代码流程
+## Optional: check the code pipeline yourself
 
-以下为短自检，不是正式实验：
+The following is a short self-check, not a formal experiment:
 
 ~~~bash
 python -B experiments/normalization_followup/run.py --self-test
 bash experiments/normalization_followup/launch.sh 2 --smoke
 ~~~
 
-smoke 每次拟合只有 18 次名义更新，结果显式标记为流程测试，不用于科学结论。它也会更新“最近一次运行”指针；正式实验请保留启动时打印的目录。
+Smoke mode uses only 18 nominal updates per fit, and the results are explicitly labeled as a pipeline test, not for scientific conclusions. It also updates the "most recent run" pointer; for formal experiments, keep the directory printed at launch time.
 
-结果目录还保留 data/、validation_warm/、validation/、test_warm/、test/、source/。每次拟合保存 fit.npz、trace.json 和 metrics.json，便于后续定位数值问题。脚本拒绝覆盖已有 manifest 的结果目录；中断后需要新目录重新运行，不会把旧的部分结果混入新实验。
+The result directory also keeps data/, validation_warm/, validation/, test_warm/, test/, source/. Each fit saves fit.npz, trace.json, and metrics.json, to make it easier to locate numerical issues afterward. The script refuses to overwrite a result directory that already has a manifest; after an interruption, a new directory is needed to rerun, so old partial results are never mixed into a new experiment.

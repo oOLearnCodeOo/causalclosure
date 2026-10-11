@@ -17,21 +17,21 @@ from utils import hard_adj_topk_global, eval_dag_metrics_whole
 
 
 # =============================================================================
-# 路径：基于脚本所在目录，避免 Slurm / 不同 cwd 导致相对路径翻车
+# Paths: based on the script's own directory, to avoid relative paths breaking under Slurm / a different cwd
 # =============================================================================
 SCRIPT_DIR = Path(__file__).resolve().parent           # .../uncertainty_proj/differentiable_framework
 PROJECT_DIR = SCRIPT_DIR.parent                        # .../uncertainty_proj
 
-# 默认数据路径：.../uncertainty_proj/Reachability_Continuous/data_experiment/gauss_nonlinear
+# Default data path: .../uncertainty_proj/Reachability_Continuous/data_experiment/gauss_nonlinear
 DATA_DIR = PROJECT_DIR / "Reachability_Continuous" / "data_experiment" / "gauss_nonlinear"
 
-# 默认输出路径：.../uncertainty_proj/differentiable_framework/gaussian_nonlinear_output
+# Default output path: .../uncertainty_proj/differentiable_framework/gaussian_nonlinear_output
 OUT_DIR = SCRIPT_DIR / "gaussian_nonlinear_output"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 
 # =============================================================================
-# configs (s 会在每个 group 内按 d 动态覆盖)
+# configs (s is dynamically overridden by d within each group)
 # =============================================================================
 cfg_noorder = DagmaNonlinearWGConfig(
     T=5,
@@ -124,7 +124,7 @@ cfg_order = DagmaNonlinearWGConfig(
 
 
 # =============================================================================
-# 文件匹配
+# File matching
 # =============================================================================
 PAT = re.compile(
     r"dag_data_d=(\d+)_s0=(\d+)_m=(\d+)_without_standardization_gauss_nonlinear\.pt$"
@@ -212,10 +212,10 @@ def clone_cfg_with_s(cfg: DagmaNonlinearWGConfig, d: int) -> DagmaNonlinearWGCon
 
 def build_model(d: int, device: torch.device, cfg: DagmaNonlinearWGConfig):
     """
-    兼容你之前两种写法：
+    Compatible with your two previous call styles:
       - DagmaTorchNonlinearWGOrderCycle(d=d, work_device=..., dtype=..., verbose=...)
       - DagmaTorchNonlinearWGOrderCycle(d=d, device=..., dtype=..., hidden=..., act=..., ...)
-    用 signature 过滤 kwargs，保证不因参数名不同而崩。
+    Filters kwargs by signature, so it won't crash due to differing parameter names.
     """
     sig = inspect.signature(DagmaTorchNonlinearWGOrderCycle.__init__)
     valid = set(sig.parameters.keys())
@@ -303,7 +303,7 @@ def run_all_experiments_over_m(
             # --- per-group cfg: override s by d ---
             cfg = clone_cfg_with_s(cfg_base, d)
 
-            # --- 为每个 (d, s0, er) 创建一个组目录 ---
+            # --- create a group directory for each (d, s0, er) ---
             group_dir = mode_dir / f"d{d}_s0{s0}_er{er}_result"
             group_dir.mkdir(parents=True, exist_ok=True)
             group_log = group_dir / "run.log"

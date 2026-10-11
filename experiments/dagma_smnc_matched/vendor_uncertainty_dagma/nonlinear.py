@@ -134,7 +134,7 @@ class DagmaNonlinear(nn.Module):
         dtype : torch.dtype, optional
             float number precision, by default ``torch.double``.
         """
-        super(DagmaNonlinear, self).__init__()   # <- 新增：注册为 nn.Module
+        super(DagmaNonlinear, self).__init__()   # <- new: register as nn.Module
         self.vprint = print if verbose else lambda *a, **k: None
         self.model = model
         self.dtype = dtype

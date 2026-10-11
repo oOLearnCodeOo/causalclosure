@@ -168,7 +168,7 @@ Side-information and relation-constrained approaches incorporate intervention-de
 \label{sec:reach-layer}
 
 \paragraph{Roadmap.}
-The construction proceeds in four steps: \emph{(i)~factorization}---split signed magnitudes \(W_f(M)\) and a soft structural gate \(G(Z)\) so effective edges cannot hide large \(\lvert A_{ij}\rvert\) behind vanishing \(G_{ij}\); \emph{(ii)~hard closure}---aggregate multi-hop connectivity from \(G\) in \((\max,+)\) on \(\log G\) by a dyadic scan without enumerating paths; \emph{(iii)~soft closure}---replace hard \(\vee,\otimes\) by log-sum-exp surrogates so the scan is differentiable and GEMM-friendly; \emph{(iv)~scale normalization (SMNC)}---divide each dyadic scale by its length budget \(2^{\gamma k}\) so long-cycle evidence is not exponentially suppressed relative to short cycles when compared through sigmoid-mapped BCE (Remark~\ref{rem:old_vs_new_decay}). Ultimately, this pipeline acts as a differentiable path-finding algorithm: it translates local edge probabilities into global multi-hop reachability scores, allowing us to penalize cycles directly on the graph's structure.
+The construction proceeds in four steps: \emph{(i)~factorization}---split signed magnitudes \(W_f(M)\) and a soft structural gate \(G(Z)\) so effective edges cannot hide large \(\lvert A_{ij}\rvert\) behind vanishing \(G_{ij}\); \emph{(ii)~hard closure}---aggregate multi-hop connectivity from \(G\) in \((\max,+)\) on \(\log G\) by a dyadic scan without enumerating paths; \emph{(iii)~soft closure}---replace hard \(\vee,\otimes\) by log-sum-exp surrogates so the scan is differentiable and GEMM-friendly; \emph{(iv)~scale normalization (SMNC)}---divide each dyadic scale by its length budget \(2^{\gamma k}\) so long-cycle evidence is not exponentially suppressed relative to short cycles when compared through sigmoid-mapped BCE (Remark~\ref{rem:old_vs_new_decay}). Ultimately, this pipeline acts as a differentiable path-finding algorithm: it translates local edge probabilities into global multi-hop reachability scores, allowing us to penalize cycles directly on the graph's structure. Figure~\ref{fig:smnc-computation-overview} in Appendix~\ref{app:method-proofs} illustrates the computation on a four-node cycle and its equivalent exponentiated walk representation.
 
 \paragraph{Factorized effective adjacency.}
 Separating signed magnitudes \(W_f(M)\) from a structural gate \(G(Z)\) prevents attributing large \(\lvert A_{ij}\rvert\) to vanishing gate mass, which would weaken penalties on graph support and decouple supervision from the closure branch.
@@ -817,8 +817,30 @@ The SMNC relation head and the associated cycle / cue-relation losses are then a
 
 %%%%%%%%%%%%%%%%% Appendix: Proofs and Technical Details %%%%%%%%%%%%%%%%%
 
+\clearpage
 \section{Proofs and additional technical details for Section~\ref{third:method}}
 \label{app:method-proofs}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]
+    {images/smnc/smnc_01_motivation_pipeline.pdf}
+
+  \caption{\textbf{Detailed SMNC computation and its exponentiated
+  walk representation.}
+  (A) Motivation: arithmetic matrix powers count walks, whereas
+  Boolean closure encodes path existence.
+  (B) A four-node cycle illustrates the continuous computation:
+  structural gates are mapped to log-space, propagated through
+  dyadic closure, and scale-normalized before diagonal cycle BCE.
+  The matrices remain $4\times4$ while the walk-length budget
+  increases from $1$ to $2$ to $4$.
+  (C) The exponentiated state provides an equivalent weighted-walk
+  representation; the raw ablation bypasses scale normalization.
+  (D) Connection to the effective adjacency $A=W_f\circ G$.
+  Matrix colors indicate path support, not score magnitude.}
+  \label{fig:smnc-computation-overview}
+\end{figure}
 
 \subsection{Proof of the hard dyadic scan semantics}
 \label{app:proof-dyadic-semantics}

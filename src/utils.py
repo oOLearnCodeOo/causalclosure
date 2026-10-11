@@ -13,8 +13,8 @@ from numpy.typing import ArrayLike
 # =========================================================
 def _topological_order_from_adj(adj: np.ndarray) -> list[int]:
     """
-    从 0/1 DAG 邻接矩阵得到一个拓扑序。
-    adj[u, v] = 1 表示 u -> v
+    Get a topological order from a 0/1 DAG adjacency matrix.
+    adj[u, v] = 1 means u -> v
     """
     adj = (adj != 0).astype(np.uint8)
     d = adj.shape[0]
@@ -41,10 +41,10 @@ def _topological_order_from_adj(adj: np.ndarray) -> list[int]:
 
 def _reachability_matrix_from_adj(adj: np.ndarray) -> np.ndarray:
     """
-    基于 0/1 DAG 邻接矩阵计算精确的传递闭包。
-    返回 reach，其中:
-        reach[i, j] = True  <=>  i 能到达 j
-    对角线默认是 False（不把长度 0 路径算作 reachability）。
+    Compute the exact transitive closure from a 0/1 DAG adjacency matrix.
+    Returns reach, where:
+        reach[i, j] = True  <=>  i can reach j
+    The diagonal defaults to False (a length-0 path does not count as reachability).
     """
     adj = (adj != 0).astype(np.uint8)
     d = adj.shape[0]
@@ -52,7 +52,7 @@ def _reachability_matrix_from_adj(adj: np.ndarray) -> np.ndarray:
     topo = _topological_order_from_adj(adj)
     reach = np.zeros((d, d), dtype=bool)
 
-    # 逆拓扑序处理：先知道孩子们能到谁，再回推到父节点
+    # process in reverse topological order: first know who the children can reach, then propagate back to the parents
     for u in reversed(topo):
         children = np.flatnonzero(adj[u])
         for v in children:

@@ -19,29 +19,29 @@ from utils import hard_adj_topk_global, eval_dag_metrics_whole
 
 
 # =============================================================================
-# 路径：基于脚本所在目录，避免 Slurm / 不同 cwd 导致相对路径翻车
+# Paths: based on the script's own directory, to avoid relative paths breaking under Slurm / a different cwd
 # =============================================================================
 SCRIPT_DIR = Path(__file__).resolve().parent           # .../uncertainty_proj/differentiable_framework
 PROJECT_DIR = SCRIPT_DIR.parent                        # .../uncertainty_proj
 
-# 默认 exp_nonlinear 数据路径：优先 scratch 绝对路径；不存在则 fallback 到项目相对路径
+# Default exp_nonlinear data path: prefer the scratch absolute path; fall back to the project-relative path if it doesn't exist
 SCRATCH_DATA_DIR = Path("/scratch/sfeng51/uncertainty_proj/Reachability_Continuous/data_experiment/exp_nonlinear")
 REL_DATA_DIR = PROJECT_DIR / "Reachability_Continuous" / "data_experiment" / "exp_nonlinear"
 DATA_DIR = (SCRATCH_DATA_DIR if SCRATCH_DATA_DIR.exists() else REL_DATA_DIR).resolve()
 
-# 默认输出路径：.../uncertainty_proj/differentiable_framework/exp_nonlinear_output
+# Default output path: .../uncertainty_proj/differentiable_framework/exp_nonlinear_output
 OUT_DIR = (SCRIPT_DIR / "exp_nonlinear_output").resolve()
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 
 # =============================================================================
-# s schedule：所有 d 都使用同一组 s（不再对 d=10 特殊处理）
+# s schedule: all d use the same set of s (d=10 is no longer treated specially)
 # =============================================================================
 S_CONST = (2.0, 1.8, 1.6, 1.4, 1.2)
 
 
 # =============================================================================
-# configs（保持你 gaussian_nonlinear 的结构；s 统一用 S_CONST）
+# configs (kept consistent with your gaussian_nonlinear's structure; s uniformly uses S_CONST)
 # =============================================================================
 cfg_noorder_base = DagmaNonlinearWGConfig(
     T=5,
@@ -133,7 +133,7 @@ cfg_order_base = DagmaNonlinearWGConfig(
 
 
 # =============================================================================
-# 文件匹配（exp_nonlinear）
+# File matching (exp_nonlinear)
 # =============================================================================
 PAT_STRICT = re.compile(
     r"dag_data_d=(\d+)_s0=(\d+)_m=(\d+)_without_standardization_exp_nonlinear\.pt$"
@@ -233,7 +233,7 @@ def clone_cfg_with_s(cfg: DagmaNonlinearWGConfig) -> DagmaNonlinearWGConfig:
 
 def build_model(d: int, device: torch.device, cfg: DagmaNonlinearWGConfig):
     """
-    兼容不同实现版本的 __init__ 参数名：用 signature 过滤 kwargs，避免参数不匹配崩溃。
+    Compatible with different implementation versions' __init__ parameter names: filters kwargs by signature, to avoid crashing on mismatched parameters.
     """
     sig = inspect.signature(DagmaTorchNonlinearWGOrderCycle.__init__)
     valid = set(sig.parameters.keys())
@@ -325,10 +325,10 @@ def run_all_experiments_over_m(
 
         for (d, s0, er), m_list in sorted(groups.items(), key=lambda x: (x[0][0], x[0][1], x[0][2])):
 
-            # cfg：保持每组 clone，确保 s 恒为 S_CONST
+            # cfg: clone per group, to ensure s is always S_CONST
             cfg = clone_cfg_with_s(cfg_base)
 
-            # --- group directory：s0 三位补零，匹配 linear 输出格式 ---
+            # --- group directory: s0 is zero-padded to 3 digits, matching the linear output format ---
             group_dir = mode_dir / f"d{d}_s0{s0:03d}_er{er}_result"
             group_dir.mkdir(parents=True, exist_ok=True)
             group_log = group_dir / "run.log"

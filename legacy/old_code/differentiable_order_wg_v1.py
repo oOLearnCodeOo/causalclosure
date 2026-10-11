@@ -3,7 +3,7 @@
 Linear Gaussian SEM DAG learning via a DAGMA(l2)-style barrier, with optional W/G
 factorization and differentiable reachability supervision.
 
-This file is整理自你在 n1.md 里的 classical solver 代码块。
+This file is organized from the classical solver code block you had in n1.md.
 """
 from __future__ import annotations
 

@@ -25,8 +25,8 @@ Directed AP and skeleton AP are primary; F1 and edgewise SHD are reported at thr
 
 Validation covers the marginal covariance identity for positive and negative coefficients, exact shared sample columns, nested subsets, tied AP rankings, reversed-edge metrics and acyclicity checks. A separate 500-step smoke run checks all methods and artifact creation; it is not a scientific result.
 
-The completed 2026-09-28 runs use result suffixes pilot, matched_decay, budget_default and budget_matched under results/partial_observation_chain_20260928_*. Rebuild their verified Chinese report and unclipped SD plots with:
+The completed 2026-09-28 runs use result suffixes pilot, matched_decay, budget_default and budget_matched under results/partial_observation_chain_20260928_*. Rebuild their verified report and unclipped SD plots with:
 
     PYTHONDONTWRITEBYTECODE=1 python experiments/partial_observation/analyze_variable_subsets.py
 
-The analyzer is deliberately bound to these saved runs; it validates source hashes, raw/normalized config equality, shared input data and all completion states. It saves 说明与分析.md, data_diagnostics.csv, normalization_gradient_diagnostic.csv, budget_comparison.csv, verification.json and schedule_comparison.png in the pilot result folder.
+The analyzer is deliberately bound to these saved runs; it validates source hashes, raw/normalized config equality, shared input data and all completion states. It saves description_and_analysis.md, data_diagnostics.csv, normalization_gradient_diagnostic.csv, budget_comparison.csv, verification.json and schedule_comparison.png in the pilot result folder.

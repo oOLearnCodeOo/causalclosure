@@ -15,24 +15,24 @@ from utils import hard_adj_topk_global, eval_dag_metrics_whole
 
 
 # =============================================================================
-# 路径：基于脚本所在目录，避免 Slurm / 不同 cwd 导致相对路径翻车
+# Paths: based on the script's own directory, to avoid relative paths breaking under Slurm / a different cwd
 # =============================================================================
 SCRIPT_DIR = Path(__file__).resolve().parent           # .../uncertainty_proj/differentiable_framework
 PROJECT_DIR = SCRIPT_DIR.parent                        # .../uncertainty_proj
 
-# 默认 exp_linear 数据路径：
-# 优先用你给的 scratch 绝对路径；如果不存在，则 fallback 到项目相对路径
+# Default exp_linear data path:
+# prefer the scratch absolute path you gave; if it doesn't exist, fall back to the project-relative path
 SCRATCH_DATA_DIR = Path("/scratch/sfeng51/uncertainty_proj/Reachability_Continuous/data_experiment/exp_linear")
 REL_DATA_DIR = PROJECT_DIR / "Reachability_Continuous" / "data_experiment" / "exp_linear"
 DATA_DIR = (SCRATCH_DATA_DIR if SCRATCH_DATA_DIR.exists() else REL_DATA_DIR).resolve()
 
-# 默认输出路径：.../uncertainty_proj/differentiable_framework/exp_linear_output
+# Default output path: .../uncertainty_proj/differentiable_framework/exp_linear_output
 OUT_DIR = (SCRIPT_DIR / "exp_linear_output").resolve()
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 
 # =============================================================================
-# Config：保持与你 gaussian linear 一致（如需微调可直接在此改）
+# Config: kept consistent with your gaussian linear (edit directly here if a tweak is needed)
 # =============================================================================
 cfg_noorder = DagmaWGConfig(
     T=5,
@@ -107,7 +107,7 @@ cfg_order = DagmaWGConfig(
 
 
 # =============================================================================
-# Dataset 文件名 pattern（exp_linear）
+# Dataset file name pattern (exp_linear)
 # =============================================================================
 PAT_STRICT = re.compile(
     r"dag_data_d=(\d+)_s0=(\d+)_m=(\d+)_without_standardization_exp_linear\.pt$"
@@ -137,7 +137,7 @@ class Tee:
 @contextmanager
 def tee_to(log_path: Path):
     log_path.parent.mkdir(parents=True, exist_ok=True)
-    logf = open(log_path, "w", buffering=1)  # 行缓冲
+    logf = open(log_path, "w", buffering=1)  # line-buffered
     old_out, old_err = sys.stdout, sys.stderr
     sys.stdout = Tee(old_out, logf)
     sys.stderr = Tee(old_err, logf)
@@ -172,7 +172,7 @@ def find_datasets(data_dir: Path) -> List[Tuple[int, int, int, int, Path]]:
     """
     Returns list of tuples: (d, s0, er, m, path)
     """
-    # 优先走严格 glob（快）
+    # prefer the strict glob first (fast)
     strict_files = sorted(data_dir.rglob("dag_data_d=*_s0=*_without_standardization_exp_linear.pt"))
 
     items: List[Tuple[int, int, int, int, Path]] = []
@@ -180,7 +180,7 @@ def find_datasets(data_dir: Path) -> List[Tuple[int, int, int, int, Path]]:
     if len(strict_files) > 0:
         files = strict_files
     else:
-        # fallback：全目录扫 pt，并筛掉非 exp_linear
+        # fallback: scan the whole directory for .pt and filter out non-exp_linear ones
         files = sorted(data_dir.rglob("*.pt"))
 
     for p in files:
@@ -281,8 +281,8 @@ def run_all_experiments_over_m(
 
         for (d, s0, er), m_list in sorted(groups.items(), key=lambda x: (x[0][0], x[0][1], x[0][2])):
 
-            # --- 为每个 (d, s0, er) 创建一个组目录 ---
-            # 注意：s0 3 位补零，匹配你要的 d10_s020_er2_result
+            # --- create a group directory for each (d, s0, er) ---
+            # note: s0 is zero-padded to 3 digits, matching the d10_s020_er2_result format you want
             group_dir = mode_dir / f"d{d}_s0{s0:03d}_er{er}_result"
             group_dir.mkdir(parents=True, exist_ok=True)
             group_log = group_dir / "run.log"
@@ -297,7 +297,7 @@ def run_all_experiments_over_m(
                 m_metrics_topk: List[Dict] = []
 
                 for (mid, dataset_path) in m_list:
-                    # 每个 m 只跑一次：seed 依赖 m，保证初始化不同且可复现
+                    # each m is run only once: seed depends on m, ensuring different and reproducible initialization
                     seed = base_seed + 1000 * mid + 10 * d + s0
                     set_all_seeds(seed)
 
@@ -411,7 +411,7 @@ def main():
     OUT_DIR = args.out_dir.resolve()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    # ---- 路径检查 ----
+    # ---- path check ----
     if not DATA_DIR.exists():
         raise FileNotFoundError(f"DATA_DIR not found: {DATA_DIR}")
 

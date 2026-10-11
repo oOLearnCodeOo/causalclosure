@@ -154,75 +154,75 @@ def analyze(out):
     save_csv(out/'budget_paired_effects.csv',budget_effects)
     primary=next(r for r in overall if r['comparison']=='tuned_norm_minus_raw' and r['metric']=='directed_ap_delta')
     versus_base=next(r for r in overall if r['comparison']=='tuned_norm_minus_baseline' and r['metric']=='directed_ap_delta')
-    if manifest['smoke']: verdict='这是流程试运行，不能用于科学结论。'
+    if manifest['smoke']: verdict='This is a pipeline smoke test and must not be used for scientific conclusions.'
     elif primary['ci_low']>0:
-        verdict='在本次独立测试中，归一化相对调参后的 raw 显示正向证据；仍需结合无额外闭包项基线及训练预算检查判断实用收益。'
+        verdict='In this independent test, normalization shows positive evidence relative to raw after tuning; the practical gain still needs to be judged together with the no-extra-closure-term baseline and the training-budget check.'
     elif primary['ci_high']<0:
-        verdict='在本次独立测试中，归一化相对调参后的 raw 平均表现较差，配对区间整体低于零。'
+        verdict='In this independent test, normalization relative to raw after tuning performs worse on average, with the paired interval entirely below zero.'
     else:
-        verdict='在本次独立测试中，归一化相对调参后的 raw 尚无稳定正向证据：平均差值的配对区间包含零。'
-    lines=['# 连续数据结构恢复：Normalization 独立验证','',verdict,'',
-        f"主比较（normalized − raw）有向 AP：{primary['mean']:+.5f}，95% 配对种子 bootstrap 区间 [{primary['ci_low']:+.5f}, {primary['ci_high']:+.5f}]。",
-        f"相对无额外闭包项基线：{versus_base['mean']:+.5f}，区间 [{versus_base['ci_low']:+.5f}, {versus_base['ci_high']:+.5f}]。",'',
-        '上述统计先对每个测试种子的两种图族、四档强度等权平均，再对独立种子重采样。超参数只在验证种子上选择；区间未包含调参不确定性。',
-        '', '## 实验设计','',
-        f"固定 8 个变量，{manifest['samples']} 个样本，独立 N(0,1) 噪声，无删变量、无输入标准化。两种图族为带符号的链和 12 边稀疏随机 DAG。强度为 {manifest['strengths']}。验证种子 {manifest['validation_seeds']}；测试种子 {manifest['test_seeds']}。同种子/图族在不同强度下共享拓扑、基础系数、噪声和打乱的列顺序。",'',
-        '所有方法保留 DAGMA 无环项。额外闭包项的 raw 与 normalized 在相同权重时只差 gamma。数据项 mu 从 10 逐阶段乘 0.1，闭包项权重也同步乘 0.1；初始闭包权重候选为 0.01、0.1、1、10。主预算 30000 更新。',
-        '', '## 验证集选择并锁定的配置','', '|图族|方法|闭包初始权重|验证 AP|验证选择阈值|','|---|---|---:|---:|---:|']
+        verdict='In this independent test, there is not yet stable positive evidence that normalization improves on raw after tuning: the paired interval for the mean difference contains zero.'
+    lines=['# Continuous Data Structure Recovery: Independent Validation of Normalization','',verdict,'',
+        f"Main comparison (normalized − raw) directed AP: {primary['mean']:+.5f}, 95% paired-seed bootstrap interval [{primary['ci_low']:+.5f}, {primary['ci_high']:+.5f}].",
+        f"Relative to the no-extra-closure-term baseline: {versus_base['mean']:+.5f}, interval [{versus_base['ci_low']:+.5f}, {versus_base['ci_high']:+.5f}].",'',
+        'The statistics above are first averaged with equal weight across the two graph families and four strength levels for each test seed, then resampled over independent seeds. Hyperparameters were selected only on validation seeds; the intervals do not include tuning uncertainty.',
+        '', '## Experimental design','',
+        f"Fixed at 8 variables, {manifest['samples']} samples, independent N(0,1) noise, no variable deletion, no input standardization. The two graph families are a signed chain and a 12-edge sparse random DAG. Strengths are {manifest['strengths']}. Validation seeds {manifest['validation_seeds']}; test seeds {manifest['test_seeds']}. The same seed/graph family shares topology, base coefficients, noise, and shuffled column order across different strengths.",'',
+        'All methods retain the DAGMA acyclicity term. The raw and normalized variants of the extra closure term differ only by gamma at matched weights. The data term mu is multiplied by 0.1 at each stage from an initial value of 10, with the closure term weight scaled by 0.1 in step; the initial closure weight candidates are 0.01, 0.1, 1, 10. Main budget is 30000 updates.',
+        '', '## Configuration selected and locked on the validation set','', '|Graph family|Method|Initial closure weight|Validation AP|Validation selection threshold|','|---|---|---:|---:|---:|']
     for family in manifest['families']:
         for method in METHODS:
             cfg=selection[family][method]
             lines.append(f"|{family}|{method}|{cfg['alpha']}|{cfg['validation_ap']:.4f}|{cfg['threshold']}|")
-    lines += ['', '权重按每个图族跨四档强度的验证有向 AP 选择；阈值按验证 F1 选择。测试集未参与选择。无额外闭包项基线单独保留。',
-        '', '## 独立测试：平均有向 AP','', '|图族|强度|无额外闭包项|raw|normalized|normalized − raw|95% 配对区间（探索性）|',
+    lines += ['', 'Weights were selected by validation directed AP for each graph family, averaged across the four strength levels; thresholds were selected by validation F1. The test set was not involved in selection. The no-extra-closure-term baseline is kept separately.',
+        '', '## Independent test: mean directed AP','', '|Graph family|Strength|No extra closure term|raw|normalized|normalized − raw|95% paired interval (exploratory)|',
         '|---|---:|---:|---:|---:|---:|---|']
     for family in manifest['families']:
         for strength in manifest['strengths']:
             row={r['method']:r for r in summaries if r['family']==family and r['strength']==strength}
             p=next(r for r in cell_pairs if r['family']==family and r['strength']==strength and r['comparison']=='tuned_norm_minus_raw')
             lines.append(f"|{family}|{strength}|{row['bounded_wg']['directed_ap_mean']:.4f}|{row['closure_raw']['directed_ap_mean']:.4f}|{row['smnc']['directed_ap_mean']:.4f}|{p['mean']:+.4f}|[{p['ci_low']:+.4f}, {p['ci_high']:+.4f}]|")
-    lines += ['', '逐条件区间未作多重比较校正，只作探索性分析。完整逐种子结果、骨架 AP、F1、SHD、DAG 比例和塌缩次数均保存在 CSV。',
-        '', '## 汇总对照（AP 差值）','', '|比较|平均差值|95% 种子配对区间|','|---|---:|---|']
+    lines += ['', 'Per-condition intervals have not been corrected for multiple comparisons and are exploratory only. Full per-seed results, skeleton AP, F1, SHD, DAG fraction, and collapse counts are all saved in the CSVs.',
+        '', '## Summary comparison (AP difference)','', '|Comparison|Mean difference|95% seed-paired interval|','|---|---:|---|']
     for r in overall:
         if r['metric']=='directed_ap_delta': lines.append(f"|{r['comparison']}|{r['mean']:+.5f}|[{r['ci_low']:+.5f}, {r['ci_high']:+.5f}]|")
-    lines += ['', 'anchor 对照固定两者初始闭包权重均为 0.1，用于区分相同系数下的表现与独立调参后的表现。它不是另一次独立测试。',
-        '', '## 延长训练的预先指定检查','', '|图族|强度|比较|30000 更新平均差值|90000 更新平均差值|','|---|---:|---|---:|---:|']
+    lines += ['', 'The anchor comparison fixes both methods\' initial closure weight at 0.1, and is used to separate performance at matched coefficients from performance after independent tuning. It is not another independent test.',
+        '', '## Pre-specified check with extended training','', '|Graph family|Strength|Comparison|Mean difference at 30000 updates|Mean difference at 90000 updates|','|---|---:|---|---:|---:|']
     for r in budget_effects:
         lines.append(f"|{r['family']}|{r['strength']}|{r['comparison']}|{r['mean_delta_30000']:+.5f}|{r['mean_delta_90000']:+.5f}|")
-    lines += ['', '本检查只用每个条件的前两个测试种子；可揭示训练预算敏感性，不能证明已收敛，也不能替代 8 种子主实验。',
-        '', '## 数学机制与结论边界','',
-        '当前闭包项将最终分数 u 变成 softplus(u/c)，其中 raw 的 c=1，normalized 的 c=2^ceil(log2(d))。对 u 的导数为 sigmoid(u/c)/c。很负的闭包分数可能因此获得更大的梯度，但这既改变惩罚灵敏度，也改变优化过程；它不增加数据中的信息。',
-        'cycle_gradient_probe.csv 和 cycle_gradient_probe.png 单独检验不同长度的候选环。当长环的原始梯度很小时，归一化可能改善数值灵敏度；这种机制本身不等价于真实图恢复更好。',
-        '无环性本身不能在所有合法 DAG 之间确定真实方向。这里使用等方差独立高斯创新噪声，避免前一轮删点引入的噪声方差变化；有限样本下方向仍可能难以估计。',
-        '正向结论应同时关注：是否胜过可独立调权重的 raw、是否胜过无额外闭包项基线、是否有骨架/F1等指标支持，以及长预算下是否保持。单个条件的正向均值不足以支持普遍优势。',
-        '结果仅覆盖当前实现、8 节点线性高斯模型、两类图、给定权重网格与训练预算。验证种子只有 3 个，测试种子只有 8 个；这不是对所有连续、非线性或大图情形的结论。',
-        '', '## 完整性核验','',
-        f"拟合数量：验证 {len(validation)}，测试 {len(tests)}，长预算 {len(budget)}；记录失败 {len(failures)}。所有必需的测试配对均成功，否则分析会停止，不会静默丢弃种子。",
-        '已核对：调参与测试种子分离；锁定配置未改变；相同条件共享输入哈希；固定权重 raw/normalized 只差 gamma；长预算只改变迭代数；原求解器和数据评价代码的哈希未改变。',
-        '原始数据、估计矩阵、完整轨迹、失败记录、协议与代码快照均保留。所有文件位于 CausalClosure；没有删除旧文件。']
+    lines += ['', 'This check uses only the first two test seeds of each condition; it can reveal sensitivity to the training budget, but it does not prove convergence and does not substitute for the main 8-seed experiment.',
+        '', '## Mathematical mechanism and bounds on the conclusion','',
+        'The current closure term turns the final score u into softplus(u/c), where c=1 for raw and c=2^ceil(log2(d)) for normalized. The derivative with respect to u is sigmoid(u/c)/c. A very negative closure score can therefore receive a larger gradient, but this changes both penalty sensitivity and the optimization trajectory; it does not add information that is not already in the data.',
+        'cycle_gradient_probe.csv and cycle_gradient_probe.png separately examine candidate cycles of different lengths. When the raw gradient for a long cycle is very small, normalization may improve numerical sensitivity; this mechanism by itself is not equivalent to better recovery of the true graph.',
+        'Acyclicity alone cannot determine the true orientation among all valid DAGs. Here we use equal-variance independent Gaussian innovation noise to avoid the noise-variance changes introduced by the earlier round\'s variable deletion; orientation can still be hard to estimate with finite samples.',
+        'A positive conclusion should jointly consider: whether it beats raw with independently tunable weights, whether it beats the no-extra-closure-term baseline, whether it is supported by skeleton/F1-type metrics, and whether it holds under a longer training budget. A positive mean in a single condition is not sufficient to support a general advantage.',
+        'The results cover only the current implementation, an 8-node linear Gaussian model, two graph types, the given weight grid, and the given training budget. There are only 3 validation seeds and 8 test seeds; this is not a conclusion about all continuous, nonlinear, or large-graph settings.',
+        '', '## Completeness check','',
+        f"Number of fits: {len(validation)} validation, {len(tests)} test, {len(budget)} extended-budget; {len(failures)} recorded failures. All required test pairings succeeded; otherwise the analysis would have stopped rather than silently dropping seeds.",
+        'Checked: tuning and test seeds are separated; the locked configuration was not changed; matched conditions share input hashes; fixed-weight raw/normalized differ only by gamma; the extended budget changes only the iteration count; the hashes of the original solver and data-evaluation code are unchanged.',
+        'Raw data, estimated matrices, full trajectories, failure records, protocols, and code snapshots are all retained. All files are located within CausalClosure; no old files were deleted.']
     if trends:
-        lines += ['', '## 弱信号趋势（探索性）', '',
-            '以下斜率表示边强度每减半时，normalized − raw 有向 AP 差值的平均变化；正斜率表示相对收益随信号减弱而增加。斜率并不意味着差值本身为正。本分析属于探索性分析，未作多重比较校正。',
-            '', '|范围|比较|每减半一次的 AP 差值变化|95% 配对种子区间|','|---|---|---:|---|']
+        lines += ['', '## Weak-signal trend (exploratory)', '',
+            'The slopes below represent the average change in the normalized − raw directed-AP difference each time edge strength is halved; a positive slope means the relative gain increases as the signal weakens. A slope does not imply the difference itself is positive. This analysis is exploratory and has not been corrected for multiple comparisons.',
+            '', '|Scope|Comparison|Change in AP difference per halving|95% seed-paired interval|','|---|---|---:|---|']
         for r in trends:
             lines.append(f"|{r['scope']}|{r['comparison']}|{r['mean']:+.5f}|[{r['ci_low']:+.5f}, {r['ci_high']:+.5f}]|")
-    lines += ['', '## 骨架与实际输出图的汇总','',
-        '|方法|平均骨架 AP|平均有向 F1（验证阈值）|平均 edgewise SHD|DAG 比例|塌缩次数|',
+    lines += ['', '## Summary of skeleton and actual output graphs','',
+        '|Method|Mean skeleton AP|Mean directed F1 (validation threshold)|Mean edgewise SHD|DAG fraction|Collapse count|',
         '|---|---:|---:|---:|---:|---:|']
     for method in METHODS:
         rr=[r for r in per_seed if r['method']==method]
         lines.append(f"|{method}|{np.mean([r['skeleton_ap'] for r in rr]):.4f}|{np.mean([r['directed_f1'] for r in rr]):.4f}|{np.mean([r['edgewise_shd'] for r in rr]):.3f}|{np.mean([r['dag'] for r in rr]):.3f}|{sum(r['collapsed'] for r in rr)}/{len(rr)}|")
-    lines += ['', '以上对所有独立测试条件等权平均；SHD 按有向边编辑计数，反向边计两次。塌缩定义为最大绝对边权小于 1e-6。DAG 比例与 F1 均按各方法在验证集选定的阈值计算。',
-        '', '## 图表','', '![独立测试有向 AP](test_directed_ap.png)', '',
-        '![归一化的配对 AP 差值](paired_normalization_gain.png)', '',
-        '![验证集权重敏感性](validation_weight_sensitivity.png)', '',
-        '![候选长环的梯度机制](cycle_gradient_probe.png)', '',
-        'AP 曲线误差条为跨测试种子的标准差；差值图为配对 bootstrap 区间。最后一图是 16 节点、float64 的独立机制探针；主拟合使用原求解器默认的闭包计算精度。']
-    (out/'分析报告.md').write_text('\n\n'.join(lines)+'\n',encoding='utf-8')
+    lines += ['', 'The above are equally weighted averages over all independent test conditions; SHD is counted as directed-edge edit distance, with reversed edges counted twice. Collapse is defined as the maximum absolute edge weight being below 1e-6. Both DAG fraction and F1 are computed at the threshold selected on the validation set for each method.',
+        '', '## Figures','', '![Independent test directed AP](test_directed_ap.png)', '',
+        '![Paired AP difference for normalization](paired_normalization_gain.png)', '',
+        '![Validation-set weight sensitivity](validation_weight_sensitivity.png)', '',
+        '![Gradient mechanism for candidate long cycles](cycle_gradient_probe.png)', '',
+        'Error bars in the AP curves are standard deviations across test seeds; the difference plot shows paired bootstrap intervals. The last figure is an independent mechanism probe at 16 nodes in float64; the main fits use the original solver\'s default closure-computation precision.']
+    (out/'analysis_report.md').write_text('\n\n'.join(lines)+'\n',encoding='utf-8')
     # Keep Markdown table rows contiguous while retaining readable prose paragraphs.
-    text=(out/'分析报告.md').read_text()
+    text=(out/'analysis_report.md').read_text()
     text=text.replace('|\n\n|','|\n|')
-    (out/'分析报告.md').write_text(text,encoding='utf-8')
+    (out/'analysis_report.md').write_text(text,encoding='utf-8')
     verification=dict(selection_locked=True,sources_unchanged=True,paired_data_identical=True,
         test_seeds=manifest['test_seeds'],test_fits=len(tests),budget_fits=len(budget),failures=len(failures),
         analysis_sha256=sha(Path(__file__)),primary=primary,versus_baseline=versus_base)
@@ -231,7 +231,7 @@ def analyze(out):
     plot(out,manifest,selection,summaries,cell_pairs,validation)
     print('PRIMARY',primary,flush=True);print('VERSUS_BASELINE',versus_base,flush=True)
     print('BUDGET_EFFECTS',budget_effects,flush=True)
-    print('REPORT',out/'分析报告.md',flush=True)
+    print('REPORT',out/'analysis_report.md',flush=True)
 
 
 def plot(out,manifest,selection,summaries,cell_pairs,validation):

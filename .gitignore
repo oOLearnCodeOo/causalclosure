@@ -10830,7 +10830,7 @@ codex_extension_errors.txt
 !/results/normalization_continuous_20260928_boundary/validation/chain/b_0.80/seed_102/smnc_a1000/metrics.json
 !/results/normalization_continuous_20260928_boundary/validation_results.json
 !/results/normalization_continuous_20260928_boundary/verification.json
-!/results/normalization_continuous_20260928_boundary/边界检查.md
+!/results/normalization_continuous_20260928_boundary/boundary_check.md
 !/results/normalization_continuous_20260928_boundary_budget/STATUS.json
 !/results/normalization_continuous_20260928_boundary_budget/budget/chain/b_0.10/seed_200/closure_raw_a1000/metrics.json
 !/results/normalization_continuous_20260928_boundary_budget/budget/chain/b_0.10/seed_201/closure_raw_a1000/metrics.json
@@ -10867,7 +10867,7 @@ codex_extension_errors.txt
 !/results/normalization_continuous_20260928_smoke/validation_results.json
 !/results/normalization_continuous_20260928_smoke/validation_weight_sensitivity.png
 !/results/normalization_continuous_20260928_smoke/verification.json
-!/results/normalization_continuous_20260928_smoke/分析报告.md
+!/results/normalization_continuous_20260928_smoke/analysis_report.md
 !/results/normalization_continuous_20260928_v1/STATUS.json
 !/results/normalization_continuous_20260928_v1/budget/chain/b_0.10/seed_200/bounded_wg/metrics.json
 !/results/normalization_continuous_20260928_v1/budget/chain/b_0.10/seed_200/closure_raw_a10/metrics.json
@@ -11424,9 +11424,9 @@ codex_extension_errors.txt
 !/results/normalization_continuous_20260928_v1/validation_weight_sensitivity.png
 !/results/normalization_continuous_20260928_v1/verification.json
 !/results/normalization_continuous_20260928_v1/weak_signal_trend.csv
-!/results/normalization_continuous_20260928_v1/分析报告.md
-!/results/normalization_continuous_20260928_v1/复现说明.md
-!/results/normalization_continuous_20260928_v1/研究解读.md
+!/results/normalization_continuous_20260928_v1/analysis_report.md
+!/results/normalization_continuous_20260928_v1/reproduction_guide.md
+!/results/normalization_continuous_20260928_v1/research_interpretation.md
 !/results/normalization_followup_20260928_205251_1VYIlV/STATUS.json
 !/results/normalization_followup_20260928_205251_1VYIlV/gradient_probe.csv
 !/results/normalization_followup_20260928_205251_1VYIlV/manifest.json
@@ -12140,7 +12140,7 @@ codex_extension_errors.txt
 !/results/partial_observation_chain_20260928_pilot/seed_4/observed_8/smnc/metrics.json
 !/results/partial_observation_chain_20260928_pilot/summary.csv
 !/results/partial_observation_chain_20260928_pilot/verification.json
-!/results/partial_observation_chain_20260928_pilot/说明与分析.md
+!/results/partial_observation_chain_20260928_pilot/description_and_analysis.md
 !/results/partial_observation_chain_20260928_smoke/REPORT.md
 !/results/partial_observation_chain_20260928_smoke/STATUS.json
 !/results/partial_observation_chain_20260928_smoke/comparison.png

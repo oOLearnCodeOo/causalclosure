@@ -1,17 +1,17 @@
-# 两个消融任务并行运行：普通模式 / MPS
+# Running Two Ablation Jobs in Parallel: Plain Mode / MPS
 
-新增 `run_parallel_ablation.py`，只负责启动、验证、等待和清理独立进程。
-原来的四份 solver/runner 不变：不改变模型、初始化、loss、精度、训练步数或评估方式。
-一个进程跑一个 variant，各自遍历选定数据集；不是把多个数据集合在一个模型里。
+Adds `run_parallel_ablation.py`, which is only responsible for launching, verifying, waiting for, and cleaning up independent processes.
+The original four solver/runner files are unchanged: the model, initialization, loss, precision, number of training steps, and evaluation method are not changed.
+One process runs one variant, each iterating over the selected datasets on its own; this is not combining multiple datasets into a single model.
 
-## 本次补跑
+## What this round adds
 
-Linear 默认同时运行 `bounded_wg` 和 `closure_raw`，不重跑 DAGMA 或 normalized SMNC。
-前者是 bounded-WG、无 closure；后者是同一 bounded-WG 加 gamma=0 closure。
-两者都包含 boundedness，不要把 `bounded_wg` 误叫成自由权重的 `wg`。
-与已有 SMNC 比较前，仍须核对原来的实际超参数和数据；并行启动器不会自动从旧结果推断参数。
+For linear, `bounded_wg` and `closure_raw` run together by default, without rerunning DAGMA or normalized SMNC.
+The former is bounded-WG with no closure; the latter is the same bounded-WG plus a gamma=0 closure.
+Both include boundedness — do not mistakenly call `bounded_wg` the free-weight `wg`.
+Before comparing against an existing SMNC, the actual original hyperparameters and data still need to be checked; the parallel launcher does not automatically infer parameters from old results.
 
-从 CausalClosure 仓库根目录，在**已经分配 GPU 的计算作业/终端内**运行：
+Run from the root of the CausalClosure repository, **inside a compute job/terminal that already has a GPU allocated**:
 
 ```bash
 python experiments/component_ablation/run_parallel_ablation.py \
@@ -23,35 +23,35 @@ python experiments/component_ablation/run_parallel_ablation.py \
   -- --all-data
 ```
 
-`--` 前是启动器参数，后面是**两组共同使用**的原 runner 参数。
-例如 `-- --all-data --lr 3e-4 --lambda1 0.03` 会原样传给两组；这些只是语法例子，
-不是声称它们匹配你已有 SMNC 的配置。默认继承原消融 runner 的参数，不另行调参。
-`--data-dir`、`--out-dir`、`--variants`、`--device`、`--threads` 等由启动器控制，
-不能放到 `--` 后覆盖；也不在这个启动器中夹带官方 CPU baseline。
+Everything before `--` is the launcher's own arguments; everything after is the original runner's arguments, **shared by both groups**.
+For example `-- --all-data --lr 3e-4 --lambda1 0.03` is passed through verbatim to both groups; these are just syntax examples,
+not a claim that they match your existing SMNC configuration. By default it inherits the original ablation runner's parameters without any separate tuning.
+`--data-dir`, `--out-dir`, `--variants`, `--device`, `--threads`, etc. are controlled by the launcher
+and cannot be placed after `--` to override them; this launcher also does not sneak in the official CPU baseline.
 
-在 `--` **前**加 `--dry-run` 只打印两条计划命令，不创建目录、不启动 CUDA/MPS，
-也不验证硬件、权限或数据内容。只测试子集可在 `--` 后使用：
-`--dims 60 90 --ers 2 8 --seeds 1`，不写 `--all-data`。
+Adding `--dry-run` **before** `--` only prints the two planned commands, without creating directories or starting CUDA/MPS,
+and without verifying hardware, permissions, or data content. To test only a subset, use after `--`:
+`--dims 60 90 --ers 2 8 --seeds 1`, without `--all-data`.
 
-## MPS 选项
+## MPS options
 
-| 选项 | 行为 |
+| Option | Behavior |
 |---|---|
-| `--mps off`（默认） | 普通独立双进程，不启动 MPS。GPU 模式使用私有空 pipe，避免误连默认 MPS 服务。 |
-| `--mps on --exclusive-gpu` | 确认整卡独占分配且站点允许用户启动 MPS 后，在私有本地 pipe 启动自己的控制器。 |
-| `--mps existing` | 连接站点已配置的服务，保留其 CUDA_VISIBLE_DEVICES 和资源上限，从不关闭该服务。 |
+| `--mps off` (default) | A plain pair of independent processes, MPS not started. GPU mode uses a private empty pipe, to avoid accidentally connecting to the default MPS service. |
+| `--mps on --exclusive-gpu` | After confirming an exclusive whole-card allocation and that the site allows users to start MPS, starts its own controller on a private local pipe. |
+| `--mps existing` | Connects to the site's already-configured service, preserving its CUDA_VISIBLE_DEVICES and resource limits, and never shuts that service down. |
 
-**`--exclusive-gpu` 只是用户确认，不会替你申请 GPU、改 compute mode 或把共享卡变为独占。**
-不应在登录节点、别人的 GPU、MIG 分片或未获许可的共享 GPU 上使用 managed `on` 模式。
-站点禁止自行启动时使用管理员配置的服务，不要 sudo 绕过规定。
+**`--exclusive-gpu` is only a user confirmation; it does not request a GPU for you, change the compute mode, or turn a shared card into an exclusive one.**
+The managed `on` mode should not be used on a login node, someone else's GPU, a MIG slice, or an unauthorized shared GPU.
+When a site forbids self-started services, use the administrator-configured service instead; do not use sudo to bypass the policy.
 
-Existing 模式优先用 `--mps-pipe-dir`，其次继承 `CUDA_MPS_PIPE_DIRECTORY`，
-两者都没有时查询 NVIDIA 的传统默认 `/tmp/nvidia-mps`。只能连接站点批准的 pipe。
-若已有该环境变量或 `CUDA_MPS_ACTIVE_THREAD_PERCENTAGE`，on/off 会拒绝启动，
-提示使用 existing；不会取消站点 MPS 配额。无查询服务权限时也会明确失败。
+Existing mode prefers `--mps-pipe-dir`, then falls back to the inherited `CUDA_MPS_PIPE_DIRECTORY`,
+and if neither is set, queries NVIDIA's traditional default `/tmp/nvidia-mps`. It can only connect to a site-approved pipe.
+If that environment variable or `CUDA_MPS_ACTIVE_THREAD_PERCENTAGE` is already set, on/off mode refuses to start
+and suggests using existing; it will not cancel the site's MPS quota. It also fails explicitly when there is no permission to query the service.
 
 ```bash
-# 普通双进程：使用另一个输出目录，与 MPS 的结果/计时分开。
+# Plain two-process run: use a different output directory, separate from the MPS results/timing.
 python experiments/component_ablation/run_parallel_ablation.py \
   --family linear \
   --data-dir /scratch/sfeng51/uncertainty_proj/Reachability_Continuous/data_experiment/gauss_linear \
@@ -60,39 +60,39 @@ python experiments/component_ablation/run_parallel_ablation.py \
   -- --all-data
 ```
 
-本实现使用 `nvidia-cuda-mps-control -d` 和传统交互命令（Legacy MPS v2 接口，
-面向 Linux / A100 / CUDA 12.x 的部署方式）。新 v3-only 管理接口不在本次适配范围；
-命令不可用就报错，不冒充已经启用 MPS。程序不会自动安装驱动、改变 MIG 配置或 reset GPU。
+This implementation uses `nvidia-cuda-mps-control -d` and the traditional interactive commands (the Legacy MPS v2 interface,
+intended for deployment on Linux / A100 / CUDA 12.x). The newer v3-only management interface is out of scope for this adaptation;
+if the command is unavailable it errors out and does not pretend MPS is enabled. The program does not automatically install drivers, change the MIG configuration, or reset the GPU.
 
-## 如何判断 MPS 真的启用
+## How to tell MPS is actually enabled
 
-on 模式先在保留 Slurm 设备限制的短进程中，用 CUDA driver 解析实际可见 GPU UUID，
-只将该 UUID 传给自己的 controller 和 clients，避免将 Slurm 逻辑编号当作物理编号。
-要求只看见一块 GPU；若卡上已有计算进程、MIG 已启用或计算被禁止，会拒绝启动。
-不要手工把作业的 CUDA_VISIBLE_DEVICES 改成整台节点的 GPU 列表。
+The on mode first uses the CUDA driver, in a short process that respects Slurm's device restriction, to resolve the actual visible GPU UUID,
+and only passes that UUID to its own controller and clients, avoiding treating a Slurm logical index as a physical index.
+It requires exactly one visible GPU; if the card already has a compute process, MIG is enabled, or compute is disabled, it refuses to start.
+Do not manually change a job's CUDA_VISIBLE_DEVICES to the whole node's GPU list.
 
-每个训练 worker **在自己的 PID 中**创建 CUDA context，然后检查：
+Each training worker creates a CUDA context **under its own PID**, and then checks:
 
 ```text
 get_server_list
 get_client_list <server_pid>
 ```
 
-必须找到自身 PID 才写入 `mps_verified: true`。所有 worker 验证通过后才释放共同的
-启动屏障，并在同一 PID 里执行原 runner，不是只验证一个无关的小探针。
-如果服务器没有启动成功、连接失败、权限不允许查询，或容器 PID namespace 无法对应，
-会明确失败并停止本次 workers，而不是静默退回普通 CUDA。
+It must find its own PID before writing `mps_verified: true`. Only after all workers pass verification is the shared
+startup barrier released, and the original runner is then executed within the same PID — this is not verifying just one unrelated small probe.
+If the server failed to start, the connection fails, permission is denied for the query, or the container's PID namespace cannot be matched,
+it fails explicitly and stops this round's workers, rather than silently falling back to plain CUDA.
 
-默认**不设置 50/50 上限**，由 MPS 调度共享算力。
-可选 `--active-thread-percentage 50` 是每个 client 的可用线程上限，
-既不是显存一分为二，也不保证每个任务获得 50% 算力；它也可能降低吞吐量。
-Existing 模式取该值与继承的上限中较小者，不能提升站点配额。
-不提供自动显存分区；仍可能 OOM，先测代表性数据集。
+By default **no 50/50 cap is set**; MPS schedules the shared compute itself.
+The optional `--active-thread-percentage 50` is a per-client cap on available threads;
+it neither splits memory in half nor guarantees each task gets 50% of the compute; it may also reduce throughput.
+Existing mode takes the smaller of this value and the inherited cap; it cannot raise the site's quota.
+No automatic memory partitioning is provided; OOM can still occur, so test on a representative dataset first.
 
 ## Nonlinear
 
-同一个启动器支持 `--family nonlinear`。因为已有 normalized 结果，nonlinear 默认只补
-`closure_raw`；需要做普通/MPS并行吞吐测试时可明确选择两组：
+The same launcher supports `--family nonlinear`. Since a normalized result already exists, nonlinear by default only adds
+`closure_raw`; to specifically test plain/MPS parallel throughput, both groups can be selected explicitly:
 
 ```bash
 python experiments/component_ablation/run_parallel_ablation.py \
@@ -103,60 +103,60 @@ python experiments/component_ablation/run_parallel_ablation.py \
   -- --all-data
 ```
 
-上面的命令**会重跑 smnc**；只补缺失结果就写 `--variants closure_raw`。
-Nonlinear 不存在独立的 decomposition-only 版本，启动器不会虚构该实验。
+The command above **will rerun smnc**; to only add the missing result, write `--variants closure_raw`.
+Nonlinear has no independent decomposition-only version; the launcher does not fabricate that experiment.
 
-## 输出、续跑、异常和计时
+## Output, resuming, errors, and timing
 
 ```text
 results/component_ablation/linear_missing_mps/
-├── bounded_wg/             # 原 runner 的独立输出、manifest、summary 和结果
-├── closure_raw/            # 原 runner 的独立输出
-├── parallel_manifest.json  # 启动参数、源码哈希和模式
-├── parallel_status.json    # 各进程退出码、MPS验证、整体耗时、清理状态
-└── launches/<本次启动ID>/
+├── bounded_wg/             # The original runner's independent output, manifest, summary, and results
+├── closure_raw/            # The original runner's independent output
+├── parallel_manifest.json  # Launch parameters, source code hashes, and mode
+├── parallel_status.json    # Each process's exit code, MPS verification, overall elapsed time, cleanup status
+└── launches/<this launch's ID>/
     ├── bounded_wg.log
     ├── closure_raw.log
-    ├── *.ready.json        # worker PID 和已核验的 MPS server PID
+    ├── *.ready.json        # Worker PID and the verified MPS server PID
     ├── status.json
-    └── mps_logs/           # 仅 on 模式，保留 controller/server 诊断日志
+    └── mps_logs/           # Only in on mode; keeps controller/server diagnostic logs
 ```
 
-当前只汇总进程状态，**不跨 worker 目录自动合并科研结果**；每个目录只有一种方法时，
-原 runner 的 paired_summary 没有跨方法配对是正常现象，不能解读为没有改善。
-后续按相同 d/s0/m 对齐结果；已有 benchmark 只有在配置/数据/评估一致时才能作受控对照。
+Currently this only aggregates process status, **it does not automatically merge scientific results across worker directories**; when each directory has only one method,
+it is normal for the original runner's paired_summary to have no cross-method pairing — this should not be interpreted as "no improvement."
+Results are aligned afterward by matching d/s0/m; an existing benchmark can only serve as a controlled comparison when its configuration/data/evaluation match.
 
-相同命令在 `--` 前加 `--resume`，继续交给各 runner 校验和跳过成功结果。
-更改 MPS 模式、线程上限、共同参数或源码时采用新 out-dir，不混合新的计时条件。
-旧的独立进程输出目录不能直接伪装成本启动器的 manifest。
+The same command with `--resume` added before `--` leaves verification and skipping of successful results to each runner.
+When changing the MPS mode, thread cap, shared parameters, or source code, use a new out-dir rather than mixing in new timing conditions.
+An old independent process's output directory cannot be directly disguised as this launcher's manifest.
 
-默认每进程 1 个 CPU 线程；至少确保作业分配能承载两个 worker。
-启动器会等待两组结束，适合直接放在 sbatch 脚本内，不需要 nohup 或 shell 的后台 `&`。
-任一任务失败，最终返回非零；默认让另一个任务完成，`--fail-fast` 可提前停止其余 worker。
-SIGINT/SIGTERM 会先请求自己的 workers 退出、同步待完成 GPU 工作，再关闭**自己创建的**
-控制器；existing 服务永远不发 quit。清理命令都使用本次的私有 pipe，不执行全局 pkill。
-30 秒仍不退出时才强制结束本次 worker，并记录警告：强杀 MPS client 可能影响共享 server。
-SIGKILL、节点宕机等不能保证自动清理，按日志和站点指引处理残留，勿盲目停止其他服务。
+By default 1 CPU thread per process; make sure the job allocation can at least support two workers.
+The launcher waits for both groups to finish, which makes it suitable for placing directly inside an sbatch script, with no need for nohup or a shell background `&`.
+If either task fails, the final exit code is nonzero; by default the other task is allowed to finish, and `--fail-fast` can stop the remaining worker early.
+SIGINT/SIGTERM first ask its own workers to exit, syncing any pending GPU work, before shutting down **the controller it created itself**;
+an existing service is never sent quit. All cleanup commands use this run's private pipe, with no global pkill performed.
+If it still hasn't exited after 30 seconds, this run's worker is force-terminated and a warning is logged: force-killing an MPS client may affect a shared server.
+SIGKILL, a node crash, etc. cannot be guaranteed to clean up automatically; handle leftovers according to the logs and site guidance, and do not blindly stop other services.
 
-`training_wall_seconds` 是启动屏障释放到全部 worker 退出的总时间，
-`wall_seconds` 包含启动与 MPS 清理。两者都不是论文中的独占 GPU 单方法 runtime。
-是否加速应在同一组数据、参数和预算下比较普通/MPS的全部任务完成时间；不承诺固定倍率。
-并行模式只增加利用空闲 GPU 资源的机会，不保证比普通双进程更快或 GPU 占用达到 100%。
+`training_wall_seconds` is the total time from the startup barrier being released to all workers exiting;
+`wall_seconds` includes startup and MPS cleanup. Neither is the exclusive-GPU single-method runtime reported in a paper.
+Whether there is a speedup should be judged by comparing the total completion time of plain vs. MPS runs under the same data, parameters, and budget; no fixed speedup factor is promised.
+Parallel mode only increases the opportunity to use idle GPU resources; it does not guarantee being faster than plain two-process mode or reaching 100% GPU utilization.
 
-## 本次验证范围
+## Validation scope for this round
 
-启动器回归测试：38 passed。覆盖普通 CPU 双进程确实重叠运行、退出码、SIGTERM、
-resume/config guard、错误参数、客户端 PID 校验、MPS 资源上限、UUID 选择、私有 pipe、
-控制器所有权及 cleanup。**MPS/硬件交互部分使用 mock，不是真实 MPS 测试。**
+Launcher regression tests: 38 passed. Covers that plain CPU two-process runs actually overlap, exit codes, SIGTERM,
+resume/config guard, invalid arguments, client PID verification, MPS resource cap, UUID selection, private pipe,
+controller ownership, and cleanup. **The MPS/hardware interaction portions use mocks; this is not a real MPS test.**
 
-加上现有两份 linear 回归测试，本次共 68 passed / 8 skipped；8 项跳过为
-5 项未提供历史参考模块的对照和 3 项未安装官方 dagma 包的对照。
-本次未重跑 nonlinear solver 的完整回归测试。
+Combined with the two existing linear regression test files, this round totals 68 passed / 8 skipped; the 8 skips are
+5 for the comparison where the historical reference module is not provided, and 3 for the comparison where the official dagma package is not installed.
+The full nonlinear solver regression tests were not rerun this time.
 
-另实际通过原 linear runner 的 CPU 并行 smoke：`bounded_wg` 和 `closure_raw`
-各 20 步、两个独立进程、均成功。不将这一小规模检查当作科研精度或GPU加速证据。
-本次环境 Python 3.13.5 / PyTorch 2.10.0+cpu / NumPy 2.3.5，无 CUDA。
-尚未在 A100、ASU集群或真实 NVIDIA MPS daemon 上测试，也未跑用户完整数据。
+A CPU parallel smoke test was also actually run through the original linear runner: `bounded_wg` and `closure_raw`,
+20 steps each, two independent processes, both succeeded. This small-scale check should not be taken as evidence of scientific accuracy or GPU speedup.
+This round's environment: Python 3.13.5 / PyTorch 2.10.0+cpu / NumPy 2.3.5, no CUDA.
+Not yet tested on an A100, the ASU cluster, or a real NVIDIA MPS daemon, and the user's full data has not been run.
 
 ```bash
 python -m pytest -q experiments/component_ablation/tests/test_parallel_ablation.py
@@ -165,13 +165,13 @@ python experiments/component_ablation/run_parallel_ablation.py \
   --out-dir results/component_ablation/parallel_cpu_smoke
 ```
 
-## 官方接口参考
+## Official interface references
 
-- NVIDIA MPS 环境变量、UUID 映射与线程上限：
+- NVIDIA MPS environment variables, UUID mapping, and thread cap:
   https://docs.nvidia.com/deploy/mps/appendix-environment-variables.html
-- NVIDIA MPS 启停和 private pipe：
+- NVIDIA MPS start/stop and private pipe:
   https://docs.nvidia.com/deploy/mps/common-tasks.html
-- 传统 control/client PID 查询接口：
+- Traditional control/client PID query interface:
   https://docs.nvidia.com/deploy/mps/mpsv2-interface.html
-- Slurm MPS 配置与设备编号约定：
+- Slurm MPS configuration and device numbering convention:
   https://slurm.schedmd.com/gres.html

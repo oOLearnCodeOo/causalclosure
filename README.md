@@ -1,12 +1,12 @@
 # SMNC Project
 
-这是从 `/scratch/sfeng51/uncertainty_proj/differentiable_framework` 安全整理出的代码项目。
+This is a code project safely organized out of `/scratch/sfeng51/uncertainty_proj/differentiable_framework`.
 
-- 整理日期：2026-08-05
-- 原目录中的代码、结果和 Git 状态均未被移动或删除。
-- 新目录只复制代码与 Notebook，没有复制约 4.8 GB 的历史实验结果。
-- `src/` 中的实现和 `runners/` 中的入口是当前优先维护对象。
-- 代码需要 Python 3.10+；训练和 CLI 导入还需要安装 PyTorch 的实验环境。
+- Organized on: 2026-08-05
+- The code, results, and Git state in the original directory were not moved or deleted.
+- The new directory only copies code and notebooks; the roughly 4.8 GB of historical experiment results were not copied.
+- The implementation in `src/` and the entry points in `runners/` are the current priority for maintenance.
+- The code requires Python 3.10+; training and CLI imports also require installing the PyTorch experimental environment.
 
 ## Method overview
 
@@ -14,28 +14,28 @@
 
 [View vector PDF](docs/figures/smnc/smnc_02_full_model_integration.pdf) · [Editable TikZ source](docs/figures/smnc/smnc_02_full_model_integration.tex) · [Figure documentation](docs/figures/smnc/README.md)
 
-## 目录
+## Directory layout
 
 ```text
 SMNC_proj/
-├── src/                    # 当前线性/非线性 SMNC 核心实现和图工具
+├── src/                    # Current core implementation of linear/nonlinear SMNC and graph utilities
 ├── runners/
-│   ├── synthetic/          # Gaussian synthetic 主实验
-│   ├── sachs/              # Sachs 实验
-│   └── runtime/            # runtime 与 rebuttal 汇总
-├── baselines/              # classical、K-cycle、order-v2、shared-latent
-├── experiments/probes/     # 长环、多环、back-push、cue 梯度探针
-├── analysis/               # 绘图、表格和结果重建
-├── data_generation/        # synthetic 数据生成
-├── legacy/                 # 被新版覆盖或依赖旧接口的代码
-├── notebooks/              # 研究 Notebook
-├── results/                # 新实验统一输出位置
-└── docs/                   # 代码清单与整理说明
+│   ├── synthetic/          # Main Gaussian synthetic experiments
+│   ├── sachs/              # Sachs experiments
+│   └── runtime/            # Runtime and rebuttal summaries
+├── baselines/              # classical, K-cycle, order-v2, shared-latent
+├── experiments/probes/     # Long-cycle, multi-cycle, back-push, cue gradient probes
+├── analysis/               # Plotting, tables, and result reconstruction
+├── data_generation/        # Synthetic data generation
+├── legacy/                 # Code superseded by the new version or depending on old interfaces
+├── notebooks/              # Research notebooks
+├── results/                # Unified output location for new experiments
+└── docs/                   # Code inventory and organization notes
 ```
 
-## 当前主入口
+## Current main entry points
 
-### 线性 synthetic
+### Linear synthetic
 
 ```bash
 cd /scratch/sfeng51/SMNC_proj
@@ -44,7 +44,7 @@ PYTHONPATH=src python runners/synthetic/run_differentiable_order_wg_newv2_debug.
   --out-dir results/linear
 ```
 
-### 非线性 synthetic
+### Nonlinear synthetic
 
 ```bash
 cd /scratch/sfeng51/SMNC_proj
@@ -69,32 +69,32 @@ python runners/runtime/run_runtime_smnc_linear.py \
   --out-dir results/runtime_linear
 ```
 
-## 当前约定
+## Current conventions
 
-1. 新实验必须显式写入 `results/`，不再把输出放进源码目录。
-2. `src/differentiable_order_wg_newv2_debug.py` 是当前线性权威版本。
-3. `src/differentiable_nonlinear_newv2.py` 是当前非线性权威版本。
-4. `legacy/` 只用于旧结果复现，不作为新实验入口。
-5. 在测试补齐之前，不删除 baseline 或 legacy 算法文件。
+1. New experiments must write explicitly into `results/`; outputs are no longer placed in the source directory.
+2. `src/differentiable_order_wg_newv2_debug.py` is the current authoritative linear version.
+3. `src/differentiable_nonlinear_newv2.py` is the current authoritative nonlinear version.
+4. `legacy/` is only for reproducing old results and is not an entry point for new experiments.
+5. Baseline or legacy algorithm files are not deleted until test coverage is complete.
 
-## 后续整理重点
+## Upcoming organization priorities
 
-- 合并 `utils.py` 与 `utils_inter.py`，消除 runner 中重复的 metrics/order 工具。
-- 将 `src/` 改为正式 Python package，去除 `PYTHONPATH` 依赖。
-- 为 stable-GEMM、order 标签方向、hard mask 和 Top-K 添加测试。
-- 修正主 runner 中对阈值后矩阵做 Top-K 的问题。
+- Merge `utils.py` and `utils_inter.py`, eliminating duplicated metrics/order utilities across runners.
+- Turn `src/` into a proper Python package, removing the `PYTHONPATH` dependency.
+- Add tests for stable-GEMM, order label direction, hard mask, and Top-K.
+- Fix the issue in the main runner where Top-K is taken on the post-threshold matrix.
 
-## Linear / Nonlinear 组件消融实验
+## Linear / Nonlinear Component Ablation Experiments
 
-新增的 [experiments/component_ablation/](experiments/component_ablation/README.md)
-集中放置 decomposition、boundedness、closure 和 normalization 的受控消融。
-源版本为 `differentiable_framework` 的 `a786423`（linear）与 `e35468e`（nonlinear），
-七个代码/测试文件保持原样，来源哈希和迁移校验记录均在该目录。
+The new [experiments/component_ablation/](experiments/component_ablation/README.md)
+collects controlled ablations of decomposition, boundedness, closure, and normalization.
+The source versions are `a786423` (linear) and `e35468e` (nonlinear) from `differentiable_framework`;
+the seven code/test files are kept as-is, with source hashes and migration validation records in that directory.
 
-该目录是独立实验快照，不替换上面的 `src/` 权威实现或主实验入口。
-从本仓库根目录运行，不需要 `PYTHONPATH=src`；数据仍使用外部数据目录，
-结果显式写入 `results/component_ablation/linear/` 和 `results/component_ablation/nonlinear/`。
-完整命令、官方 DAGMA 选项、全量数据运行及续跑说明见目录 README。
+This directory is an independent experiment snapshot; it does not replace the authoritative `src/` implementation above or the main experiment entry points.
+Run it from this repository's root; `PYTHONPATH=src` is not needed; data still uses the external data directory,
+and results are written explicitly into `results/component_ablation/linear/` and `results/component_ablation/nonlinear/`.
+Full commands, the official DAGMA option, full-data runs, and resume instructions are in that directory's README.
 
 ```bash
 python -m pytest -q experiments/component_ablation/tests

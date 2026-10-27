@@ -673,8 +673,8 @@ class DagmaTorchNonlinearWGOrderCycle:
 
         # --------------------------------------------
         # KEY CHANGE:
-        # lr_base: 每一步 backtrack 都从这个“目标 lr”开始
-        # lr_used_last: 仅用于打印/返回，不再永久降低 lr_base
+        # lr_base: every backtrack step starts from this "target lr"
+        # lr_used_last: used only for printing/returning, no longer permanently lowers lr_base
         # --------------------------------------------
         lr_base = float(lr)
         lr_used_last = lr_base
@@ -708,7 +708,7 @@ class DagmaTorchNonlinearWGOrderCycle:
                 eps=float(cfg.adam_eps),
             )
 
-            # 每一步从 lr_base 开始尝试（不继承上一步 shrink）
+            # each step tries starting from lr_base (does not inherit the previous step's shrink)
             lr_try = lr_base
             ok_domain = False
             lr_used = None
@@ -735,7 +735,7 @@ class DagmaTorchNonlinearWGOrderCycle:
                     break
 
             if not ok_domain:
-                # 失败：返回 False，同时返回最近一次成功使用的 lr（方便你看是否发生极端 shrink）
+                # failure: return False, and also return the most recent successfully used lr (so you can see whether an extreme shrink occurred)
                 return False, float(lr_used_last)
 
             lr_used_last = float(lr_used)

@@ -11,7 +11,7 @@ rng_np = np.random.default_rng(0)
 
 
 def _random_permutation(M: np.ndarray, rng: np.random.Generator) -> np.ndarray:
-    """随机置换矩阵的行列顺序。"""
+    """Randomly permute the rows and columns of the matrix."""
     P = rng.permutation(np.eye(M.shape[0]))
     return P.T @ M @ P
 
@@ -23,7 +23,7 @@ def simulate_dag(
     rng: Optional[np.random.Generator] = None,
 ) -> np.ndarray:
     """
-    生成随机 DAG 的邻接矩阵 (d, d)，取值 {0,1}。
+    Generate the adjacency matrix (d, d) of a random DAG, with values in {0,1}.
     graph_type ∈ {'ER', 'SF', 'BP'}
     """
     if rng is None:
@@ -66,7 +66,7 @@ def simulate_parameter(
     w_ranges: Tuple[Tuple[float, float], ...] = ((-2.0, -0.5), (0.5, 2.0)),
     rng: Optional[np.random.Generator] = None,
 ) -> np.ndarray:
-    """给定 0/1 邻接矩阵 B，随机生成权重矩阵 W。"""
+    """Given a 0/1 adjacency matrix B, randomly generate a weight matrix W."""
     if rng is None:
         rng = rng_np
 
@@ -99,7 +99,7 @@ def _sample_noise(
 
 
 def _topological_sort(W: np.ndarray) -> Tuple[List[int], List[List[int]]]:
-    """返回 (拓扑序, 每个节点的父列表)。"""
+    """Return (topological order, each node's parent list)."""
     d = W.shape[0]
     adj = (W != 0).astype(int)
     indeg = adj.sum(0)
@@ -126,7 +126,7 @@ def simulate_linear_sem(
     noise_scale: float = 1e-3,
     rng: Optional[np.random.Generator] = None,
 ) -> np.ndarray:
-    """生成 n x d 数据矩阵 X，满足 x = Wx + noise。"""
+    """Generate an n x d data matrix X satisfying x = Wx + noise."""
     if rng is None:
         rng = rng_np
 
@@ -143,7 +143,7 @@ def simulate_linear_sem(
 
 
 def _topological_order_from_adj(adj: np.ndarray) -> List[int]:
-    """从 0/1 邻接矩阵得到拓扑序。"""
+    """Get a topological order from a 0/1 adjacency matrix."""
     d = adj.shape[0]
     indeg = adj.sum(axis=0).astype(np.int64)
     stack = [i for i in range(d) if indeg[i] == 0]
@@ -164,7 +164,7 @@ def _topological_order_from_adj(adj: np.ndarray) -> List[int]:
 
 
 def _reachability_matrix_from_adj(adj: np.ndarray) -> np.ndarray:
-    """基于 DAG 邻接矩阵计算传递闭包 reachability matrix。"""
+    """Compute the transitive-closure reachability matrix from a DAG adjacency matrix."""
     d = adj.shape[0]
     reach = np.zeros((d, d), dtype=bool)
     topo = _topological_order_from_adj(adj)
@@ -178,7 +178,7 @@ def _reachability_matrix_from_adj(adj: np.ndarray) -> np.ndarray:
 
 
 def compute_reachability(G: nx.DiGraph):
-    """返回 dict: u -> set(能到达的节点)。"""
+    """Return dict: u -> set(nodes reachable from u)."""
     nodes = list(G.nodes())
     adj = nx.to_numpy_array(G, nodelist=nodes, dtype=np.uint8)
     reach = _reachability_matrix_from_adj(adj)
@@ -195,7 +195,7 @@ def _edge_probability_matrix(
     p_reverse: float,
     p_other: float,
 ) -> np.ndarray:
-    """按 parent / reach / reverse / other 规则预计算概率矩阵。"""
+    """Precompute the probability matrix according to the parent / reach / reverse / other rules."""
     full_adj = (full_adj != 0)
     full_reach = _reachability_matrix_from_adj(full_adj.astype(np.uint8))
 
@@ -217,12 +217,12 @@ def _sample_subDAG_adjs_fast(
     rng: Optional[np.random.Generator] = None,
 ) -> np.ndarray:
     """
-    更快的子 DAG 采样：
-    1) 先预计算每条边的概率矩阵 P；
-    2) 采样时维护当前子图的 reachability matrix；
-    3) 用增量传递闭包代替每次调用 nx.is_directed_acyclic_graph。
+    Faster sub-DAG sampling:
+    1) first precompute the per-edge probability matrix P;
+    2) while sampling, maintain the current subgraph's reachability matrix;
+    3) use an incremental transitive closure instead of calling nx.is_directed_acyclic_graph each time.
 
-    返回 (sample_num, d, d) 的 0/1 adjacency array。
+    Returns a (sample_num, d, d) 0/1 adjacency array.
     """
     rng = rng or rng_np
     full_adj = (full_adj != 0).astype(np.uint8)
@@ -283,11 +283,11 @@ def sample_subDAG_v2(
     rng: Optional[np.random.Generator] = None,
 ) -> List[nx.DiGraph]:
     """
-    保留原接口，返回 List[nx.DiGraph]。
-    内部改为使用更快的 numpy 版采样器。
+    Keeps the original interface, returning List[nx.DiGraph].
+    Internally switched to the faster numpy-based sampler.
     """
     if not nx.is_directed_acyclic_graph(full_DAG):
-        raise ValueError("full_DAG 必须无环")
+        raise ValueError("full_DAG must be acyclic")
 
     nodes = list(full_DAG.nodes())
     full_adj = nx.to_numpy_array(full_DAG, nodelist=nodes, dtype=np.uint8)
@@ -316,12 +316,12 @@ def build_dataset_pairwise(
     rng: Optional[np.random.Generator] = None,
 ):
     """
-    返回:
-      G_obs (K,d,d): 0/1 邻接矩阵
-      M     (K,d,d): 0/1 掩码（出现过 i->j 或 j->i 即置 1）
+    Returns:
+      G_obs (K,d,d): 0/1 adjacency matrix
+      M     (K,d,d): 0/1 mask (set to 1 if i->j or j->i ever occurs)
     """
     if not nx.is_directed_acyclic_graph(full_DAG):
-        raise ValueError("full_DAG 必须无环")
+        raise ValueError("full_DAG must be acyclic")
 
     rng = rng or rng_np
     node_order = list(full_DAG.nodes())
@@ -350,7 +350,7 @@ def simulate_nonlinear_sem(
     rng: Optional[np.random.Generator] = None,
 ) -> np.ndarray:
     """
-    非线性 SEM 数据模拟：x_j = f_j(x_pa(j)) + noise_j
+    Nonlinear SEM data simulation: x_j = f_j(x_pa(j)) + noise_j
     sem_type ∈ {'mlp', 'mim', 'gp', 'gp-add'}
     noise_type ∈ {'gauss', 'exp', 'gumbel', 'uniform', 'logistic', 'poisson'}
     """
@@ -366,7 +366,7 @@ def simulate_nonlinear_sem(
         noise_scale = np.asarray(noise_scale, dtype=float)
         if noise_scale.shape != (d,):
             raise ValueError(
-                f"noise_scale 形状必须为 ({d},)，得到 {noise_scale.shape}"
+                f"noise_scale shape must be ({d},), got {noise_scale.shape}"
             )
         scale_vec = noise_scale
 

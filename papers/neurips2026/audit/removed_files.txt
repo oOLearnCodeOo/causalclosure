@@ -1,7 +1,7 @@
-# 已从解压工作目录排除/删除的原工程文件
-# 仅表示未被此次 revised 入口编译使用，不表示文件没有历史研究价值。
-# 原始上传 ZIP 保留不动；其他研究目录及 GitHub 未被修改。
-# 原工程 434 文件；保留依赖 42 文件；删除 392 文件。
+# Original project files excluded/removed from the extraction working directory
+# This only means they were not used by this revised entry point's compilation; it does not mean the files lack historical research value.
+# The original uploaded ZIP is left untouched; other research directories and GitHub were not modified.
+# Original project: 434 files; dependencies kept: 42 files; removed: 392 files.
 
 NIPS2026/neurips_2026.tex	99248 bytes
 NIPS2026/nips2026_appendix_hardmask_main_figs.tex	2630 bytes

@@ -1,0 +1,597 @@
+from __future__ import annotations
+
+import argparse
+import ast
+import json
+import random
+import re
+import sys
+from contextlib import contextmanager
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Sequence, Tuple
+
+import numpy as np
+import torch
+
+from sdcd_obs import SDCDObservational, compute_cov_cond, topk_dag_from_scores
+
+try:
+    from utils import eval_dag_metrics_whole  # type: ignore
+except Exception:
+    try:
+        from dag_utils import eval_dag_metrics_whole  # type: ignore
+    except Exception:
+        eval_dag_metrics_whole = None
+
+
+class _Tee:
+    def __init__(self, *streams):
+        self.streams = streams
+
+    def write(self, s: str) -> int:
+        for st in self.streams:
+            st.write(s)
+            st.flush()
+        return len(s)
+
+    def flush(self) -> None:
+        for st in self.streams:
+            st.flush()
+
+
+@contextmanager
+def tee_to(log_path: Path):
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    f = open(log_path, "w", encoding="utf-8")
+    old_out, old_err = sys.stdout, sys.stderr
+    sys.stdout = _Tee(old_out, f)  # type: ignore
+    sys.stderr = _Tee(old_err, f)  # type: ignore
+    try:
+        yield
+    finally:
+        sys.stdout = old_out
+        sys.stderr = old_err
+        f.close()
+
+
+def set_all_seeds(seed: int) -> None:
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    torch.cuda.manual_seed_all(seed)
+
+
+_RE_D = re.compile(r"d=(\d+)")
+_RE_S0 = re.compile(r"s0=(\d+)")
+_RE_ER = re.compile(r"er=(\d+)")
+_RE_M = re.compile(r"m=(\d+)")
+
+
+def _parse_int(pat: re.Pattern, s: str, default: Optional[int] = None) -> Optional[int]:
+    m = pat.search(s)
+    return int(m.group(1)) if m else default
+
+
+def infer_er_from_d_s0(d: int, s0: int) -> int:
+    if d <= 0:
+        return 0
+    return int(round(float(s0) / float(d)))
+
+
+def find_datasets(
+    data_dir: Path,
+    *,
+    recursive: bool = False,
+    default_er: Optional[int] = None,
+) -> List[Tuple[int, int, int, int, Path]]:
+    files = sorted(data_dir.rglob("*.pt")) if recursive else sorted(data_dir.glob("*.pt"))
+
+    items: List[Tuple[int, int, int, int, Path]] = []
+    for p in files:
+        name = p.name
+        d = _parse_int(_RE_D, name, None)
+        s0 = _parse_int(_RE_S0, name, None)
+        mid = _parse_int(_RE_M, name, None)
+        er_raw = _parse_int(_RE_ER, name, None)
+
+        if d is None or s0 is None or mid is None:
+            continue
+
+        if er_raw is None:
+            er = int(default_er) if default_er is not None else infer_er_from_d_s0(int(d), int(s0))
+        else:
+            er = int(er_raw)
+
+        items.append((int(d), int(s0), int(er), int(mid), p))
+
+    return items
+
+
+def _to_jsonable(x: Any) -> Any:
+    if isinstance(x, dict):
+        return {str(k): _to_jsonable(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [_to_jsonable(v) for v in x]
+    if isinstance(x, (np.floating, np.integer)):
+        return x.item()
+    return x
+
+
+def _parse_json_or_kv_list(items: Optional[List[str]]) -> Dict[str, Any]:
+    out: Dict[str, Any] = {}
+    if not items:
+        return out
+    for item in items:
+        t = item.strip()
+        if not t:
+            continue
+        if t.startswith("{"):
+            out.update(json.loads(t))
+            continue
+        if "=" not in t:
+            raise ValueError(f"Bad override: {item}. Use key=value or a JSON object.")
+        k, v = t.split("=", 1)
+        k = k.strip()
+        v = v.strip()
+        try:
+            out[k] = ast.literal_eval(v)
+        except Exception:
+            lv = v.lower()
+            if lv in ("true", "t", "yes", "y", "1"):
+                out[k] = True
+            elif lv in ("false", "f", "no", "n", "0"):
+                out[k] = False
+            elif lv in ("none", "null"):
+                out[k] = None
+            else:
+                out[k] = v
+    return out
+
+
+def _eval_dag_metrics_whole_local(G_true_struct: np.ndarray, G_hat: np.ndarray) -> Dict[str, float]:
+    def _to_bool_adj(Gin, thr=0.5):
+        A = np.array(Gin, dtype=float)
+        B = (A > thr)
+        np.fill_diagonal(B, False)
+        return B
+
+    B_true = _to_bool_adj(G_true_struct)
+    B_pred = _to_bool_adj(G_hat)
+
+    d = B_true.shape[0]
+    iu = np.triu_indices(d, k=1)
+
+    true_ij = B_true[iu]
+    true_ji = B_true.T[iu]
+    pred_ij = B_pred[iu]
+    pred_ji = B_pred.T[iu]
+
+    S_true = true_ij | true_ji
+    S_pred = pred_ij | pred_ji
+
+    tp = int(np.sum(S_true & S_pred))
+    fp = int(np.sum((~S_true) & S_pred))
+    fn = int(np.sum(S_true & (~S_pred)))
+    pred_size_und = int(np.sum(S_pred))
+    reversed_pairs = int(np.sum((true_ij & pred_ji) | (true_ji & pred_ij)))
+    shd_structural = fp + fn + reversed_pairs
+
+    precision = tp / (tp + fp + 1e-12)
+    recall = tp / (tp + fn + 1e-12)
+    f1 = 2.0 * precision * recall / (precision + recall + 1e-12)
+
+    offdiag = ~np.eye(d, dtype=bool)
+    T = B_true & offdiag
+    P = B_pred & offdiag
+
+    tp_dir = int(np.sum(P & T))
+    fp_dir = int(np.sum(P & (~T)))
+    fn_dir = int(np.sum((~P) & T))
+    tn_dir = int(np.sum((~P) & (~T)))
+    pred_size_dir = int(np.sum(P))
+
+    prec_dir = tp_dir / (tp_dir + fp_dir + 1e-12)
+    rec_dir = tp_dir / (tp_dir + fn_dir + 1e-12)
+    f1_dir = 2.0 * prec_dir * rec_dir / (prec_dir + rec_dir + 1e-12)
+
+    fdr_dir = fp_dir / max(pred_size_dir, 1)
+    tpr_dir = tp_dir / max(tp_dir + fn_dir, 1)
+    fpr_dir = fp_dir / max(fp_dir + tn_dir, 1)
+
+    shd_directed_edgewise = int(np.sum(np.abs(T.astype(int) - P.astype(int))))
+
+    return dict(
+        tp=tp,
+        fp=fp,
+        fn=fn,
+        pred_size_und=pred_size_und,
+        reversed=reversed_pairs,
+        shd_structural=shd_structural,
+        precision=precision,
+        recall=recall,
+        f1=f1,
+        tp_dir=tp_dir,
+        fp_dir=fp_dir,
+        fn_dir=fn_dir,
+        tn_dir=tn_dir,
+        pred_size_dir=pred_size_dir,
+        prec_dir=prec_dir,
+        rec_dir=rec_dir,
+        f1_dir=f1_dir,
+        fdr_dir=fdr_dir,
+        tpr_dir=tpr_dir,
+        fpr_dir=fpr_dir,
+        shd_directed_edgewise=shd_directed_edgewise,
+    )
+
+
+def _eval_dag_metrics_whole(G_true_struct: np.ndarray, G_hat: np.ndarray) -> Dict[str, float]:
+    if eval_dag_metrics_whole is None:
+        out = _eval_dag_metrics_whole_local(G_true_struct, G_hat)
+    else:
+        out = eval_dag_metrics_whole(G_true_struct, G_hat)
+    return {k: float(v) for k, v in out.items()}
+
+
+def _print_metrics(header: str, m_thresh: Dict[str, Any], m_topk: Dict[str, Any]) -> None:
+    print(header)
+    print(
+        f"  THRESH: shd={m_thresh['shd_structural']:.4g} dshd={m_thresh['shd_directed_edgewise']:.4g} "
+        f"f1={m_thresh['f1']:.4g} tp={m_thresh['tp']} fp={m_thresh['fp']} fn={m_thresh['fn']} "
+        f"pred_und={m_thresh['pred_size_und']} reversed={m_thresh['reversed']}"
+    )
+    print(
+        f"  TOPK  : shd={m_topk['shd_structural']:.4g} dshd={m_topk['shd_directed_edgewise']:.4g} "
+        f"f1={m_topk['f1']:.4g} tp={m_topk['tp']} fp={m_topk['fp']} fn={m_topk['fn']} "
+        f"pred_und={m_topk['pred_size_und']} reversed={m_topk['reversed']}"
+    )
+
+
+def _stack_metrics(metrics_list: Sequence[Dict[str, Any]]) -> Dict[str, np.ndarray]:
+    if len(metrics_list) == 0:
+        return {}
+    keys = sorted(metrics_list[0].keys())
+    out: Dict[str, np.ndarray] = {}
+    for k in keys:
+        out[k] = np.array([float(m[k]) for m in metrics_list], dtype=np.float64)
+    return out
+
+
+def _mean_std(per_key: Dict[str, np.ndarray]) -> Tuple[Dict[str, float], Dict[str, float]]:
+    mean: Dict[str, float] = {}
+    std: Dict[str, float] = {}
+    for k, v in per_key.items():
+        mean[k] = float(np.mean(v))
+        std[k] = float(np.std(v))
+    return mean, std
+
+
+def run_group(
+    group_items: List[Tuple[int, Path]],
+    *,
+    d: int,
+    s0: int,
+    er: int,
+    out_group_dir: Path,
+    device: torch.device,
+    repo_root: Optional[str],
+    base_seed: int,
+    model_variance_flavor: str,
+    standard_scale: bool,
+    use_gumbel: bool,
+    val_fraction: float,
+    log_wandb: bool,
+    finetune: bool,
+    verbose: bool,
+    skip_stage1: bool,
+    warm_start: bool,
+    skip_masking: bool,
+    stage1_kwargs: Dict[str, Any],
+    stage2_kwargs: Dict[str, Any],
+    model_kwargs: Dict[str, Any],
+    train_kwargs: Dict[str, Any],
+    skip_existing: bool,
+) -> None:
+    out_group_dir.mkdir(parents=True, exist_ok=True)
+    group_log = out_group_dir / "run.log"
+
+    thresh_metrics_all: List[Dict[str, Any]] = []
+    topk_metrics_all: List[Dict[str, Any]] = []
+    found_m: List[int] = []
+
+    with tee_to(group_log):
+        print("-" * 80)
+        print(f"[GROUP] d={d} s0={s0} er={er} n_datasets={len(group_items)}")
+        print(f"[GROUP_LOG] -> {group_log}")
+        print(
+            f"[MODEL] model_variance_flavor={model_variance_flavor} standard_scale={standard_scale} "
+            f"use_gumbel={use_gumbel} skip_stage1={skip_stage1} warm_start={warm_start} "
+            f"skip_masking={skip_masking} finetune={finetune} val_fraction={val_fraction}"
+        )
+        print(f"[STAGE1_KWARGS] {json.dumps(_to_jsonable(stage1_kwargs), ensure_ascii=False)}")
+        print(f"[STAGE2_KWARGS] {json.dumps(_to_jsonable(stage2_kwargs), ensure_ascii=False)}")
+        print(f"[MODEL_KWARGS]  {json.dumps(_to_jsonable(model_kwargs), ensure_ascii=False)}")
+        print(f"[TRAIN_KWARGS]  {json.dumps(_to_jsonable(train_kwargs), ensure_ascii=False)}")
+        print("-" * 80)
+
+        for run_idx, (mid, dataset_path) in enumerate(group_items, start=1):
+            m_dir = out_group_dir / f"m={mid}"
+            m_dir.mkdir(parents=True, exist_ok=True)
+            metrics_path = m_dir / "metrics.json"
+            result_path = m_dir / "result.pt"
+            meta_path = m_dir / "dataset_meta.json"
+
+            if skip_existing and metrics_path.exists() and result_path.exists():
+                print(f"[SKIP] m={mid} existing -> {dataset_path.name}")
+                try:
+                    payload = json.loads(metrics_path.read_text(encoding="utf-8"))
+                    if "threshold" in payload:
+                        thresh_metrics_all.append({k: float(v) for k, v in payload["threshold"].items()})
+                    if "topk" in payload:
+                        topk_metrics_all.append({k: float(v) for k, v in payload["topk"].items()})
+                    found_m.append(int(mid))
+                except Exception:
+                    pass
+                continue
+
+            print("." * 80)
+            print(f"[DATA] m={mid} path={dataset_path.name} run_idx={run_idx}/{len(group_items)}")
+            print("." * 80)
+
+            seed = int(base_seed + 1000 * mid + 10 * d + s0)
+            set_all_seeds(seed)
+
+            dataset = torch.load(dataset_path, map_location="cpu")
+            X = dataset["X"].float()
+            W_true = dataset["W_true"].float()
+            np.fill_diagonal(W_true.numpy(), 0.0)
+
+            cov_cond = compute_cov_cond(X)
+            print(f"[COV_COND] {cov_cond:.6e}")
+
+            model = SDCDObservational(
+                model_variance_flavor=model_variance_flavor,
+                standard_scale=standard_scale,
+                use_gumbel=use_gumbel,
+                repo_root=repo_root,
+            )
+
+            model.train_observational(
+                X,
+                B_true=W_true.numpy().astype(int),
+                val_fraction=val_fraction,
+                log_wandb=log_wandb,
+                finetune=finetune,
+                stage1_kwargs=stage1_kwargs or None,
+                stage2_kwargs=stage2_kwargs or None,
+                model_kwargs=model_kwargs or None,
+                train_kwargs=train_kwargs or None,
+                verbose=verbose,
+                device=device,
+                skip_stage1=skip_stage1,
+                warm_start=warm_start,
+                skip_masking=skip_masking,
+            )
+
+            A_raw = model.get_adjacency_matrix(False)
+            A_thresh = model.get_adjacency_matrix(True).astype(int)
+            A_topk = topk_dag_from_scores(A_raw, k=int(s0)).astype(int)
+
+            G_true_struct = (W_true.numpy() != 0)
+            m_thresh = _eval_dag_metrics_whole(G_true_struct, A_thresh != 0)
+            m_topk = _eval_dag_metrics_whole(G_true_struct, A_topk != 0)
+
+            meta_payload = {
+                "dataset_path": str(dataset_path),
+                "d": int(d),
+                "s0": int(s0),
+                "er": int(er),
+                "m": int(mid),
+                "seed": int(seed),
+                "cov_cond": float(cov_cond),
+                "model_variance_flavor": model_variance_flavor,
+                "standard_scale": bool(standard_scale),
+                "use_gumbel": bool(use_gumbel),
+                "skip_stage1": bool(skip_stage1),
+                "warm_start": bool(warm_start),
+                "skip_masking": bool(skip_masking),
+                "finetune": bool(finetune),
+                "threshold": float(model.threshold),
+                "runtime_seconds": model.runtime_seconds,
+                "stage1_kwargs": _to_jsonable(stage1_kwargs),
+                "stage2_kwargs": _to_jsonable(stage2_kwargs),
+                "model_kwargs": _to_jsonable(model_kwargs),
+                "train_kwargs": _to_jsonable(train_kwargs),
+                "dataset_meta": {
+                    k: _to_jsonable(v)
+                    for k, v in dataset.items()
+                    if k not in {"X", "W_true", "G_obs", "Mask"}
+                },
+            }
+            meta_path.write_text(json.dumps(meta_payload, ensure_ascii=False, indent=2), encoding="utf-8")
+
+            metrics_payload = {
+                **{k: v for k, v in meta_payload.items() if k != "dataset_meta"},
+                "threshold": {k: float(v) for k, v in m_thresh.items()},
+                "topk": {k: float(v) for k, v in m_topk.items()},
+            }
+            metrics_path.write_text(json.dumps(metrics_payload, ensure_ascii=False, indent=2), encoding="utf-8")
+
+            torch.save(
+                {
+                    "d": int(d),
+                    "s0": int(s0),
+                    "er": int(er),
+                    "m": int(mid),
+                    "seed": int(seed),
+                    "dataset_path": str(dataset_path),
+                    "cov_cond": float(cov_cond),
+                    "model_variance_flavor": model_variance_flavor,
+                    "standard_scale": bool(standard_scale),
+                    "use_gumbel": bool(use_gumbel),
+                    "skip_stage1": bool(skip_stage1),
+                    "warm_start": bool(warm_start),
+                    "skip_masking": bool(skip_masking),
+                    "finetune": bool(finetune),
+                    "threshold": float(model.threshold),
+                    "runtime_seconds": model.runtime_seconds,
+                    "stage1_kwargs": stage1_kwargs,
+                    "stage2_kwargs": stage2_kwargs,
+                    "model_kwargs": model_kwargs,
+                    "train_kwargs": train_kwargs,
+                    "metrics_threshold": m_thresh,
+                    "metrics_topk": m_topk,
+                    "A_raw": torch.tensor(A_raw),
+                    "A_threshold": torch.tensor(A_thresh),
+                    "A_topk": torch.tensor(A_topk),
+                    "W_true": W_true.cpu(),
+                    "mask_stage1": None if model.mask is None else torch.tensor(model.mask),
+                },
+                result_path,
+            )
+
+            thresh_metrics_all.append({k: float(v) for k, v in m_thresh.items()})
+            topk_metrics_all.append({k: float(v) for k, v in m_topk.items()})
+            found_m.append(int(mid))
+
+            _print_metrics(
+                f"[m={mid} | run_idx={run_idx}/{len(group_items)} | threshold={model.threshold:g}]",
+                m_thresh,
+                m_topk,
+            )
+
+        if len(found_m) > 0:
+            thresh_mean, thresh_std = _mean_std(_stack_metrics(thresh_metrics_all))
+            topk_mean, topk_std = _mean_std(_stack_metrics(topk_metrics_all))
+            summary = {
+                "d": int(d),
+                "s0": int(s0),
+                "er": int(er),
+                "num_m_found": int(len(found_m)),
+                "found_m": [int(x) for x in found_m],
+                "threshold_mean": thresh_mean,
+                "threshold_std": thresh_std,
+                "topk_mean": topk_mean,
+                "topk_std": topk_std,
+            }
+            (out_group_dir / "summary.json").write_text(
+                json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
+            )
+            print(f"[SUMMARY] found={len(found_m)} m -> {found_m}")
+            print(f"Saved group dir: {out_group_dir}")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Run SDCD on .pt observational datasets and save benchmark-style outputs.")
+    parser.add_argument("--data_dir", type=Path, default=Path(__file__).resolve().parents[2] / "data" / "synthetic" / "gauss_linear", help="Directory containing dataset .pt files")
+    parser.add_argument("--dataset_path", type=Path, default=None, help="Optional single dataset .pt file")
+    parser.add_argument("--output_root", type=Path, default=Path(__file__).resolve().parent / "sdcd_results", help="Output root")
+    parser.add_argument("--sdcd_repo_root", type=str, default=None, help="Optional cloned SDCD repo root; otherwise use installed package")
+    parser.add_argument("--device", type=str, default=None, help="cpu / cuda / cuda:0 ...")
+    parser.add_argument("--recursive", action="store_true")
+    parser.add_argument("--default_er", type=int, default=None)
+    parser.add_argument("--base_seed", type=int, default=0)
+    parser.add_argument("--skip_existing", action="store_true")
+
+    parser.add_argument("--d_values", type=int, nargs="*", default=None)
+    parser.add_argument("--m_values", type=int, nargs="*", default=None)
+
+    parser.add_argument("--model_variance_flavor", type=str, default="nn", choices=["unit", "nn", "parameter"])
+    parser.add_argument("--standard_scale", action="store_true")
+    parser.add_argument("--use_gumbel", action="store_true")
+    parser.add_argument("--val_fraction", type=float, default=0.2)
+    parser.add_argument("--log_wandb", action="store_true")
+    parser.add_argument("--finetune", action="store_true")
+    parser.add_argument("--verbose", action="store_true")
+    parser.add_argument("--skip_stage1", action="store_true")
+    parser.add_argument("--warm_start", action="store_true")
+    parser.add_argument("--skip_masking", action="store_true")
+
+    parser.add_argument("--stage1", action="append", default=None, help="Stage-1 overrides: key=value or JSON object")
+    parser.add_argument("--stage2", action="append", default=None, help="Stage-2 overrides: key=value or JSON object")
+    parser.add_argument("--model", action="append", default=None, help="Model overrides: key=value or JSON object")
+    parser.add_argument("--train", action="append", default=None, help="Extra _train overrides: key=value or JSON object")
+
+    args = parser.parse_args()
+
+    if args.device is None:
+        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    else:
+        device = torch.device(args.device)
+
+    stage1_kwargs = _parse_json_or_kv_list(args.stage1)
+    stage2_kwargs = _parse_json_or_kv_list(args.stage2)
+    model_kwargs = _parse_json_or_kv_list(args.model)
+    train_kwargs = _parse_json_or_kv_list(args.train)
+
+    if args.dataset_path is not None:
+        p = args.dataset_path.resolve()
+        d = _parse_int(_RE_D, p.name, None)
+        s0 = _parse_int(_RE_S0, p.name, None)
+        mid = _parse_int(_RE_M, p.name, None)
+        er_raw = _parse_int(_RE_ER, p.name, None)
+        if d is None or s0 is None or mid is None:
+            raise ValueError(f"Could not parse d/s0/m from filename: {p.name}")
+        er = int(er_raw) if er_raw is not None else (
+            int(args.default_er) if args.default_er is not None else infer_er_from_d_s0(int(d), int(s0))
+        )
+        groups: Dict[Tuple[int, int, int], List[Tuple[int, Path]]] = {(int(d), int(s0), int(er)): [(int(mid), p)]}
+    else:
+        items = find_datasets(args.data_dir.resolve(), recursive=args.recursive, default_er=args.default_er)
+        groups = {}
+        d_set = set(args.d_values) if args.d_values else None
+        m_set = set(args.m_values) if args.m_values else None
+        for d, s0, er, mid, p in items:
+            if d_set is not None and int(d) not in d_set:
+                continue
+            if m_set is not None and int(mid) not in m_set:
+                continue
+            groups.setdefault((d, s0, er), []).append((mid, p))
+
+    if not groups:
+        raise ValueError("No dataset groups found.")
+
+    output_root = args.output_root.resolve()
+    output_root.mkdir(parents=True, exist_ok=True)
+
+    all_summary: List[Dict[str, Any]] = []
+    for (d, s0, er), group_items in sorted(groups.items(), key=lambda x: (x[0][0], x[0][1], x[0][2])):
+        group_items = sorted(group_items, key=lambda x: x[0])
+        group_dir = output_root / f"d{d}_s0{s0}_er{er}_result"
+        run_group(
+            group_items,
+            d=d,
+            s0=s0,
+            er=er,
+            out_group_dir=group_dir,
+            device=device,
+            repo_root=args.sdcd_repo_root,
+            base_seed=int(args.base_seed),
+            model_variance_flavor=args.model_variance_flavor,
+            standard_scale=bool(args.standard_scale),
+            use_gumbel=bool(args.use_gumbel),
+            val_fraction=float(args.val_fraction),
+            log_wandb=bool(args.log_wandb),
+            finetune=bool(args.finetune),
+            verbose=bool(args.verbose),
+            skip_stage1=bool(args.skip_stage1),
+            warm_start=bool(args.warm_start),
+            skip_masking=bool(args.skip_masking),
+            stage1_kwargs=stage1_kwargs,
+            stage2_kwargs=stage2_kwargs,
+            model_kwargs=model_kwargs,
+            train_kwargs=train_kwargs,
+            skip_existing=bool(args.skip_existing),
+        )
+        summary_path = group_dir / "summary.json"
+        if summary_path.exists():
+            all_summary.append(json.loads(summary_path.read_text(encoding="utf-8")))
+
+    (output_root / "all_results_summary.json").write_text(
+        json.dumps(all_summary, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    print(f"Saved root summary -> {output_root / 'all_results_summary.json'}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,26 @@
+{
+  "repository": "oOLearnCodeOo/causalclosure",
+  "branch": "main",
+  "output_threshold": 0.3,
+  "soft_mu_order": 0.01,
+  "source_workspace": "/scratch/sfeng51/SMNC_proj",
+  "matches_retained_0p3_results": true,
+  "previous_0p5_0p6_results_unchanged": true,
+  "rebuild_from_published_records": "passed",
+  "sha256": {
+    "results/order_weight_full/fixed_0p3/README.md": "ffe28635f0dfd1fb044cf77a307b263b934d2abfc3bb1960fa69381e80489bd4",
+    "results/order_weight_full/fixed_0p3/by_er.csv": "9e8ba32b59f9f34ef715c31e98b8cca4ed585f47fb20e4300d06398e6b9a0016",
+    "results/order_weight_full/fixed_0p3/comparison.xlsx": "6a2b938dcd3fb6ac5aec8f53c4da45629a62aad593460edf573cdc52bdfa2335",
+    "results/order_weight_full/fixed_0p3/comparisons.csv": "17995a354790cfa13fe3dd00e5c508fed7e2a6f4ea9637ef171b4014507f2103",
+    "results/order_weight_full/fixed_0p3/raw/t0p3/report.md": "340a061fa82964be01ea81ffdc8dc91b3394ed28f1f26d168032027d7d4bb8b8",
+    "results/order_weight_full/fixed_0p3/raw/t0p3/results.csv": "341c1cd9dfddaf68fa6fb1dcd2969de95157761913e566b9150f05c678231b6d",
+    "results/order_weight_full/fixed_0p3/report.md": "4a4437e69fe9708d582a00b29136de9b18fa68946ed4068775ac84689b0b950c",
+    "results/order_weight_full/fixed_0p3/runs.csv": "df0f5550bd7084efb51b074de2e9549de03203f437ca3cabd7f85de5fb263245",
+    "results/order_weight_full/fixed_0p3/source_validation.json": "2243cca5fd6f72a96d63cbb56c0b06b263f8574a6b755c27411bd16e6f640c9c",
+    "results/order_weight_full/fixed_0p3/standardize/t0p3/report.md": "3289fd47f02fb8d3ee8b9afe8a15b5c162b012f2839998d315a0b2487800f6bd",
+    "results/order_weight_full/fixed_0p3/standardize/t0p3/results.csv": "6091041be7a39507246e154103457344f5dfa66b40c48dbe0d2284d28dfb2f90",
+    "results/order_weight_full/fixed_0p3/summary.csv": "fe81063fe663015e9b15f628aaa53c5d4e30865b02f558c3de931dde9cda6636",
+    "results/order_weight_full/fixed_0p3/validation.json": "e1b34fc61b577608c0736f4124c43aa3ead84b7b4a631a52dd275149b5e3c90b",
+    "results/order_weight_full/fixed_0p3/verification.json": "bec99d1b609163137ad5305e85ea6ee54ad86b063fec608d4d4cfe44dc19f317"
+  }
+}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Save four-method tables at shared thresholds 0.5 and 0.6, soft mu=0.01.
+"""Save four-method tables at shared output thresholds, soft mu=0.01.
 
 Reads the immutable, matrix-verified threshold scan; does not train models.
 """
@@ -41,10 +41,14 @@ def main():
     inputs = parser.add_mutually_exclusive_group()
     inputs.add_argument("--source", type=Path)
     inputs.add_argument("--runs", type=Path,
-                        help="Rebuild from the published 0.5/0.6 per-replicate CSV.")
+                        help="Rebuild from a published per-replicate CSV.")
+    parser.add_argument("--thresholds", type=float, nargs="+", choices=(.3, .5, .6),
+                        default=[.5, .6], help="Shared output thresholds (default: 0.5 0.6).")
     parser.add_argument("--out", type=Path,
                         default=ROOT / "results/order_weight_full/fixed_0p5_0p6")
     args = parser.parse_args()
+    thresholds = sorted(set(args.thresholds))
+    threshold_text = "、".join(str(t) for t in thresholds)
     source = args.source
     if args.runs is not None:
         source = args.runs.resolve().parent
@@ -65,7 +69,7 @@ def main():
     runs = []
     with source_file.open(encoding="utf-8-sig") as handle:
         for original in csv.DictReader(handle):
-            if original["condition"] not in METHODS or float(original["threshold"]) not in (.5, .6):
+            if original["condition"] not in METHODS or float(original["threshold"]) not in thresholds:
                 continue
             row = dict(original)
             for key in ("d", "er", "m", "tp", "fp", "fn", "predicted_edges"):
@@ -83,7 +87,7 @@ def main():
             row["mu_order"] = .01 if row["method"] in ("soft", "hard_soft") else 0.
             runs.append(row)
     runs.sort(key=lambda r: (r["preprocess"], r["threshold"], r["er"], r["d"], r["m"], r["method"]))
-    assert len(runs) == 4880
+    assert len(runs) == 2440 * len(thresholds)
     assert len({(r["preprocess"], r["dataset_id"], r["condition"], r["threshold"]) for r in runs}) == len(runs)
     groups = defaultdict(lambda: defaultdict(list))
     for row in runs:
@@ -107,12 +111,12 @@ def main():
             row[prefix + "_both_better"] = (row[prefix + "_f1_gain_pp"] > 1e-9
                                             and row[prefix + "_shd_reduction"] > 1e-9)
         setting_rows.append(row)
-    assert len(setting_rows) == 244
+    assert len(setting_rows) == 122 * len(thresholds)
     summaries, er_summaries = [], []
     sheets = {}
     out.mkdir(parents=True, exist_ok=True)
     for pre in ("raw", "standardize"):
-        for threshold in (.5, .6):
+        for threshold in thresholds:
             selected = [r for r in setting_rows if r["preprocess"] == pre and r["threshold"] == threshold]
             assert len(selected) == 61
             tag = f"t{threshold:.1f}".replace(".", "p")
@@ -146,7 +150,7 @@ def main():
                         both_better=sum(r[prefix + "_both_better"] for r in subset)))
     protocol = [
         {"item": "mu_order", "value": "Baseline/Hard-only=0; Soft-only/Hard+Soft=0.01; mu_init=0.3."},
-        {"item": "threshold", "value": "All four final W_mag_est matrices use >=0.5 together or >=0.6 together."},
+        {"item": "threshold", "value": f"All four final matrices use W_mag_est >= t together, for t in {thresholds}."},
         {"item": "data", "value": "Raw and standardize separately; 61 d/ER settings x 5 matched replicates; no retraining."},
         {"item": "metrics", "value": "F1=2TP/(2TP+FP+FN); SHD=FP+FN; a reversed edge counts twice."},
         {"item": "uncertainty", "value": "Per-setting mean and sample SD across 5 replicates. Wins require both means strictly better."},
@@ -160,23 +164,23 @@ def main():
     write_csv(out / "by_er.csv", er_summaries)
     workbook(out / "comparison.xlsx", {"Protocol": protocol, **sheets,
              "Comparisons": summaries, "By_ER": er_summaries, "Replicates": runs})
-    lines = ["# μ_order=0.01：共同阈值0.5与0.6的保留结果", "",
-             "Baseline、Hard-only、Soft-only、Hard+Soft的最终矩阵分别共同使用0.5或0.6阈值。Raw和标准化分开；61个d/ER设置，每个5次重复。",
+    lines = [f"# μ_order=0.01：共同阈值{threshold_text}的保留结果", "",
+             f"Baseline、Hard-only、Soft-only、Hard+Soft的最终矩阵分别共同使用{threshold_text}阈值。Raw和标准化分开；61个d/ER设置，每个5次重复。",
              "Baseline和Hard-only不使用soft惩罚；Soft-only与Hard+Soft的μ_order=0.01。所有方法μ_init=0.3。", "",
-             "[合并Excel](comparison.xlsx) · [244行逐设置总表](summary.csv) · [4880条逐重复结果](runs.csv)", "",
+             f"[合并Excel](comparison.xlsx) · [{len(setting_rows)}行逐设置总表](summary.csv) · [{len(runs)}条逐重复结果](runs.csv)", "",
              "| 数据 | 输出阈值 | 明细表 | CSV |", "|---|---:|---|---|"]
     for pre in ("raw", "standardize"):
-        for threshold in (.5, .6):
+        for threshold in thresholds:
             tag = f"t{threshold:.1f}".replace(".", "p")
             lines.append(f"| {pre} | {threshold} | [全部d/ER]({pre}/{tag}/report.md) | [完整指标]({pre}/{tag}/results.csv) |")
     lines += ["", "## F1提高且SHD降低的设置数", "",
               "| 数据 | 阈值 | Soft vs Baseline | Hard+Soft vs Hard | Soft vs Hard |",
               "|---|---:|---:|---:|---:|"]
     for pre in ("raw", "standardize"):
-        for threshold in (.5, .6):
+        for threshold in thresholds:
             values = [r["both_better"] for r in summaries if r["preprocess"] == pre and r["threshold"] == threshold]
             lines.append(f"| {pre} | {threshold} | " + " | ".join(f"{v}/61" for v in values) + " |")
-    lines += ["", "0.6下加入soft的相对优势更普遍，但不意味着绝对恢复效果优于0.5。表格保留全部变好、持平和变差的设置。",
+    lines += ["", "表格保留全部变好、持平和变差的设置。阈值之间的相对优势变化不等于绝对恢复效果改善。",
               "这是使用真实图的探索性阈值比较，胜出数量不代表统计显著性或独立验证。", "",
               "SHD采用FP+FN（反向边计两次）；F1和SHD在每次重复中计算，再按d/ER汇总。", "",
               "本地保留的0.3参考：`results/order_weight_full/threshold_all/20261105_054757/fixed_0p3/`。",
@@ -184,7 +188,7 @@ def main():
     (out / "report.md").write_text("\n".join(lines))
     validation = dict(created=datetime.now(ZoneInfo("America/Phoenix")).isoformat(),
         source=str(source), source_runs_sha256=source_hash, script_sha256=digest(Path(__file__)),
-        thresholds=[.5, .6], soft_mu_order=.01, per_setting_rows=244, per_replicate_rows=4880,
+        thresholds=thresholds, soft_mu_order=.01, per_setting_rows=len(setting_rows), per_replicate_rows=len(runs),
         settings_per_table=61, replicates_per_setting=5, all_output_graphs_are_dags=True,
         per_replicate_counts_and_metrics_checked=True, duplicate_keys=False)
     (out / "validation.json").write_text(json.dumps(validation, indent=2) + "\n")

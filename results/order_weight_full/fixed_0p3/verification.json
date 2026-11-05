@@ -1,0 +1,35 @@
+{
+  "settings_per_preprocess": 61,
+  "per_replicate_rows": 2440,
+  "numeric_fields_matched_to_retained_0p3": 3416,
+  "all_joint_win_counts_match": true,
+  "reproduction_checks": [
+    {
+      "thresholds": "t03",
+      "csvs_byte_identical": [
+        "by_er.csv",
+        "comparisons.csv",
+        "raw/t0p3/results.csv",
+        "runs.csv",
+        "standardize/t0p3/results.csv",
+        "summary.csv"
+      ]
+    },
+    {
+      "thresholds": "t05_t06",
+      "csvs_byte_identical": [
+        "by_er.csv",
+        "comparisons.csv",
+        "raw/t0p5/results.csv",
+        "raw/t0p6/results.csv",
+        "runs.csv",
+        "standardize/t0p5/results.csv",
+        "standardize/t0p6/results.csv",
+        "summary.csv"
+      ]
+    }
+  ],
+  "existing_0p3_and_0p5_0p6_report_files_unchanged": 44,
+  "xlsx_xml_valid": true,
+  "all_links_valid": true
+}

@@ -1,0 +1,18 @@
+{
+  "created": "2026-11-05T12:33:56.518116-07:00",
+  "source": "/scratch/sfeng51/SMNC_proj/results/order_weight_full/threshold_all/20261105_054757",
+  "source_runs_sha256": "8a6f445183bfa6d49466e5dacb491ce71d7cb737210e9fd4ba2229f4569319d6",
+  "script_sha256": "55b82dbcd4765cf387f2fb8cbdfac22a9b7b46156cf66af9c4520e2b04deb03f",
+  "thresholds": [
+    0.5,
+    0.6
+  ],
+  "soft_mu_order": 0.01,
+  "per_setting_rows": 244,
+  "per_replicate_rows": 4880,
+  "settings_per_table": 61,
+  "replicates_per_setting": 5,
+  "all_output_graphs_are_dags": true,
+  "per_replicate_counts_and_metrics_checked": true,
+  "duplicate_keys": false
+}

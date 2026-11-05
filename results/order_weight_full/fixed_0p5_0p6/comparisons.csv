@@ -1,0 +1,13 @@
+﻿preprocess,threshold,comparison,settings,f1_better,shd_better,both_better,median_f1_gain_pp,median_shd_reduction
+raw,0.5,Soft-only vs Baseline,61,49,47,47,1.572106710485488,6.200000000000003
+raw,0.5,Hard+Soft vs Hard-only,61,48,43,43,1.20432547689161,5.199999999999999
+raw,0.5,Soft-only vs Hard-only,61,32,27,27,0.20805963752310586,-1.0
+raw,0.6,Soft-only vs Baseline,61,54,53,53,2.18567033520084,7.199999999999996
+raw,0.6,Hard+Soft vs Hard-only,61,53,50,50,1.9282204009148374,8.0
+raw,0.6,Soft-only vs Hard-only,61,41,32,32,0.4249272805932347,0.3999999999999986
+standardize,0.5,Soft-only vs Baseline,61,61,49,49,8.878070690689288,15.0
+standardize,0.5,Hard+Soft vs Hard-only,61,61,47,47,7.290227040709402,11.399999999999977
+standardize,0.5,Soft-only vs Hard-only,61,36,11,11,1.1862607525425228,-21.0
+standardize,0.6,Soft-only vs Baseline,61,61,53,53,8.489406034412733,15.0
+standardize,0.6,Hard+Soft vs Hard-only,61,61,56,56,7.908070072244666,13.400000000000034
+standardize,0.6,Soft-only vs Hard-only,61,40,16,16,2.042578589898741,-13.0

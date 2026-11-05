@@ -1,0 +1,9 @@
+{
+  "setting_rows_checked": 244,
+  "per_replicate_rows_saved": 4880,
+  "numeric_fields_matched_to_prior_matrix_scan": 7808,
+  "individual_tables": 4,
+  "all_joint_win_counts_match": true,
+  "xlsx_xml_valid": true,
+  "all_report_links_exist": true
+}

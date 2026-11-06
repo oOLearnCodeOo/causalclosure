@@ -1,137 +1,15 @@
-%%%%%%%%%%%%%%% New %%%%%%%%%%
 \subsection{Unequal-length dominant-cycle masking probe}
 \label{app:dominant_cycle_masking}
 
-The symmetric long-cycle probe in Appendix~\ref{app:long_cycle_decay}
-measures how the local signal on a single isolated cycle scales with length.
-This is useful for diagnosing long-cycle decay, but it does not test whether
-a surrogate distributes signal across multiple cyclic components. We therefore
-add a two-cycle diagnostic designed to expose \emph{dominant-cycle masking}:
-when a strong cyclic component and a weaker cyclic component coexist, does the
-weaker component still receive a decycling signal?
+This two-cycle diagnostic asks whether a weaker cyclic component keeps a decycling signal when a stronger one coexists. The input is block-diagonal, \(X_{L_1,L_2}(\rho_1,\rho_2)=\operatorname{diag}(\rho_1B_{L_1},\rho_2B_{L_2})\) with directed-cycle supports \(B_L\) and \(\rho_1>\rho_2\); we fix \(L_1=8\), \(\rho_1=0.9\) and vary \(L_2\in\{7,8,9\}\) and \(\rho_2\in\{0.2,0.4,0.6,0.75,0.85\}\). No training is involved. DAGMA and NOTEARS are evaluated on \(A=X_{L_1,L_2}\), together with SDCD's spectral-radius gradient \(uv^\top/(u^\top v)\) from power iteration on \(A+10^{-6}\) run to convergence (500 steps from the all-ones vector). The bounded WG+SMNC curve sets \(W_{f,e}=1\) and \(G_e=\rho_k\) on the cycle edges of block \(k\), takes one infinitesimal structural step under the bounded WG+SMNC objective (\(\mu_{\mathrm{cycle}}=1\), \(\tau_g=1\), \(\tau_c=0.1\), \(\beta=5\), DAGMA barrier \(s=1.001\), \(d=L_1+L_2\), no data-fit term) and maps the signal back to the active \(A\)-space edges through the \(M,Z\to A\) chain rule. Its total includes the WG-mapped DAGMA barrier, and the ``SMNC term'' curve is its closure-side part alone. We report the absolute weak-cycle signal \(q_2=\bigl|\sum_{e\in C_2}\nabla_e\bigr|\), which avoids ratio artifacts from changes in the dominant-cycle signal.
 
-We use an unequal-length two-cycle construction. The first block is a short
-dominant cycle
-\[
-C_1:\;1\to2\to\cdots\to L_1\to1,
-\]
-and the second block is a weaker cycle
-\[
-C_2:\;L_1+1\to L_1+2\to\cdots\to L_1+L_2\to L_1+1.
-\]
-Let \(B_{L_1}\) and \(B_{L_2}\) denote the corresponding directed-cycle
-supports. We define the block-diagonal cyclic structural input
-\[
-X_{L_1,L_2}(\rho_1,\rho_2)
-=
-\begin{bmatrix}
-\rho_1 B_{L_1} & 0\\
-0 & \rho_2 B_{L_2}
-\end{bmatrix},
-\qquad
-\rho_1>\rho_2 .
-\]
-In the reported probe we fix
-\[
-L_1=8,\qquad \rho_1=0.9,
-\]
-and vary
-\[
-L_2\in\{4,8,12\},
-\qquad
-\rho_2\in\{0.2,0.4,0.6,0.75,0.85\}.
-\]
-Thus the weaker block is always lower-strength than the dominant block, and
-we test whether it remains visible when it is shorter, equal in length, or
-longer than the dominant cycle.
-
-We compare local structural signals rather than full training dynamics. The
-direct-structure baselines are evaluated at the fixed structural input:
-DAGMA and NOTEARS are evaluated as adjacency-space acyclicity surrogates on
-\(A=X_{L_1,L_2}(\rho_1,\rho_2)\). We also include an SDCD-style spectral local
-signal. Since the input consists of two disconnected cyclic blocks and
-\(\rho_1>\rho_2\), a scalar spectral surrogate is expected to focus on the
-dominant block until the weaker block becomes spectrally competitive.
-
-For the implementation-faithful bounded WG+SMNC curve, we instantiate the
-bounded structure--magnitude parameterization
-\[
-A=(W_f(M)\circ G(Z))\circ(1-I),
-\qquad
-W_f(M)=\beta\tanh(M),
-\]
-so that the induced effective adjacency matches the same block-cyclic input.
-On active edges,
-\[
-A_e=\rho_1 \quad (e\in C_1),
-\qquad
-A_e=\rho_2 \quad (e\in C_2),
-\]
-which we realize by setting \(W_{f,e}=1\) and \(G_e=\rho_k\), with
-\(k\in\{1,2\}\) denoting the block. Off-cycle entries are set so that the
-induced \(A\)-space support is zero. We then take one infinitesimal structural
-step under the bounded WG+SMNC objective and map the resulting local signal
-back to the active \(A\)-space edges through the \(M,Z\to A\) chain rule.
-
-This probe deliberately omits the data-fitting term
-\(\|X-XA\|_F^2\). It is not a training benchmark; it is a fixed-point
-local-sensitivity diagnostic designed to isolate how acyclicity and
-closure-side cycle signals behave when a short, strong cycle coexists with a
-weaker cycle of varying length.
-
-Let \(\nabla_e\) denote the local signal on active edge \(e\). We define the
-dominant-cycle and weak-cycle total sensitivities as
-\[
-q_1=\left|\sum_{e\in C_1}\nabla_e\right|,
-\qquad
-q_2=\left|\sum_{e\in C_2}\nabla_e\right|.
-\]
-The primary statistic we report is the absolute weak-cycle signal \(q_2\).
-This avoids possible artifacts of ratios such as \(q_2/q_1\), whose value can
-be affected by changes in the dominant-cycle signal. A larger \(q_2\) means
-that the weaker cyclic component still receives a meaningful local decycling
-signal.
-
-This construction is particularly informative for scalar spectral penalties.
-For an ideal block-diagonal spectral-radius penalty, the leading spectral
-component is determined by the block with the larger cycle strength. Since
-\(\rho_1=0.9>\rho_2\) throughout this probe, a scalar spectral surrogate can
-focus its local signal on \(C_1\), giving the weaker cycle \(C_2\) little
-signal even when \(C_2\) is itself cyclic. By contrast, the SMNC cycle loss is
-built from diagonal self-reachability scores on a matrix-valued relation head.
-Each cyclic component can therefore contribute its own diagonal cycle signal,
-rather than only the component that dominates a global scalar summary.
+DAGMA's log-determinant and NOTEARS's trace-exponential are additive across the two blocks: zeroing \(C_1\) leaves their signal on \(C_2\) unchanged (bit-identical for DAGMA, equal to floating-point precision for NOTEARS), so their small \(q_2\) at low \(\rho_2\) is the weak cycle's own magnitude decay, empirically \(\rho_2^{2L_2-1}\). For this block-diagonal input with \(\rho_1>\rho_2\), the spectral radius is attained by \(C_1\) alone, so the exact spectral-radius gradient vanishes on \(C_2\) even though it is cyclic (the plotted SDCD values, \(10^{-10}\) to \(3\times10^{-8}\), are the floor set by the \(10^{-6}\) shift). This is a statement about the edges of a nondominant component when one component strictly attains the spectral radius: a cycle sharing a node with \(C_1\) would receive some signal, and a tie between components would make the radius nondifferentiable. The SMNC cycle loss uses diagonal self-reachability scores, so each cyclic component contributes its own signal.
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.99\linewidth]{images/c1a_multicycle_exp/c1a_multilength_weak_total.pdf}
-  \caption{
-    \textbf{Unequal-length dominant-cycle masking: weak-cycle total sensitivity.}
-    We fix a short dominant cycle with \(L_1=8\) and \(\rho_1=0.9\), and vary
-    the weaker cycle length
-    \(L_2\in\{4,8,12\}\) and strength
-    \(\rho_2\in\{0.2,0.4,0.6,0.75,0.85\}\).
-    The x-axis reports the weak-cycle strength ratio
-    \(\rho_2/\rho_1\), and the y-axis reports the absolute weak-cycle total
-    sensitivity \(q_2\). Bounded WG+SMNC preserves a visible decycling signal
-    on the weaker cyclic component across unequal cycle lengths, while scalar
-    or walk-based baselines can lose weak-cycle signal by several orders of
-    magnitude when the weak component is far from the dominant one.
-  }
+  \caption{\textbf{Unequal-length dominant-cycle masking: weak-cycle total sensitivity \(q_2\)} against \(\rho_2/\rho_1\), for \(L_1=8\), \(\rho_1=0.9\) and \(L_2\in\{7,8,9\}\). The SMNC cycle term (dotted) gives the weaker cycle \(0.0014\)--\(0.014\) at \(\mu_{\mathrm{cycle}}=1\), more when the cycle is weak (\(0.0075\)--\(0.0101\) at \(\rho_2=0.2\)) than when it is strong (\(0.0014\)--\(0.0023\) at \(\rho_2=0.85\)); the bounded WG+SMNC total adds the WG-mapped DAGMA barrier, which dominates at large \(\rho_2\). DAGMA and NOTEARS lose weak-cycle signal through the weak cycle's own magnitude decay. SDCD's exact gradient on \(C_2\) is zero for every \(\rho_2<\rho_1\).}
   \label{fig:c1a_multilength_weak_total}
 \end{figure}
 
-\noindent
-\textbf{Takeaway.}
-This probe extends the single-cycle length-decay diagnostic to a multi-component
-setting. It tests whether a weaker cyclic component remains visible when a
-short, strong dominant cycle is present. The key regime is when \(\rho_2\) is
-small: \(C_2\) is still a directed cycle, but its local evidence is much weaker
-than that of \(C_1\). Bounded WG+SMNC continues to provide a meaningful
-decycling signal to this weak cyclic component, whereas scalar or walk-based
-surrogates may largely focus on the dominant block. When \(\rho_2\) becomes
-large, the weak cycle is no longer far from the dominant one, so it is natural
-that the baselines also begin to produce visible decycling pressure on \(C_2\).
-Overall, the probe supports the interpretation of SMNC as a matrix-valued
-closure-side cycle signal rather than a scalar acyclicity surrogate dominated
-only by the strongest cyclic block.
+The key regime is small \(\rho_2\): \(C_2\) is still a directed cycle, but its local evidence is much weaker than \(C_1\)'s. There the SMNC cycle term still gives \(C_2\) a signal, DAGMA and NOTEARS lose it to magnitude decay, and SDCD's spectral gradient is confined to \(C_1\). At large \(\rho_2\) the magnitude decay is milder, and DAGMA and NOTEARS put visible pressure on \(C_2\). A spectral penalty reaches \(C_2\) once \(C_1\)'s spectral radius falls below \(C_2\)'s; in the two-cycle optimization probe this delays the weaker cycle's removal and, at low weights, leaves it unbroken within the budget (Appendix~\ref{app:nonwalk}).

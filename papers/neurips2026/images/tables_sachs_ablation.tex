@@ -1,0 +1,22 @@
+% Generated from GitHub oOLearnCodeOo/causalclosure, commit 9edcde1babedd990c4cd66cbe11d3a9f465c21b9.
+% Numeric inputs independently recomputed from TP/FP/FN; see verification_report.txt.
+% Required package: booktabs. These are fragments, not standalone documents.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\caption{Sachs RAW recovery against the 17-edge reference DAG, using seed 0 and output threshold $t=0.3$. The first row is the internal nonlinear backbone with the cycle term disabled, not a separately executed official DAGMA baseline. All other rows retain SMNC cycle regularization. Cue-assisted rows use the same 12 reference-filtered ancestry relations. The target column lists the numbers of active positive and negative soft closure targets; ``--'' denotes no active soft loss. dSHD is directed FP+FN, so an edge reversal counts twice. Positive-only and two-sided losses average over 12 and 24 targets, respectively.}
+\label{tab:sachs_17edge_raw}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccrr@{}}
+\toprule
+Configuration & \shortstack{Hard\\mask} & \shortstack{Soft targets\\pos./neg.} & dSHD $\downarrow$ & F1-dir $\uparrow$ \\
+\midrule
+Nonlinear backbone (cycle off) & No & -- & 24 & 0.250 \\
+Induced + SMNC, no cues & No & -- & 14 & 0.533 \\
+SMNC + hard exclusion & Yes & -- & 14 & 0.500 \\
+SMNC + positive-only soft cues & No & $12/0$ & 10 & 0.722 \\
+SMNC + hard + two-sided soft cues & Yes & $12/12$ & \textbf{6} & \textbf{0.833} \\
+\bottomrule
+\end{tabular*}
+\end{table}

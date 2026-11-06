@@ -1,35 +1,57 @@
-# NeurIPS 2026 — revised manuscript (clean source project)
+# NeurIPS 2026 revised manuscript
 
-Sole main entry point: **`nips2026_merge_revised.tex`**, moved to the project root.
-This follows the revised version in this upload's ZIP, which already includes the two-cycle ablation and the independent bound.
+The main entry point is **`nips2026_merge_revised.tex`** at this directory's root.
+This directory contains the complete revised source project, including the
+appendices, figure assets, table inputs, and the supplied figure-generation
+scripts and supporting data.
 
-## Compiling
+## Build
 
 ```bash
 bash build.sh
 ```
 
-Requires a TeX Live/MacTeX environment with the common LaTeX packages, BibTeX, and latexmk.
-Output is `build/nips2026_merge_revised.pdf`. In Overleaf, select the revised file at the project root and pdfLaTeX.
-Do not compile the old main.tex anymore; the old main.tex was just an empty template and has been removed.
+Use a TeX Live/MacTeX installation with pdfLaTeX, BibTeX, latexmk, and the
+packages requested in the main preamble. The output is
+`build/nips2026_merge_revised.pdf`. In Overleaf, select
+`nips2026_merge_revised.tex` as the main document and use pdfLaTeX.
 
-## Contents
+## Current revision
 
-- The main file + 5 appendix/checklist subfiles;
-- The user-provided conference style file and the original bibliography database;
-- 32 PDF figures actually read via includegraphics;
-- 2 full benchmark table TeX files actually read via input.
+- Table 12 reports the nonlinear soft-supervision ablation at `d=100` for
+  shared output thresholds `0.3` and `0.5`, separately for unstandardized and
+  standardized inputs. It compares No cues, Hard-only, Soft-only, and Hard+Soft.
+  Entries are means and sample standard deviations over five matched datasets.
+- The `0.6` threshold is omitted from the paper's table. The former Table 13
+  that counted improving settings, together with its discussion, is removed.
+- The main text, Appendix D.4, Limitations, and checklist use the same
+  two-threshold scope. The two thresholds are applied to the same trained
+  matrices; they are not separate training runs.
+- The revised Sachs tables and experimental descriptions are included.
+- Standalone table inputs are stored in `images/`, including
+  `tables_nonlinear_soft_ablation.tex`, `tables_sachs_ablation.tex`, and
+  `tables_sachs_oracle_supplement.tex`.
 
-The original project had 434 files in total; 42 compile dependencies are kept, and 392 unreferenced files were removed.
-The file names and the full per-folder listing are in [`audit/FILE_MANIFEST.md`](audit/FILE_MANIFEST.md).
-The original paths, new paths, and hashes are in [`audit/used_files.csv`](audit/used_files.csv).
-The names of the removed files are in [`audit/removed_files.txt`](audit/removed_files.txt).
-The text changes are in [`audit/source_changes.patch`](audit/source_changes.patch).
+The experiment records used for these revisions are pinned to
+[`9edcde1`](https://github.com/oOLearnCodeOo/causalclosure/commit/9edcde1babedd990c4cd66cbe11d3a9f465c21b9).
+The nonlinear threshold records are under
+[`results/order_weight_full`](../../results/order_weight_full).
 
-## Audit status
+## Project layout
 
-The full compile produces a 55-page PDF, with zero undefined references/citations, zero missing files, and zero Overfull warnings; some non-fatal Underfull whitespace/line-break warnings remain.
-Full results, along with items needing author verification — such as the pre-existing figure/text mismatch in Figures 4/9 and the body text still running to page 10 —
-are in [`audit/compile_report.md`](audit/compile_report.md). These content issues were not rewritten on our own initiative.
+- `nips2026_merge_revised.tex`: manuscript entry point.
+- `appendices/`: appendix and checklist source files.
+- `images/`: figure PDFs and LaTeX table inputs.
+- `figure_src/`: supplied plotting/probe scripts and supporting data.
+- `example_paper.bib` and `neurips_2026.sty`: bibliography and conference style.
+- `build.sh`: compilation command.
 
-This package is only the paper's compilation project; it is not a substitute for a complete experiment-reproduction repository. The original ZIP was not modified; it has not yet been pushed to GitHub.
+The synchronized project contains 109 source and asset files. Local compilation
+of this revision produced a 41-page PDF, with Table 12 on page 33, no undefined
+references or citations, and no overfull-box warnings. The two-threshold table's
+24 rows, 192 metric cells, and bold markings were independently checked against
+the archived experiment aggregates.
+
+The existing `audit/` files document an earlier cleanup and compilation
+snapshot. Their file counts and page counts are historical, not a manifest of
+the current revision.

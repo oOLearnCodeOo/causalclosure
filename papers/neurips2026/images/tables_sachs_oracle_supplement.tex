@@ -1,0 +1,18 @@
+% Generated from GitHub oOLearnCodeOo/causalclosure, commit 9edcde1babedd990c4cd66cbe11d3a9f465c21b9.
+% Numeric inputs independently recomputed from TP/FP/FN; see verification_report.txt.
+% Required package: booktabs. These are fragments, not standalone documents.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Supplementary Sachs comparison with additional reference-derived ancestry cues. Both rows use hard reverse-edge exclusion and two-sided soft closure supervision, seed 0, and output threshold $t=0.3$. The 22-cue row changes the amount of oracle information and is reported separately from the 12-cue comparison. The new CPU/GPU reproduction study did not rerun the oracle-augmented row.}
+\label{tab:sachs_oracle_supplement}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Cue set & dSHD $\downarrow$ & F1-dir $\uparrow$ \\
+\midrule
+12 reference-filtered cues & 6 & 0.833 \\
+22 cues, oracle-augmented & 5 & 0.848 \\
+\bottomrule
+\end{tabular}
+\end{table}

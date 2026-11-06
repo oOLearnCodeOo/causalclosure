@@ -1,0 +1,185 @@
+% Generated from GitHub oOLearnCodeOo/causalclosure, commit 9edcde1babedd990c4cd66cbe11d3a9f465c21b9.
+% Numeric inputs independently recomputed from TP/FP/FN; see verification_report.txt.
+% Required package: booktabs. These are fragments, not standalone documents.
+% Additional required package: longtable.
+% Each method cell: top line dSHD; bottom line F1-dir; both mean +/- sample SD.
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{@{}rrcccc@{}}
+\caption{Unstandardized nonlinear Gaussian SEMs: all 61 settings at shared threshold $t=0.5$. Each method cell reports mean $\pm$ sample standard deviation over five matched replicates: dSHD on the first line and F1-dir on the second. Both soft variants use positive forward and negative reverse closure targets with initial $\mu_{\mathrm{rel}}=0.01$; all variants use $\mu_{\mathrm{init}}=0.3$. The \(d=100,t=0.5\) entries also appear in Table~\ref{tab:soft_cue_nonlinear}.}\label{tab:soft_cue_all_raw}\\
+\toprule
+$d$ & ER & No cues & Hard-only & Soft-only & Hard+Soft \\
+\midrule
+\endfirsthead
+\caption[]{Unstandardized nonlinear results at $t=0.5$ (continued).}\\
+\toprule
+$d$ & ER & No cues & Hard-only & Soft-only & Hard+Soft \\
+\midrule
+\endhead
+\midrule
+\multicolumn{6}{r}{Continued on next page}\\
+\endfoot
+\bottomrule
+\endlastfoot
+10 & 2 & \shortstack{$4.8 \pm 3.2$\\$0.8722 \pm 0.0883$} & \shortstack{$3.0 \pm 1.6$\\$0.9199 \pm 0.0448$} & \shortstack{$8.2 \pm 2.2$\\$0.8202 \pm 0.0411$} & \shortstack{$10.6 \pm 3.4$\\$0.7793 \pm 0.0537$} \\
+15 & 2 & \shortstack{$7.2 \pm 3.7$\\$0.8667 \pm 0.0716$} & \shortstack{$6.8 \pm 3.6$\\$0.8730 \pm 0.0702$} & \shortstack{$14.0 \pm 2.3$\\$0.7894 \pm 0.0407$} & \shortstack{$13.4 \pm 4.6$\\$0.7991 \pm 0.0616$} \\
+20 & 2 & \shortstack{$12.6 \pm 4.3$\\$0.8283 \pm 0.0597$} & \shortstack{$10.6 \pm 4.0$\\$0.8533 \pm 0.0576$} & \shortstack{$24.0 \pm 7.2$\\$0.7476 \pm 0.0662$} & \shortstack{$24.0 \pm 6.0$\\$0.7474 \pm 0.0521$} \\
+30 & 2 & \shortstack{$14.0 \pm 5.7$\\$0.8715 \pm 0.0629$} & \shortstack{$13.8 \pm 6.0$\\$0.8734 \pm 0.0651$} & \shortstack{$31.8 \pm 5.3$\\$0.7697 \pm 0.0375$} & \shortstack{$28.8 \pm 4.0$\\$0.7895 \pm 0.0323$} \\
+40 & 2 & \shortstack{$19.2 \pm 5.9$\\$0.8669 \pm 0.0454$} & \shortstack{$17.6 \pm 6.8$\\$0.8786 \pm 0.0514$} & \shortstack{$32.0 \pm 4.8$\\$0.8121 \pm 0.0288$} & \shortstack{$30.4 \pm 4.2$\\$0.8204 \pm 0.0271$} \\
+50 & 2 & \shortstack{$17.4 \pm 4.7$\\$0.9063 \pm 0.0293$} & \shortstack{$15.2 \pm 5.1$\\$0.9186 \pm 0.0302$} & \shortstack{$26.0 \pm 4.1$\\$0.8747 \pm 0.0222$} & \shortstack{$27.0 \pm 4.8$\\$0.8701 \pm 0.0249$} \\
+60 & 2 & \shortstack{$30.4 \pm 8.7$\\$0.8588 \pm 0.0421$} & \shortstack{$29.0 \pm 9.2$\\$0.8640 \pm 0.0461$} & \shortstack{$35.4 \pm 9.1$\\$0.8561 \pm 0.0365$} & \shortstack{$38.8 \pm 8.8$\\$0.8432 \pm 0.0362$} \\
+70 & 2 & \shortstack{$30.4 \pm 6.9$\\$0.8835 \pm 0.0301$} & \shortstack{$32.0 \pm 13.5$\\$0.8774 \pm 0.0535$} & \shortstack{$34.0 \pm 11.5$\\$0.8795 \pm 0.0404$} & \shortstack{$34.0 \pm 13.6$\\$0.8796 \pm 0.0476$} \\
+80 & 2 & \shortstack{$37.0 \pm 4.2$\\$0.8726 \pm 0.0170$} & \shortstack{$36.6 \pm 4.2$\\$0.8739 \pm 0.0176$} & \shortstack{$40.4 \pm 11.0$\\$0.8713 \pm 0.0350$} & \shortstack{$37.2 \pm 8.9$\\$0.8814 \pm 0.0287$} \\
+90 & 2 & \shortstack{$45.2 \pm 7.3$\\$0.8625 \pm 0.0274$} & \shortstack{$43.4 \pm 7.4$\\$0.8684 \pm 0.0266$} & \shortstack{$42.6 \pm 12.3$\\$0.8785 \pm 0.0373$} & \shortstack{$43.6 \pm 9.7$\\$0.8773 \pm 0.0286$} \\
+100 & 2 & \shortstack{$47.6 \pm 18.5$\\$0.8735 \pm 0.0470$} & \shortstack{$42.2 \pm 10.2$\\$0.8867 \pm 0.0288$} & \shortstack{$44.6 \pm 20.5$\\$0.8865 \pm 0.0510$} & \shortstack{$42.2 \pm 13.6$\\$0.8919 \pm 0.0358$} \\
+\addlinespace[4pt]
+10 & 4 & \shortstack{$14.6 \pm 4.9$\\$0.7889 \pm 0.0747$} & \shortstack{$12.0 \pm 5.1$\\$0.8237 \pm 0.0890$} & \shortstack{$9.6 \pm 3.2$\\$0.8735 \pm 0.0447$} & \shortstack{$9.4 \pm 3.2$\\$0.8754 \pm 0.0444$} \\
+15 & 4 & \shortstack{$23.0 \pm 14.2$\\$0.8003 \pm 0.1125$} & \shortstack{$16.0 \pm 5.5$\\$0.8566 \pm 0.0532$} & \shortstack{$22.4 \pm 7.9$\\$0.8289 \pm 0.0564$} & \shortstack{$22.0 \pm 8.9$\\$0.8290 \pm 0.0706$} \\
+20 & 4 & \shortstack{$20.0 \pm 3.2$\\$0.8645 \pm 0.0180$} & \shortstack{$18.2 \pm 4.2$\\$0.8772 \pm 0.0256$} & \shortstack{$31.8 \pm 5.4$\\$0.8115 \pm 0.0314$} & \shortstack{$27.2 \pm 5.8$\\$0.8365 \pm 0.0366$} \\
+30 & 4 & \shortstack{$34.8 \pm 7.2$\\$0.8414 \pm 0.0340$} & \shortstack{$30.2 \pm 8.8$\\$0.8630 \pm 0.0412$} & \shortstack{$37.8 \pm 9.1$\\$0.8439 \pm 0.0366$} & \shortstack{$34.0 \pm 8.4$\\$0.8619 \pm 0.0347$} \\
+40 & 4 & \shortstack{$34.4 \pm 12.9$\\$0.8833 \pm 0.0448$} & \shortstack{$31.2 \pm 8.8$\\$0.8948 \pm 0.0301$} & \shortstack{$35.2 \pm 12.6$\\$0.8888 \pm 0.0390$} & \shortstack{$34.6 \pm 10.1$\\$0.8912 \pm 0.0301$} \\
+50 & 4 & \shortstack{$39.2 \pm 3.6$\\$0.8941 \pm 0.0092$} & \shortstack{$35.8 \pm 4.3$\\$0.9037 \pm 0.0115$} & \shortstack{$36.8 \pm 4.5$\\$0.9029 \pm 0.0117$} & \shortstack{$35.2 \pm 6.1$\\$0.9082 \pm 0.0163$} \\
+60 & 4 & \shortstack{$50.2 \pm 13.2$\\$0.8867 \pm 0.0313$} & \shortstack{$44.2 \pm 12.9$\\$0.9004 \pm 0.0308$} & \shortstack{$47.4 \pm 14.5$\\$0.8968 \pm 0.0319$} & \shortstack{$41.6 \pm 12.3$\\$0.9095 \pm 0.0274$} \\
+70 & 4 & \shortstack{$60.2 \pm 10.6$\\$0.8840 \pm 0.0209$} & \shortstack{$51.0 \pm 3.8$\\$0.9021 \pm 0.0067$} & \shortstack{$57.2 \pm 11.0$\\$0.8924 \pm 0.0194$} & \shortstack{$46.6 \pm 6.2$\\$0.9122 \pm 0.0113$} \\
+80 & 4 & \shortstack{$64.8 \pm 15.6$\\$0.8901 \pm 0.0280$} & \shortstack{$56.4 \pm 8.5$\\$0.9045 \pm 0.0159$} & \shortstack{$60.6 \pm 14.6$\\$0.8985 \pm 0.0258$} & \shortstack{$53.0 \pm 10.4$\\$0.9114 \pm 0.0183$} \\
+90 & 4 & \shortstack{$84.8 \pm 9.9$\\$0.8692 \pm 0.0168$} & \shortstack{$84.6 \pm 10.3$\\$0.8696 \pm 0.0176$} & \shortstack{$78.0 \pm 8.7$\\$0.8827 \pm 0.0147$} & \shortstack{$78.8 \pm 12.3$\\$0.8811 \pm 0.0205$} \\
+100 & 4 & \shortstack{$86.6 \pm 8.7$\\$0.8807 \pm 0.0130$} & \shortstack{$80.2 \pm 11.9$\\$0.8898 \pm 0.0176$} & \shortstack{$76.4 \pm 4.2$\\$0.8969 \pm 0.0067$} & \shortstack{$76.8 \pm 16.0$\\$0.8956 \pm 0.0238$} \\
+\addlinespace[4pt]
+15 & 5 & \shortstack{$20.4 \pm 7.3$\\$0.8526 \pm 0.0544$} & \shortstack{$18.0 \pm 4.5$\\$0.8715 \pm 0.0320$} & \shortstack{$23.4 \pm 6.9$\\$0.8498 \pm 0.0438$} & \shortstack{$23.0 \pm 5.7$\\$0.8522 \pm 0.0371$} \\
+20 & 5 & \shortstack{$21.4 \pm 4.8$\\$0.8839 \pm 0.0278$} & \shortstack{$19.4 \pm 5.3$\\$0.8936 \pm 0.0316$} & \shortstack{$24.4 \pm 7.1$\\$0.8812 \pm 0.0350$} & \shortstack{$25.4 \pm 5.9$\\$0.8777 \pm 0.0300$} \\
+30 & 5 & \shortstack{$34.0 \pm 11.5$\\$0.8743 \pm 0.0462$} & \shortstack{$29.2 \pm 5.3$\\$0.8940 \pm 0.0202$} & \shortstack{$33.4 \pm 11.1$\\$0.8845 \pm 0.0412$} & \shortstack{$31.0 \pm 2.5$\\$0.8943 \pm 0.0112$} \\
+40 & 5 & \shortstack{$47.0 \pm 11.3$\\$0.8687 \pm 0.0342$} & \shortstack{$41.0 \pm 10.2$\\$0.8869 \pm 0.0304$} & \shortstack{$45.4 \pm 16.1$\\$0.8791 \pm 0.0432$} & \shortstack{$39.4 \pm 9.3$\\$0.8956 \pm 0.0253$} \\
+50 & 5 & \shortstack{$57.0 \pm 12.6$\\$0.8723 \pm 0.0301$} & \shortstack{$53.2 \pm 10.9$\\$0.8814 \pm 0.0261$} & \shortstack{$50.8 \pm 16.6$\\$0.8901 \pm 0.0362$} & \shortstack{$46.2 \pm 9.4$\\$0.9000 \pm 0.0218$} \\
+60 & 5 & \shortstack{$69.2 \pm 6.7$\\$0.8724 \pm 0.0124$} & \shortstack{$60.2 \pm 3.6$\\$0.8899 \pm 0.0077$} & \shortstack{$63.4 \pm 6.1$\\$0.8873 \pm 0.0101$} & \shortstack{$54.8 \pm 4.8$\\$0.9019 \pm 0.0095$} \\
+70 & 5 & \shortstack{$90.4 \pm 16.9$\\$0.8542 \pm 0.0295$} & \shortstack{$91.6 \pm 22.6$\\$0.8528 \pm 0.0380$} & \shortstack{$83.8 \pm 21.5$\\$0.8665 \pm 0.0367$} & \shortstack{$85.0 \pm 23.9$\\$0.8652 \pm 0.0401$} \\
+80 & 5 & \shortstack{$102.0 \pm 6.4$\\$0.8570 \pm 0.0104$} & \shortstack{$96.4 \pm 9.1$\\$0.8651 \pm 0.0157$} & \shortstack{$95.8 \pm 4.9$\\$0.8672 \pm 0.0080$} & \shortstack{$88.4 \pm 8.6$\\$0.8782 \pm 0.0134$} \\
+90 & 5 & \shortstack{$111.0 \pm 18.1$\\$0.8625 \pm 0.0235$} & \shortstack{$95.0 \pm 5.7$\\$0.8829 \pm 0.0076$} & \shortstack{$103.8 \pm 13.9$\\$0.8734 \pm 0.0171$} & \shortstack{$90.8 \pm 6.3$\\$0.8892 \pm 0.0085$} \\
+100 & 5 & \shortstack{$143.6 \pm 14.7$\\$0.8350 \pm 0.0197$} & \shortstack{$130.4 \pm 12.4$\\$0.8514 \pm 0.0160$} & \shortstack{$138.4 \pm 20.2$\\$0.8427 \pm 0.0261$} & \shortstack{$121.2 \pm 16.8$\\$0.8634 \pm 0.0209$} \\
+\addlinespace[4pt]
+15 & 6 & \shortstack{$30.8 \pm 13.3$\\$0.8040 \pm 0.0897$} & \shortstack{$28.0 \pm 13.7$\\$0.8205 \pm 0.0974$} & \shortstack{$23.0 \pm 9.4$\\$0.8669 \pm 0.0566$} & \shortstack{$22.8 \pm 7.6$\\$0.8683 \pm 0.0478$} \\
+20 & 6 & \shortstack{$30.0 \pm 3.0$\\$0.8610 \pm 0.0147$} & \shortstack{$28.6 \pm 3.6$\\$0.8671 \pm 0.0183$} & \shortstack{$29.6 \pm 5.9$\\$0.8768 \pm 0.0210$} & \shortstack{$28.4 \pm 3.7$\\$0.8824 \pm 0.0133$} \\
+30 & 6 & \shortstack{$44.2 \pm 9.2$\\$0.8637 \pm 0.0292$} & \shortstack{$44.2 \pm 6.5$\\$0.8628 \pm 0.0204$} & \shortstack{$43.8 \pm 9.9$\\$0.8717 \pm 0.0286$} & \shortstack{$43.2 \pm 7.5$\\$0.8720 \pm 0.0220$} \\
+40 & 6 & \shortstack{$79.6 \pm 6.5$\\$0.8073 \pm 0.0199$} & \shortstack{$69.4 \pm 7.5$\\$0.8329 \pm 0.0201$} & \shortstack{$79.2 \pm 10.2$\\$0.8155 \pm 0.0266$} & \shortstack{$59.8 \pm 7.2$\\$0.8614 \pm 0.0179$} \\
+50 & 6 & \shortstack{$93.0 \pm 5.1$\\$0.8205 \pm 0.0101$} & \shortstack{$79.0 \pm 10.6$\\$0.8493 \pm 0.0224$} & \shortstack{$86.6 \pm 2.9$\\$0.8375 \pm 0.0043$} & \shortstack{$74.0 \pm 12.6$\\$0.8624 \pm 0.0254$} \\
+60 & 6 & \shortstack{$105.0 \pm 6.3$\\$0.8321 \pm 0.0110$} & \shortstack{$98.0 \pm 9.4$\\$0.8442 \pm 0.0161$} & \shortstack{$94.6 \pm 11.2$\\$0.8528 \pm 0.0181$} & \shortstack{$85.0 \pm 11.7$\\$0.8683 \pm 0.0205$} \\
+70 & 6 & \shortstack{$123.2 \pm 3.0$\\$0.8293 \pm 0.0054$} & \shortstack{$115.8 \pm 12.3$\\$0.8419 \pm 0.0172$} & \shortstack{$108.6 \pm 4.4$\\$0.8537 \pm 0.0060$} & \shortstack{$100.6 \pm 11.6$\\$0.8659 \pm 0.0158$} \\
+80 & 6 & \shortstack{$154.0 \pm 22.4$\\$0.8119 \pm 0.0322$} & \shortstack{$140.0 \pm 22.7$\\$0.8302 \pm 0.0310$} & \shortstack{$139.0 \pm 18.5$\\$0.8337 \pm 0.0253$} & \shortstack{$128.8 \pm 21.1$\\$0.8464 \pm 0.0280$} \\
+90 & 6 & \shortstack{$162.4 \pm 19.8$\\$0.8247 \pm 0.0248$} & \shortstack{$155.2 \pm 21.8$\\$0.8334 \pm 0.0270$} & \shortstack{$152.4 \pm 16.5$\\$0.8382 \pm 0.0192$} & \shortstack{$146.0 \pm 19.0$\\$0.8454 \pm 0.0224$} \\
+100 & 6 & \shortstack{$183.2 \pm 8.4$\\$0.8227 \pm 0.0097$} & \shortstack{$164.6 \pm 15.2$\\$0.8427 \pm 0.0168$} & \shortstack{$168.0 \pm 12.1$\\$0.8400 \pm 0.0131$} & \shortstack{$156.0 \pm 14.2$\\$0.8524 \pm 0.0147$} \\
+\addlinespace[4pt]
+15 & 7 & \shortstack{$31.4 \pm 3.0$\\$0.8265 \pm 0.0212$} & \shortstack{$27.0 \pm 4.1$\\$0.8527 \pm 0.0248$} & \shortstack{$18.0 \pm 3.0$\\$0.9073 \pm 0.0160$} & \shortstack{$15.6 \pm 2.7$\\$0.9200 \pm 0.0143$} \\
+20 & 7 & \shortstack{$48.8 \pm 4.9$\\$0.8012 \pm 0.0239$} & \shortstack{$46.8 \pm 2.4$\\$0.8087 \pm 0.0120$} & \shortstack{$44.4 \pm 5.4$\\$0.8338 \pm 0.0208$} & \shortstack{$40.8 \pm 5.8$\\$0.8463 \pm 0.0221$} \\
+30 & 7 & \shortstack{$68.2 \pm 8.1$\\$0.8100 \pm 0.0247$} & \shortstack{$59.6 \pm 5.8$\\$0.8370 \pm 0.0181$} & \shortstack{$60.4 \pm 12.1$\\$0.8440 \pm 0.0321$} & \shortstack{$54.8 \pm 9.4$\\$0.8602 \pm 0.0231$} \\
+40 & 7 & \shortstack{$100.4 \pm 7.5$\\$0.7890 \pm 0.0159$} & \shortstack{$94.8 \pm 6.1$\\$0.8003 \pm 0.0139$} & \shortstack{$91.4 \pm 10.4$\\$0.8139 \pm 0.0205$} & \shortstack{$87.6 \pm 11.6$\\$0.8210 \pm 0.0259$} \\
+50 & 7 & \shortstack{$123.8 \pm 14.3$\\$0.7875 \pm 0.0287$} & \shortstack{$111.6 \pm 6.1$\\$0.8118 \pm 0.0121$} & \shortstack{$102.8 \pm 8.7$\\$0.8316 \pm 0.0166$} & \shortstack{$94.2 \pm 10.2$\\$0.8475 \pm 0.0179$} \\
+60 & 7 & \shortstack{$163.6 \pm 18.8$\\$0.7618 \pm 0.0352$} & \shortstack{$141.8 \pm 17.4$\\$0.7980 \pm 0.0293$} & \shortstack{$142.4 \pm 10.7$\\$0.8001 \pm 0.0167$} & \shortstack{$131.0 \pm 21.0$\\$0.8167 \pm 0.0353$} \\
+70 & 7 & \shortstack{$185.4 \pm 7.9$\\$0.7706 \pm 0.0110$} & \shortstack{$175.2 \pm 18.3$\\$0.7841 \pm 0.0284$} & \shortstack{$170.2 \pm 9.0$\\$0.7931 \pm 0.0130$} & \shortstack{$160.2 \pm 17.0$\\$0.8067 \pm 0.0254$} \\
+80 & 7 & \shortstack{$212.8 \pm 11.4$\\$0.7684 \pm 0.0148$} & \shortstack{$201.8 \pm 10.3$\\$0.7818 \pm 0.0133$} & \shortstack{$198.0 \pm 7.1$\\$0.7890 \pm 0.0092$} & \shortstack{$188.4 \pm 11.8$\\$0.7997 \pm 0.0156$} \\
+90 & 7 & \shortstack{$245.0 \pm 15.6$\\$0.7618 \pm 0.0178$} & \shortstack{$233.8 \pm 8.2$\\$0.7745 \pm 0.0078$} & \shortstack{$229.4 \pm 15.7$\\$0.7804 \pm 0.0173$} & \shortstack{$214.6 \pm 12.2$\\$0.7973 \pm 0.0118$} \\
+100 & 7 & \shortstack{$278.4 \pm 25.6$\\$0.7559 \pm 0.0266$} & \shortstack{$252.4 \pm 32.0$\\$0.7808 \pm 0.0339$} & \shortstack{$263.6 \pm 17.8$\\$0.7728 \pm 0.0181$} & \shortstack{$237.8 \pm 34.8$\\$0.7961 \pm 0.0360$} \\
+\addlinespace[4pt]
+20 & 8 & \shortstack{$59.2 \pm 6.8$\\$0.7782 \pm 0.0279$} & \shortstack{$52.2 \pm 5.4$\\$0.8073 \pm 0.0238$} & \shortstack{$43.2 \pm 7.9$\\$0.8517 \pm 0.0292$} & \shortstack{$39.6 \pm 3.9$\\$0.8657 \pm 0.0164$} \\
+30 & 8 & \shortstack{$94.4 \pm 6.4$\\$0.7605 \pm 0.0191$} & \shortstack{$86.4 \pm 8.1$\\$0.7824 \pm 0.0232$} & \shortstack{$74.0 \pm 14.1$\\$0.8274 \pm 0.0360$} & \shortstack{$69.6 \pm 14.2$\\$0.8377 \pm 0.0363$} \\
+40 & 8 & \shortstack{$138.4 \pm 14.3$\\$0.7298 \pm 0.0354$} & \shortstack{$122.8 \pm 14.2$\\$0.7646 \pm 0.0319$} & \shortstack{$118.0 \pm 20.4$\\$0.7834 \pm 0.0429$} & \shortstack{$100.8 \pm 10.5$\\$0.8172 \pm 0.0218$} \\
+50 & 8 & \shortstack{$182.0 \pm 15.6$\\$0.7099 \pm 0.0304$} & \shortstack{$167.8 \pm 13.2$\\$0.7367 \pm 0.0248$} & \shortstack{$169.8 \pm 19.1$\\$0.7375 \pm 0.0362$} & \shortstack{$148.0 \pm 16.8$\\$0.7756 \pm 0.0298$} \\
+60 & 8 & \shortstack{$233.8 \pm 39.4$\\$0.6814 \pm 0.0670$} & \shortstack{$216.0 \pm 35.0$\\$0.7117 \pm 0.0575$} & \shortstack{$213.0 \pm 36.0$\\$0.7206 \pm 0.0574$} & \shortstack{$196.2 \pm 40.3$\\$0.7453 \pm 0.0623$} \\
+70 & 8 & \shortstack{$261.8 \pm 18.1$\\$0.6970 \pm 0.0265$} & \shortstack{$247.6 \pm 35.8$\\$0.7162 \pm 0.0532$} & \shortstack{$243.8 \pm 21.3$\\$0.7240 \pm 0.0306$} & \shortstack{$227.2 \pm 33.6$\\$0.7465 \pm 0.0471$} \\
+80 & 8 & \shortstack{$298.6 \pm 21.4$\\$0.6973 \pm 0.0273$} & \shortstack{$289.0 \pm 18.1$\\$0.7102 \pm 0.0220$} & \shortstack{$274.8 \pm 19.8$\\$0.7282 \pm 0.0244$} & \shortstack{$268.4 \pm 20.0$\\$0.7366 \pm 0.0238$} \\
+90 & 8 & \shortstack{$344.0 \pm 27.2$\\$0.6888 \pm 0.0315$} & \shortstack{$335.6 \pm 43.6$\\$0.6967 \pm 0.0522$} & \shortstack{$326.0 \pm 31.9$\\$0.7094 \pm 0.0363$} & \shortstack{$316.0 \pm 47.2$\\$0.7193 \pm 0.0561$} \\
+100 & 8 & \shortstack{$420.0 \pm 75.3$\\$0.6425 \pm 0.0916$} & \shortstack{$385.0 \pm 56.5$\\$0.6823 \pm 0.0619$} & \shortstack{$403.2 \pm 77.5$\\$0.6615 \pm 0.0917$} & \shortstack{$359.6 \pm 56.1$\\$0.7094 \pm 0.0599$} \\
+\end{longtable}
+\endgroup
+
+\clearpage
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{@{}rrcccc@{}}
+\caption{Standardized nonlinear Gaussian SEMs: all 61 settings at shared threshold $t=0.5$. Each method cell reports mean $\pm$ sample standard deviation over five matched replicates: dSHD on the first line and F1-dir on the second. Both soft variants use positive forward and negative reverse closure targets with initial $\mu_{\mathrm{rel}}=0.01$; all variants use $\mu_{\mathrm{init}}=0.3$. The \(d=100,t=0.5\) entries also appear in Table~\ref{tab:soft_cue_nonlinear}.}\label{tab:soft_cue_all_standardize}\\
+\toprule
+$d$ & ER & No cues & Hard-only & Soft-only & Hard+Soft \\
+\midrule
+\endfirsthead
+\caption[]{Standardized nonlinear results at $t=0.5$ (continued).}\\
+\toprule
+$d$ & ER & No cues & Hard-only & Soft-only & Hard+Soft \\
+\midrule
+\endhead
+\midrule
+\multicolumn{6}{r}{Continued on next page}\\
+\endfoot
+\bottomrule
+\endlastfoot
+10 & 2 & \shortstack{$20.4 \pm 7.6$\\$0.4487 \pm 0.2335$} & \shortstack{$12.8 \pm 3.3$\\$0.6597 \pm 0.0771$} & \shortstack{$13.4 \pm 3.5$\\$0.7277 \pm 0.0602$} & \shortstack{$11.8 \pm 4.3$\\$0.7532 \pm 0.0720$} \\
+15 & 2 & \shortstack{$33.0 \pm 7.9$\\$0.4362 \pm 0.1407$} & \shortstack{$27.2 \pm 6.8$\\$0.5007 \pm 0.1645$} & \shortstack{$29.2 \pm 5.6$\\$0.6061 \pm 0.0634$} & \shortstack{$28.6 \pm 5.6$\\$0.6164 \pm 0.0464$} \\
+20 & 2 & \shortstack{$41.8 \pm 5.9$\\$0.3885 \pm 0.1278$} & \shortstack{$31.6 \pm 6.6$\\$0.5234 \pm 0.1016$} & \shortstack{$46.0 \pm 7.1$\\$0.5392 \pm 0.0681$} & \shortstack{$39.2 \pm 6.8$\\$0.6037 \pm 0.0543$} \\
+30 & 2 & \shortstack{$73.0 \pm 12.3$\\$0.3294 \pm 0.1024$} & \shortstack{$61.2 \pm 10.2$\\$0.4141 \pm 0.0686$} & \shortstack{$79.0 \pm 13.5$\\$0.4591 \pm 0.0655$} & \shortstack{$70.6 \pm 9.8$\\$0.5225 \pm 0.0356$} \\
+40 & 2 & \shortstack{$89.8 \pm 12.9$\\$0.3911 \pm 0.0957$} & \shortstack{$75.2 \pm 10.0$\\$0.4656 \pm 0.0358$} & \shortstack{$101.2 \pm 14.8$\\$0.4561 \pm 0.0454$} & \shortstack{$82.6 \pm 10.3$\\$0.5468 \pm 0.0302$} \\
+50 & 2 & \shortstack{$121.4 \pm 10.6$\\$0.3493 \pm 0.0735$} & \shortstack{$93.0 \pm 7.9$\\$0.4826 \pm 0.0622$} & \shortstack{$130.6 \pm 8.3$\\$0.4051 \pm 0.0577$} & \shortstack{$108.4 \pm 16.2$\\$0.5138 \pm 0.0522$} \\
+60 & 2 & \shortstack{$131.2 \pm 10.2$\\$0.3775 \pm 0.0404$} & \shortstack{$102.8 \pm 15.7$\\$0.4929 \pm 0.0891$} & \shortstack{$133.2 \pm 18.3$\\$0.4753 \pm 0.0498$} & \shortstack{$107.8 \pm 18.6$\\$0.5621 \pm 0.0732$} \\
+70 & 2 & \shortstack{$161.6 \pm 9.6$\\$0.3676 \pm 0.0526$} & \shortstack{$128.6 \pm 7.8$\\$0.4789 \pm 0.0355$} & \shortstack{$162.0 \pm 8.1$\\$0.4304 \pm 0.0397$} & \shortstack{$129.4 \pm 9.0$\\$0.5418 \pm 0.0204$} \\
+80 & 2 & \shortstack{$192.6 \pm 16.5$\\$0.3300 \pm 0.0543$} & \shortstack{$150.0 \pm 8.2$\\$0.4640 \pm 0.0393$} & \shortstack{$198.6 \pm 8.1$\\$0.3818 \pm 0.0411$} & \shortstack{$155.6 \pm 22.5$\\$0.5206 \pm 0.0704$} \\
+90 & 2 & \shortstack{$199.6 \pm 25.1$\\$0.3764 \pm 0.0736$} & \shortstack{$161.8 \pm 18.6$\\$0.4755 \pm 0.0723$} & \shortstack{$198.0 \pm 27.8$\\$0.4245 \pm 0.0883$} & \shortstack{$163.0 \pm 21.7$\\$0.5255 \pm 0.0757$} \\
+100 & 2 & \shortstack{$209.4 \pm 8.6$\\$0.4214 \pm 0.0386$} & \shortstack{$177.2 \pm 14.0$\\$0.4992 \pm 0.0415$} & \shortstack{$211.4 \pm 8.6$\\$0.4619 \pm 0.0238$} & \shortstack{$174.6 \pm 17.3$\\$0.5473 \pm 0.0401$} \\
+\addlinespace[4pt]
+10 & 4 & \shortstack{$33.0 \pm 6.2$\\$0.4838 \pm 0.1207$} & \shortstack{$26.0 \pm 5.4$\\$0.5895 \pm 0.0891$} & \shortstack{$16.4 \pm 4.9$\\$0.7817 \pm 0.0764$} & \shortstack{$14.8 \pm 2.7$\\$0.8068 \pm 0.0370$} \\
+15 & 4 & \shortstack{$58.2 \pm 6.3$\\$0.4310 \pm 0.1059$} & \shortstack{$49.8 \pm 4.5$\\$0.4723 \pm 0.1024$} & \shortstack{$41.2 \pm 9.2$\\$0.6790 \pm 0.0676$} & \shortstack{$38.0 \pm 8.5$\\$0.7114 \pm 0.0533$} \\
+20 & 4 & \shortstack{$83.8 \pm 5.1$\\$0.3671 \pm 0.0655$} & \shortstack{$68.4 \pm 18.9$\\$0.4903 \pm 0.1351$} & \shortstack{$79.0 \pm 10.0$\\$0.5631 \pm 0.0221$} & \shortstack{$68.8 \pm 18.3$\\$0.6192 \pm 0.0760$} \\
+30 & 4 & \shortstack{$132.6 \pm 11.7$\\$0.3139 \pm 0.1020$} & \shortstack{$106.6 \pm 7.4$\\$0.4374 \pm 0.0587$} & \shortstack{$131.2 \pm 22.6$\\$0.4799 \pm 0.0512$} & \shortstack{$106.8 \pm 23.1$\\$0.5516 \pm 0.0735$} \\
+40 & 4 & \shortstack{$152.6 \pm 31.0$\\$0.4106 \pm 0.1334$} & \shortstack{$123.6 \pm 26.1$\\$0.5115 \pm 0.1225$} & \shortstack{$145.8 \pm 27.1$\\$0.5234 \pm 0.0962$} & \shortstack{$131.8 \pm 25.5$\\$0.5839 \pm 0.0828$} \\
+50 & 4 & \shortstack{$168.8 \pm 25.9$\\$0.4792 \pm 0.0969$} & \shortstack{$155.4 \pm 21.8$\\$0.5079 \pm 0.0977$} & \shortstack{$176.4 \pm 19.9$\\$0.5161 \pm 0.0501$} & \shortstack{$160.8 \pm 15.1$\\$0.5699 \pm 0.0563$} \\
+60 & 4 & \shortstack{$222.8 \pm 30.8$\\$0.3962 \pm 0.0942$} & \shortstack{$188.8 \pm 10.5$\\$0.4863 \pm 0.0497$} & \shortstack{$218.8 \pm 13.1$\\$0.4824 \pm 0.0508$} & \shortstack{$179.8 \pm 9.9$\\$0.5712 \pm 0.0342$} \\
+70 & 4 & \shortstack{$237.4 \pm 17.5$\\$0.4659 \pm 0.0389$} & \shortstack{$211.2 \pm 9.5$\\$0.5279 \pm 0.0239$} & \shortstack{$241.4 \pm 14.8$\\$0.4849 \pm 0.0383$} & \shortstack{$209.2 \pm 15.5$\\$0.5650 \pm 0.0318$} \\
+80 & 4 & \shortstack{$287.2 \pm 23.7$\\$0.4324 \pm 0.0564$} & \shortstack{$245.4 \pm 10.0$\\$0.5018 \pm 0.0212$} & \shortstack{$280.0 \pm 12.6$\\$0.4681 \pm 0.0378$} & \shortstack{$240.6 \pm 20.6$\\$0.5400 \pm 0.0435$} \\
+90 & 4 & \shortstack{$315.0 \pm 44.4$\\$0.4295 \pm 0.0970$} & \shortstack{$271.2 \pm 23.6$\\$0.5126 \pm 0.0583$} & \shortstack{$316.4 \pm 37.1$\\$0.4577 \pm 0.0774$} & \shortstack{$263.0 \pm 23.8$\\$0.5522 \pm 0.0502$} \\
+100 & 4 & \shortstack{$332.2 \pm 12.9$\\$0.4675 \pm 0.0159$} & \shortstack{$302.2 \pm 11.6$\\$0.5202 \pm 0.0238$} & \shortstack{$337.2 \pm 11.5$\\$0.4777 \pm 0.0164$} & \shortstack{$290.0 \pm 17.7$\\$0.5547 \pm 0.0342$} \\
+\addlinespace[4pt]
+15 & 5 & \shortstack{$71.6 \pm 9.0$\\$0.3579 \pm 0.1202$} & \shortstack{$54.0 \pm 14.0$\\$0.5314 \pm 0.1330$} & \shortstack{$44.0 \pm 6.9$\\$0.7115 \pm 0.0425$} & \shortstack{$38.2 \pm 10.5$\\$0.7467 \pm 0.0735$} \\
+20 & 5 & \shortstack{$90.6 \pm 13.1$\\$0.4072 \pm 0.0852$} & \shortstack{$72.6 \pm 6.7$\\$0.5270 \pm 0.0526$} & \shortstack{$72.4 \pm 5.9$\\$0.6559 \pm 0.0336$} & \shortstack{$64.2 \pm 8.5$\\$0.6832 \pm 0.0491$} \\
+30 & 5 & \shortstack{$142.0 \pm 9.6$\\$0.3777 \pm 0.0283$} & \shortstack{$122.4 \pm 8.8$\\$0.4720 \pm 0.0443$} & \shortstack{$138.0 \pm 17.7$\\$0.5363 \pm 0.0495$} & \shortstack{$113.0 \pm 24.6$\\$0.6123 \pm 0.0688$} \\
+40 & 5 & \shortstack{$183.0 \pm 19.7$\\$0.4092 \pm 0.0758$} & \shortstack{$157.6 \pm 17.0$\\$0.4870 \pm 0.0703$} & \shortstack{$182.2 \pm 11.9$\\$0.5030 \pm 0.0524$} & \shortstack{$159.0 \pm 14.5$\\$0.5599 \pm 0.0504$} \\
+50 & 5 & \shortstack{$247.0 \pm 21.7$\\$0.3270 \pm 0.0567$} & \shortstack{$211.2 \pm 17.0$\\$0.4171 \pm 0.0470$} & \shortstack{$238.4 \pm 23.9$\\$0.4371 \pm 0.0564$} & \shortstack{$203.6 \pm 17.0$\\$0.5069 \pm 0.0420$} \\
+60 & 5 & \shortstack{$263.8 \pm 43.4$\\$0.4188 \pm 0.1136$} & \shortstack{$229.2 \pm 25.6$\\$0.4897 \pm 0.0754$} & \shortstack{$257.0 \pm 36.8$\\$0.4850 \pm 0.1058$} & \shortstack{$224.2 \pm 30.8$\\$0.5496 \pm 0.0792$} \\
+70 & 5 & \shortstack{$323.0 \pm 48.5$\\$0.3666 \pm 0.1099$} & \shortstack{$274.0 \pm 19.7$\\$0.4702 \pm 0.0476$} & \shortstack{$307.6 \pm 35.5$\\$0.4335 \pm 0.0853$} & \shortstack{$256.8 \pm 18.2$\\$0.5416 \pm 0.0336$} \\
+80 & 5 & \shortstack{$343.6 \pm 27.0$\\$0.4128 \pm 0.0663$} & \shortstack{$304.2 \pm 17.5$\\$0.4793 \pm 0.0359$} & \shortstack{$336.6 \pm 23.6$\\$0.4493 \pm 0.0630$} & \shortstack{$291.6 \pm 17.9$\\$0.5301 \pm 0.0404$} \\
+90 & 5 & \shortstack{$383.0 \pm 11.5$\\$0.4228 \pm 0.0231$} & \shortstack{$336.0 \pm 18.3$\\$0.4979 \pm 0.0318$} & \shortstack{$362.4 \pm 22.9$\\$0.4812 \pm 0.0298$} & \shortstack{$327.4 \pm 17.5$\\$0.5285 \pm 0.0276$} \\
+100 & 5 & \shortstack{$419.8 \pm 21.4$\\$0.4201 \pm 0.0402$} & \shortstack{$373.2 \pm 20.9$\\$0.4920 \pm 0.0375$} & \shortstack{$404.6 \pm 24.1$\\$0.4540 \pm 0.0380$} & \shortstack{$361.8 \pm 22.1$\\$0.5254 \pm 0.0332$} \\
+\addlinespace[4pt]
+15 & 6 & \shortstack{$76.0 \pm 15.6$\\$0.4456 \pm 0.1354$} & \shortstack{$63.2 \pm 15.7$\\$0.5414 \pm 0.1323$} & \shortstack{$39.6 \pm 5.7$\\$0.7650 \pm 0.0362$} & \shortstack{$32.8 \pm 8.0$\\$0.8052 \pm 0.0534$} \\
+20 & 6 & \shortstack{$118.2 \pm 15.3$\\$0.3481 \pm 0.0938$} & \shortstack{$87.4 \pm 14.1$\\$0.5179 \pm 0.0733$} & \shortstack{$85.0 \pm 15.0$\\$0.6309 \pm 0.0682$} & \shortstack{$71.8 \pm 13.6$\\$0.6882 \pm 0.0523$} \\
+30 & 6 & \shortstack{$152.2 \pm 17.0$\\$0.4531 \pm 0.0811$} & \shortstack{$136.0 \pm 17.8$\\$0.4982 \pm 0.0832$} & \shortstack{$141.4 \pm 14.2$\\$0.5892 \pm 0.0372$} & \shortstack{$128.6 \pm 17.2$\\$0.6195 \pm 0.0499$} \\
+40 & 6 & \shortstack{$218.6 \pm 14.6$\\$0.3746 \pm 0.0632$} & \shortstack{$185.6 \pm 17.6$\\$0.4744 \pm 0.0576$} & \shortstack{$208.8 \pm 19.4$\\$0.4879 \pm 0.0562$} & \shortstack{$181.2 \pm 12.5$\\$0.5534 \pm 0.0445$} \\
+50 & 6 & \shortstack{$272.8 \pm 23.4$\\$0.3729 \pm 0.0577$} & \shortstack{$238.8 \pm 35.0$\\$0.4509 \pm 0.0960$} & \shortstack{$256.8 \pm 23.1$\\$0.4780 \pm 0.0568$} & \shortstack{$225.0 \pm 21.5$\\$0.5496 \pm 0.0454$} \\
+60 & 6 & \shortstack{$314.4 \pm 42.9$\\$0.3792 \pm 0.1003$} & \shortstack{$278.8 \pm 27.5$\\$0.4570 \pm 0.0672$} & \shortstack{$298.8 \pm 32.2$\\$0.4680 \pm 0.0653$} & \shortstack{$261.0 \pm 30.8$\\$0.5362 \pm 0.0754$} \\
+70 & 6 & \shortstack{$360.4 \pm 24.1$\\$0.3791 \pm 0.0765$} & \shortstack{$333.6 \pm 27.6$\\$0.4322 \pm 0.0701$} & \shortstack{$350.8 \pm 19.4$\\$0.4372 \pm 0.0625$} & \shortstack{$315.8 \pm 22.9$\\$0.5003 \pm 0.0549$} \\
+80 & 6 & \shortstack{$433.0 \pm 23.2$\\$0.3509 \pm 0.0350$} & \shortstack{$390.2 \pm 14.2$\\$0.4208 \pm 0.0317$} & \shortstack{$418.6 \pm 36.5$\\$0.4082 \pm 0.0393$} & \shortstack{$366.8 \pm 11.0$\\$0.4857 \pm 0.0267$} \\
+90 & 6 & \shortstack{$438.4 \pm 30.6$\\$0.4373 \pm 0.0533$} & \shortstack{$390.4 \pm 18.9$\\$0.5031 \pm 0.0387$} & \shortstack{$427.4 \pm 27.2$\\$0.4726 \pm 0.0473$} & \shortstack{$374.2 \pm 15.2$\\$0.5393 \pm 0.0300$} \\
+100 & 6 & \shortstack{$518.4 \pm 28.9$\\$0.3760 \pm 0.0439$} & \shortstack{$466.0 \pm 26.4$\\$0.4439 \pm 0.0399$} & \shortstack{$499.4 \pm 26.9$\\$0.4190 \pm 0.0425$} & \shortstack{$449.8 \pm 17.1$\\$0.4792 \pm 0.0266$} \\
+\addlinespace[4pt]
+15 & 7 & \shortstack{$82.8 \pm 11.4$\\$0.4570 \pm 0.0981$} & \shortstack{$70.8 \pm 12.8$\\$0.5303 \pm 0.1015$} & \shortstack{$30.4 \pm 8.0$\\$0.8372 \pm 0.0472$} & \shortstack{$30.4 \pm 7.8$\\$0.8362 \pm 0.0480$} \\
+20 & 7 & \shortstack{$113.0 \pm 13.5$\\$0.4601 \pm 0.0765$} & \shortstack{$106.8 \pm 10.3$\\$0.4743 \pm 0.0791$} & \shortstack{$85.8 \pm 5.0$\\$0.6679 \pm 0.0250$} & \shortstack{$77.8 \pm 3.7$\\$0.6959 \pm 0.0128$} \\
+30 & 7 & \shortstack{$183.8 \pm 15.4$\\$0.4176 \pm 0.0621$} & \shortstack{$152.8 \pm 7.0$\\$0.5081 \pm 0.0422$} & \shortstack{$156.0 \pm 8.9$\\$0.5934 \pm 0.0244$} & \shortstack{$140.2 \pm 5.7$\\$0.6311 \pm 0.0141$} \\
+40 & 7 & \shortstack{$248.8 \pm 20.9$\\$0.3869 \pm 0.0763$} & \shortstack{$222.8 \pm 23.4$\\$0.4533 \pm 0.0843$} & \shortstack{$231.4 \pm 9.7$\\$0.5064 \pm 0.0323$} & \shortstack{$212.8 \pm 16.8$\\$0.5454 \pm 0.0444$} \\
+50 & 7 & \shortstack{$323.0 \pm 6.5$\\$0.3252 \pm 0.0221$} & \shortstack{$285.4 \pm 5.4$\\$0.4058 \pm 0.0218$} & \shortstack{$291.4 \pm 14.3$\\$0.4478 \pm 0.0357$} & \shortstack{$260.2 \pm 15.1$\\$0.5190 \pm 0.0258$} \\
+60 & 7 & \shortstack{$364.8 \pm 31.9$\\$0.3790 \pm 0.0690$} & \shortstack{$325.6 \pm 17.3$\\$0.4429 \pm 0.0487$} & \shortstack{$347.8 \pm 16.3$\\$0.4466 \pm 0.0309$} & \shortstack{$316.6 \pm 12.0$\\$0.4972 \pm 0.0533$} \\
+70 & 7 & \shortstack{$425.2 \pm 18.3$\\$0.3649 \pm 0.0469$} & \shortstack{$384.0 \pm 19.1$\\$0.4345 \pm 0.0362$} & \shortstack{$410.2 \pm 18.1$\\$0.4292 \pm 0.0358$} & \shortstack{$356.4 \pm 15.9$\\$0.5059 \pm 0.0169$} \\
+80 & 7 & \shortstack{$475.6 \pm 17.3$\\$0.3787 \pm 0.0250$} & \shortstack{$444.8 \pm 8.2$\\$0.4185 \pm 0.0191$} & \shortstack{$454.8 \pm 14.9$\\$0.4310 \pm 0.0107$} & \shortstack{$416.8 \pm 20.8$\\$0.4860 \pm 0.0280$} \\
+90 & 7 & \shortstack{$516.6 \pm 23.3$\\$0.4022 \pm 0.0338$} & \shortstack{$478.4 \pm 28.7$\\$0.4533 \pm 0.0509$} & \shortstack{$496.0 \pm 21.2$\\$0.4478 \pm 0.0284$} & \shortstack{$461.2 \pm 21.9$\\$0.4927 \pm 0.0338$} \\
+100 & 7 & \shortstack{$596.0 \pm 22.7$\\$0.3628 \pm 0.0336$} & \shortstack{$546.0 \pm 17.1$\\$0.4235 \pm 0.0256$} & \shortstack{$573.2 \pm 17.3$\\$0.4099 \pm 0.0278$} & \shortstack{$514.0 \pm 21.5$\\$0.4826 \pm 0.0278$} \\
+\addlinespace[4pt]
+20 & 8 & \shortstack{$126.4 \pm 12.9$\\$0.4537 \pm 0.0937$} & \shortstack{$110.4 \pm 12.8$\\$0.5193 \pm 0.0781$} & \shortstack{$78.0 \pm 7.1$\\$0.7303 \pm 0.0281$} & \shortstack{$69.6 \pm 5.5$\\$0.7569 \pm 0.0205$} \\
+30 & 8 & \shortstack{$205.0 \pm 16.0$\\$0.3951 \pm 0.0825$} & \shortstack{$190.8 \pm 15.0$\\$0.4423 \pm 0.0635$} & \shortstack{$182.6 \pm 18.4$\\$0.5566 \pm 0.0487$} & \shortstack{$161.2 \pm 10.1$\\$0.6158 \pm 0.0358$} \\
+40 & 8 & \shortstack{$287.2 \pm 6.3$\\$0.3439 \pm 0.0258$} & \shortstack{$251.8 \pm 14.3$\\$0.4333 \pm 0.0444$} & \shortstack{$244.2 \pm 20.6$\\$0.5177 \pm 0.0480$} & \shortstack{$221.6 \pm 21.1$\\$0.5653 \pm 0.0412$} \\
+50 & 8 & \shortstack{$358.2 \pm 15.9$\\$0.3292 \pm 0.0354$} & \shortstack{$309.6 \pm 22.2$\\$0.4363 \pm 0.0393$} & \shortstack{$326.0 \pm 11.9$\\$0.4623 \pm 0.0194$} & \shortstack{$290.2 \pm 21.6$\\$0.5166 \pm 0.0434$} \\
+60 & 8 & \shortstack{$418.4 \pm 17.6$\\$0.3375 \pm 0.0429$} & \shortstack{$382.6 \pm 14.1$\\$0.4074 \pm 0.0307$} & \shortstack{$388.0 \pm 28.8$\\$0.4416 \pm 0.0523$} & \shortstack{$353.4 \pm 25.5$\\$0.4950 \pm 0.0388$} \\
+70 & 8 & \shortstack{$487.0 \pm 32.8$\\$0.3428 \pm 0.0544$} & \shortstack{$443.6 \pm 24.3$\\$0.4075 \pm 0.0471$} & \shortstack{$460.0 \pm 30.9$\\$0.4209 \pm 0.0539$} & \shortstack{$418.0 \pm 19.3$\\$0.4747 \pm 0.0382$} \\
+80 & 8 & \shortstack{$541.6 \pm 35.7$\\$0.3636 \pm 0.0584$} & \shortstack{$509.0 \pm 23.9$\\$0.4023 \pm 0.0475$} & \shortstack{$516.8 \pm 28.9$\\$0.4134 \pm 0.0488$} & \shortstack{$477.8 \pm 26.6$\\$0.4659 \pm 0.0513$} \\
+90 & 8 & \shortstack{$625.6 \pm 43.3$\\$0.3383 \pm 0.0517$} & \shortstack{$558.6 \pm 50.8$\\$0.4192 \pm 0.0706$} & \shortstack{$606.2 \pm 42.5$\\$0.3783 \pm 0.0468$} & \shortstack{$540.6 \pm 40.1$\\$0.4575 \pm 0.0504$} \\
+100 & 8 & \shortstack{$683.0 \pm 41.5$\\$0.3513 \pm 0.0593$} & \shortstack{$620.4 \pm 31.8$\\$0.4182 \pm 0.0470$} & \shortstack{$664.2 \pm 34.7$\\$0.3908 \pm 0.0474$} & \shortstack{$605.0 \pm 32.5$\\$0.4443 \pm 0.0460$} \\
+\end{longtable}
+\endgroup

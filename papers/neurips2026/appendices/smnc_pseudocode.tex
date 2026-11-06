@@ -1,0 +1,51 @@
+%%%%%%%%%%%%%%%%% Appendix: SMNC training pseudocode %%%%%%%%%%%%%%%%%
+\subsection{Cue-free SMNC training: pseudocode}
+\label{app:smnc-pseudocode}
+
+Algorithm~\ref{alg:smnc} summarizes the cue-free training loop of the linear bounded-WG solver defined in
+Section~\ref{sec:wg-factorized}--Section~\ref{sec:reach-regularized}: the
+factorized effective adjacency \(A=(W_f(M)\circ G(Z))\circ(\mathbf 1-I)\)
+(Eq.~\eqref{eq:A_WG}); the log-gate scores \(E=\log G(Z)\) with \(E_{ii}=-\infty\)
+(Section~\ref{sec:wg-factorized}); the dyadic soft max-plus closure scan at
+temperature \(\tau_c\) (Eq.~\eqref{eq:smnc-soft-recursion}), whose exact hard
+(\(\vee,\otimes\)) semantics are given by Theorem~\ref{thm:dyadic_semantics};
+scale normalization of each dyadic state by \(2^{\gamma k}\)
+(Eq.~\eqref{eq:smnc-normalized-scale}); the readout on a scale set \(\Omega\)
+(Eq.~\eqref{eq:smnc-readout-soft}; Section~\ref{sec:synth} states the scale set
+used for each benchmark); the zero-target diagonal cycle BCE on the resulting
+cycle logit \(S^{\mathrm{cyc}}\) (Section~\ref{sec:unified-bce}); and the
+DAGMA-style outer loop over the continuation schedule \(s\) that optimizes the
+total cue-free objective of Eq.~\eqref{eq:wg-dagma-obj} at
+\(\mu_{\mathrm{rel}}=0\) (Section~\ref{sec:reach-regularized}).
+
+\begin{algorithm}[t]
+\caption{Cue-free SMNC training of the linear bounded-WG solver (cycle-regularized continuous DAG learning)}
+\label{alg:smnc}
+\begin{algorithmic}[1]
+\Require data \(X\); outer continuation schedule \(\{s_t\}_{t=1}^{N_{\mathrm{outer}}}\); magnitude bound \(\beta\); gate temperature \(\tau_g\); closure temperature \(\tau_c\); scale-normalization exponent \(\gamma\); readout scale set \(\Omega\) and temperature \(\tau_s\) (Section~\ref{sec:synth} states \(\Omega\) per benchmark); weights \(\lambda_1,\mu_{\mathrm{cycle}}\); initial data-fit weight \(\mu_{\mathrm{init}}\) and its decay factor; number of inner steps per stage; magnitude threshold \(\omega\)
+\State Initialize magnitude logits \(M\) and gate logits \(Z\); \(\mu\gets\mu_{\mathrm{init}}\)
+\For{\(t=1,\dots,N_{\mathrm{outer}}\)} \Comment{DAGMA-style outer loop, Eq.~\eqref{eq:wg-dagma-obj}}
+  \State \(s\gets s_t\)
+  \For{each of the stage's fixed number of inner steps (Section~\ref{sec:metrics})} \Comment{warm-started from stage \(t-1\)}
+    \State \(W_f(M)\gets\beta\tanh(M)\); \quad \(G(Z)\gets\sigma(Z/\tau_g)\circ(\mathbf 1-I)\) \Comment{Eq.~\eqref{eq:A_WG}}
+    \State \(A\gets(W_f(M)\circ G(Z))\circ(\mathbf 1-I)\)
+    \State \(U^{(0)}\gets\log G(Z)\), with diagonal set to \(-\infty\) \Comment{log-gate scores \(E\)}
+    \For{\(k=0,\dots,K-1\)} \Comment{\(K=\lceil\log_2 d\rceil\)}
+      \State \(U^{(k+1)}\gets U^{(k)}\vee_{\tau_c}\bigl(U^{(k)}\otimes_{\tau_c}U^{(k)}\bigr)\) \Comment{Eq.~\eqref{eq:smnc-soft-recursion}}
+    \EndFor
+    \For{\(k=0,\dots,K\)}
+      \State \(\widetilde U^{(k)}\gets U^{(k)}/2^{\gamma k}\) \Comment{scale normalization, Eq.~\eqref{eq:smnc-normalized-scale}}
+    \EndFor
+    \State \(S^{(\gamma)}(\Omega)\gets\widetilde U^{(k)}\) if \(\Omega=\{k\}\), else \(\tau_s\log\sum_{k\in\Omega}\exp\!\bigl(\widetilde U^{(k)}/\tau_s\bigr)\) \Comment{readout, Eq.~\eqref{eq:smnc-readout-soft}}
+    \State \(S^{\mathrm{cyc}}\gets S^{(\gamma)}(\Omega)\) \Comment{diagonal cycle logit, Section~\ref{sec:unified-bce}}
+    \State \(\mathcal L_{\mathrm{cyc}}\gets\frac1d\sum_v\operatorname{softplus}\!\bigl(S^{\mathrm{cyc}}_{vv}\bigr)\) \Comment{zero-target diagonal cycle BCE}
+    \State \(h_s(A)\gets d\log s-\log\det(sI-A\circ A)\) \Comment{Eq.~\eqref{eq:dagma-barrier}}
+    \State \(\mathcal L\gets\mu\bigl(\mathrm{score}(A)+\lambda_1\lVert A\rVert_1\bigr)+h_s(A)+\mu_{\mathrm{cycle}}\mathcal L_{\mathrm{cyc}}\) \Comment{Eq.~\eqref{eq:wg-dagma-obj}, \(\mu_{\mathrm{rel}}=0\)}
+    \State Take a gradient step on \(\mathcal L\) with respect to \((M,Z)\)
+  \EndFor
+  \State \(\mu\gets\mu\cdot{}\)(decay factor) \Comment{DAGMA-style decrease of the data-fit weight}
+\EndFor
+\State \(A\gets(W_f(M)\circ G(Z))\circ(\mathbf 1-I)\); set \(A_{ij}\gets0\) wherever \(|A_{ij}|<\omega\) \Comment{\(\omega=0.1\) on most datasets, Section~\ref{sec:metrics}}
+\State \Return \(A\)
+\end{algorithmic}
+\end{algorithm}

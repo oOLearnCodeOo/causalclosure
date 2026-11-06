@@ -1,0 +1,31 @@
+{
+  "d": 32,
+  "lengths": [
+    4,
+    8,
+    16,
+    24,
+    32
+  ],
+  "rho": 0.8,
+  "q": 0.2,
+  "s_fixed": 1.0,
+  "mu_grid": [
+    1.0,
+    3.0,
+    10.0,
+    30.0,
+    100.0
+  ],
+  "step_counts": [
+    500,
+    5000
+  ],
+  "break_threshold": 0.1,
+  "seed": 20260822,
+  "sdcd_power_iter_n_steps": 15,
+  "sdcd_eps": 1e-06,
+  "solver_file": "/home/local/ASURITE/hyan46/workspace/research/causalclosure/src/differentiable_order_wg_newv2_debug.py",
+  "script": "/tmp/claude-757400943/-home-local-ASURITE-hyan46-Causal-closure/4055dbca-6ed3-4d4d-8535-f176659f7568/scratchpad/sdcd_vs_smnc/single-cycle-dynamics/run_sdcd_sweep.py",
+  "probe_module": "/tmp/claude-757400943/-home-local-ASURITE-hyan46-Causal-closure/4055dbca-6ed3-4d4d-8535-f176659f7568/scratchpad/sdcd_vs_smnc/single-cycle-dynamics/long_cycle_joint_smnc_probe_sdcd.py"
+}

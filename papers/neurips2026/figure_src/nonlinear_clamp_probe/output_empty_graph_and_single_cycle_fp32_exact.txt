@@ -1,0 +1,39 @@
+=== (1a) empty graph, d=100, tau=0.1 (all entries NEG_INF)
+clamped (repo nonlinear head)    K=7 final diag logit=-0.05245 sigmoid=0.48689 | all-scale logit=0.00747 sigmoid=0.50187 | BCE final=0.66727 all-scale=0.69689
+exact stable GEMM                K=7 final diag logit=-50.00000 sigmoid=0.00000 | all-scale logit=-50.00000 sigmoid=0.00000 | BCE final=0.00000 all-scale=0.00000
+floor tau*log(1e-30) = -6.9078;  closed form U^(7)/128 = -0.05245
+
+=== (1b) single directed L-cycle in d=64 (other nodes isolated), edges with gate g
+columns: mean |d loss / d log g_e| over cycle edges, x1e4;  loss value.  readout = soft all-scale (nonlinear head) / final scale
+    g   L |  ALL clamped    ALL exact |  FIN clamped    FIN exact | loss(ALL) clamped/exact
+ 0.50   4 |        9.936        9.936 |        4.796        4.796 | 0.6611/0.0445
+ 0.50   8 |       14.264       14.264 |        9.421        9.421 | 0.6605/0.0850
+ 0.50  16 |        1.611       20.957 |        1.162       18.120 | 0.6584/0.1580
+ 0.50  32 |        1.611        0.000 |        1.162        0.000 | 0.6591/0.0000
+ 0.50  64 |        1.611        0.000 |        1.162        0.000 | 0.6606/0.0000
+ 0.80   4 |       18.098       18.098 |        4.998        4.998 | 0.6635/0.0469
+ 0.80   8 |       23.456       23.456 |        9.708        9.708 | 0.6671/0.0917
+ 0.80  16 |       31.630       31.637 |       19.268       19.268 | 0.6704/0.1771
+ 0.80  32 |       29.271       44.825 |       37.708       37.708 | 0.6658/0.3342
+ 0.80  64 |        2.956        0.000 |        2.431        0.000 | 0.6658/0.0000
+ 0.90   4 |       28.308       28.308 |       14.438       14.438 | 0.6645/0.0479
+ 0.90   8 |       31.136       31.136 |       14.521       14.521 | 0.6696/0.0942
+ 0.90  16 |       37.683       37.687 |       19.560       19.560 | 0.6769/0.1836
+ 0.90  32 |       49.871       50.523 |       38.858       38.858 | 0.6816/0.3522
+ 0.90  64 |       15.485       74.013 |       14.770       74.013 | 0.6713/0.6419
+ 0.99   4 |       51.449       51.449 |       42.917       42.917 | 0.6660/0.0494
+ 0.99   8 |       51.190       51.190 |       42.875       42.875 | 0.6728/0.0973
+ 0.99  16 |       51.767       51.768 |       40.071       40.071 | 0.6837/0.1904
+ 0.99  32 |       56.215       56.381 |       39.788       39.788 | 0.6977/0.3684
+ 0.99  64 |       69.972       77.732 |       77.732       77.732 | 0.7021/0.6881
+
+=== (2) DAGMA domain: s=1, two disjoint 2-cycles, every edge a=2^(1/4)
+det(sI - A*A) = 1.000000  slogdet sign=+1 log|det|=-0.000000  h_1(A) = -log|det| + d log s = 0.000000
+spectral radius of A*A = 1.4142  (> s = 1: outside the domain)
+min entry of (sI - A*A)^-1 = -1.4142  (an M-matrix has a nonnegative inverse -> linear code's inverse test rejects this point)
+
+=== (3) Z-gradient vs log-gate gradient (exact head, final scale, L=16 in d=64, tau_g=1)
+g=0.500  |dL/dlog g|=1.812e-03  |dL/dZ|=9.060e-04  ratio=0.5000  (1-g)/tau_g=0.5000
+g=0.900  |dL/dlog g|=1.956e-03  |dL/dZ|=1.956e-04  ratio=0.1000  (1-g)/tau_g=0.1000
+g=0.990  |dL/dlog g|=4.007e-03  |dL/dZ|=4.007e-05  ratio=0.0100  (1-g)/tau_g=0.0100
+g=0.999  |dL/dlog g|=4.110e-03  |dL/dZ|=4.110e-06  ratio=0.0010  (1-g)/tau_g=0.0010

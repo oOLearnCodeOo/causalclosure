@@ -1,0 +1,75 @@
+% Sources: figure_src/sdcd_two_cycle/ (scripts, data extracts, README with provenance);
+% raw-closure and SMNC runs: causalclosure results/two_cycle_ablation_L8_d64 (archived).
+% Shortened 2026-10-28 at the authors' request; both figures kept 2026-10-29. The ramp-and-freeze schedule,
+% exact-Perron ablation and 0.562/0.559 explanation were removed; every number kept below is unchanged from the full version
+% (backups/pre_sdcd_reduce_20261028/appendices/sdcd_two_cycle_comparison.tex).
+\paragraph{Probe.}
+On a single directed cycle, \(\rho(A)\) is the geometric mean of the edge weights, so SDCD's penalty
+does not shrink with cycle length. For cycles in different strongly connected components (the probe's two
+cycles are disconnected blocks), \(\rho(A)\) is the largest per-component value and, when that maximum is
+unique, its exact gradient is supported on the dominant component alone. We added SDCD's penalty to the
+two-cycle probe of Appendix~\ref{app:controlled-long-cycle} (Table~\ref{tab:two-cycle-shared-weight}), with
+objective \(\mathcal L_{\mathrm{fid}}+h_1(A)+\mu\,h_{\mathrm{SDCD}}(A)\) and \(A=G\), where \(h_1\) is the
+probe's log-det barrier shared by all methods. \(h_{\mathrm{SDCD}}\) ports \texttt{PowerIterationGradient}
+from SDCD's released code (azizilab/sdcd, commit 909feb3) with its default 15 power iterations (warm-started, so the first update uses 30) and
+\(10^{-6}\) shift, and matches the original class to machine precision. The short cycle has \(L_s=8\) and
+geometric mean \(0.673\); the long cycle has \(L_\ell\in\{24,32,40,48\}\) and geometric mean
+\(0.755\)--\(0.777\), so it is the stronger one.
+
+\paragraph{Results.}
+At the first update the exact spectral gradient on the short cycle is zero, and SDCD's power iteration as run
+sends it at most \(5\times10^{-4}\) of the total (Figure~\ref{fig:sdcd-allocation}a), against
+\(4\%\)--\(12\%\) for SMNC, whose share stays nonzero at every strength ratio. SMNC's split follows cycle
+length, though: across the sweep the short cycle receives \(2\%\)--\(24\%\), and less when it is the stronger
+cycle, consistent with SMNC also breaking it late. At \(L_\ell=48\) (Figure~\ref{fig:sdcd-allocation}b--d), SDCD
+(\(\mu=30\)) breaks the long cycle at update 8 and the short one at update 70, SMNC (\(\mu=80\)) breaks them at
+updates 13 and 124, and raw closure (\(\mu=80\)) breaks the short cycle at update 8 and never breaks the long
+one. In every one of the more than 160 SDCD runs in which a cycle broke (all weights, schedules and
+optimizers), the long, stronger cycle broke first or at the same update.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.85\linewidth]{images/sdcd/sdcd_smnc_allocation_trajectories.pdf}
+  \caption{Probe: a short cycle (\(L_s=8\) edges) and a long cycle (\(L_\ell=48\)), disconnected from each
+  other. (a) Fraction of each penalty's first-step gradient that lands on the short cycle, against how strong
+  the long cycle is relative to the short one (ratio of the cycles' geometric-mean edge weights; 1 means equal,
+  dotted line: the probe's setting). Exact SDCD puts all of its gradient on whichever cycle is stronger and
+  switches at ratio 1; ``as run'' is SDCD's warm-started power iteration (30 iterations by the first update).
+  (b)--(d) Smallest gate on each cycle during training; a cycle is removed once its smallest gate falls below
+  0.1 (dotted). SDCD and SMNC remove the long cycle first and the short one later; raw closure never removes
+  the long cycle.}
+  \label{fig:sdcd-allocation}
+  \vspace{6pt}
+  \includegraphics[width=0.9\linewidth]{images/sdcd/sdcd_weight_window.pdf}
+  \caption{The same probe (\(L_\ell=48\), 5000 updates) with SDCD at a constant weight \(\mu\) (how hard the
+  penalty pushes) and its default \(10^{-6}\) shift. (a) Final gate of the short cycle's closing edge; below the
+  dotted line (0.1) the cycle is removed. (b) Fraction of the long cycle's path-gate mass kept; numbers give true
+  path edges deleted. Shading: weights at which SDCD removes both cycles at every
+  \(L_\ell\in\{24,32,40,48\}\) without deleting extra edges. SMNC at \(\mu=80\) is shown for reference
+  (annotated in a, dashed in b).}
+  \label{fig:sdcd-weights}
+\end{figure}
+
+\paragraph{Sensitivity to the weight.}
+With a constant \(\mu\in[15,30]\), SDCD breaks both cycles at every \(L_\ell\) without removing an extra path
+edge (shaded in Figure~\ref{fig:sdcd-weights}), but the break of the short cycle is shallow (at \(L_\ell=48\)
+its final gate is \(0.094\) at \(\mu=15\) and \(0.050\) at \(\mu=30\), so a removal threshold of \(0.05\) would
+leave it in place for \(\mu=15\)--\(25\)), and across \(L_\ell\) SDCD retains only \(81\%\)--\(94\%\) of the
+long path's gate mass, against \(98\%\) for SMNC at \(\mu=80\). Below this range the short cycle survives at
+\(L_\ell=48\) (its gate stays at \(0.113\) for \(\mu=10\)); above it SDCD removes true path edges. Most of the
+shallow break comes from the constant \(10^{-6}\) shift: lowering it to \(10^{-12}\) breaks both cycles at every
+\(L_\ell\) for \(\mu=10\) and \(30\), with one exception to clean behavior: at \(\mu=30\), \(L_\ell=32\) it
+removes one extra path edge and keeps \(96.7\%\) of the long path.
+
+\paragraph{Limits of the comparison.}
+SDCD is not weaker at breaking cycles in general. On a single isolated cycle (the \(d=32\) protocol of
+Table~\ref{tab:controlled-cycle-fixed-s}, with SDCD's penalty in place of the closure head), SDCD at the
+probe's common weight \(\mu=10\) (not a matched scale) breaks every length \(L\in\{4,8,16,24,32\}\) within 18
+updates without extra deletions, whereas SMNC at that weight breaks only \(L\ge16\). Breaking the long cycle
+first is not specific to SDCD: SMNC also breaks it first, at updates 13--36 versus 124--296 under SGD
+(\(\mu=60,80\)). The weights are not on a common scale: SDCD was swept finely (\(\mu\) from 1 to 300), while raw
+closure and SMNC are shown only at their archived weights (\(\mu=60, 80\)), so the width of each method's
+working range has not been compared. The probe also grafts SDCD's penalty onto the gate-only controlled
+problem (no MLP or sparsity term, a fidelity term in place of SDCD's likelihood, no stage-1 prescreening,
+float64 arithmetic and sigmoid gates in place of SDCD's weight-norm adjacency), so it characterizes the
+penalty alone.

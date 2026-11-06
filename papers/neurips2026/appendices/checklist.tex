@@ -4,23 +4,23 @@
 
 \item {\bf Claims}
     \item[] Question: Do the main claims made in the abstract and introduction accurately reflect the paper's contributions and scope?
-    \item[] Answer: \answerYes{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: \textit{See the abstract, Sections 1--3, experiments, and appendix.}
+    \item[] Answer: \answerYes{}
+    \item[] Justification: \textit{The abstract and the Contributions paragraph state what the paper evaluates: the bounded factorization (Eq.~\eqref{eq:A_WG}), the SMNC head (Section~\ref{sec:wg-factorized}), the length-stable cycle bound and the scale-specific gradient factor under a dominant-candidate assumption (Theorem~\ref{thm:length_stable_cycle}, Corollary~\ref{cor:poly_gradient_decay_bce}, Section~\ref{sec:smnc-properties}), and the cue-free improvement over DAGMA on synthetic benchmarks (Table~\ref{tab:main_raw_d100_summary}). The scope of the gradient result, namely the dominant-candidate assumption and the final-scale readout actually used in the linear runs, is stated in the abstract and in Section~\ref{sec:smnc-properties}.}
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the abstract and introduction do not include the claims made in the paper.
-        \item The abstract and/or introduction should clearly state the claims made, including the contributions made in the paper and important assumptions and limitations. A \answerNo{} or \answerNA{} answer to this question will not be perceived well by the reviewers. 
-        \item The claims made should match theoretical and experimental results, and reflect how much the results can be expected to generalize to other settings. 
-        \item It is fine to include aspirational goals as motivation as long as it is clear that these goals are not attained by the paper. 
+        \item The abstract and/or introduction should clearly state the claims made, including the contributions made in the paper and important assumptions and limitations. A \answerNo{} or \answerNA{} answer to this question will not be perceived well by the reviewers.
+        \item The claims made should match theoretical and experimental results, and reflect how much the results can be expected to generalize to other settings.
+        \item It is fine to include aspirational goals as motivation as long as it is clear that these goals are not attained by the paper.
     \end{itemize}
 
 \item {\bf Limitations}
     \item[] Question: Does the paper discuss the limitations of the work performed by the authors?
-    \item[] Answer: \answerYes{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: \textit{See the abstract, Sections 1--3, experiments, and appendix.}
+    \item[] Answer: \answerYes{}
+    \item[] Justification: \textit{The Limitations section states that the gradient-scaling results are local active-candidate statements (Section~\ref{sec:smnc-properties}) whose $\Theta(1/L)$ factor holds only at the minimal covering scale; that the main cue-free synthetic benchmarks use unstandardized data, with equal noise variances in the linear SEMs, while Appendix~\ref{app:hard-mask} separately evaluates nonlinear cue-assisted variants under both preprocessing conditions; that causal interpretation rests on standard assumptions; that soft reachability cues do not identify a unique edge and their benefit depends on cue accuracy; and that broader robustness to the added hyperparameters ($\beta$, $\tau_g$, closure-loss weights) remains open. The single-seed scope of the Sachs evaluation is disclosed in Section~\ref{sec:sachs} and in the caption of Table~\ref{tab:sachs_17edge_raw}.}
     \item[] Guidelines:
     \begin{itemize}
-        \item The answer \answerNA{} means that the paper has no limitation while the answer \answerNo{} means that the paper has limitations, but those are not discussed in the paper. 
+        \item The answer \answerNA{} means that the paper has no limitation while the answer \answerNo{} means that the paper has limitations, but those are not discussed in the paper.
         \item The authors are encouraged to create a separate ``Limitations'' section in their paper.
         \item The paper should point out any strong assumptions and how robust the results are to violations of these assumptions (e.g., independence assumptions, noiseless settings, model well-specification, asymptotic approximations only holding locally). The authors should reflect on how these assumptions might be violated in practice and what the implications would be.
         \item The authors should reflect on the scope of the claims made, e.g., if the approach was only tested on a few datasets or with a few runs. In general, empirical results often depend on implicit assumptions, which should be articulated.
@@ -32,27 +32,27 @@
 
 \item {\bf Theory assumptions and proofs}
     \item[] Question: For each theoretical result, does the paper provide the full set of assumptions and a complete (and correct) proof?
-    \item[] Answer: \answerYes{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: \textit{See the abstract, Sections 1--3, experiments, and appendix.}
+    \item[] Answer: \answerYes{}
+    \item[] Justification: \textit{Every theorem, lemma, corollary and proposition states its assumptions and has a numbered proof: Lemma~\ref{lem:support_alignment} in Section~\ref{sec:wg-factorized}; Theorem~\ref{thm:dyadic_semantics} in Appendix~\ref{app:proof-dyadic-semantics}; Theorem~\ref{thm:length_stable_cycle} in Appendix~\ref{app:proof-length-stable-cycle}; Corollary~\ref{cor:poly_gradient_decay_bce}, Lemma~\ref{lem:coarsest-scale} and Lemma~\ref{lem:soft-excess} in Appendix~\ref{app:proof-coarsest-scale}; Proposition~\ref{prop:cycle-pressure-bounds} in Appendix~\ref{app:cycle-weight-bounds}. The gradient-factor results carry the dominant/unique active-candidate assumption in their statements. The nonlinear implementation's clamped GEMM is disclosed as a case in which Theorem~\ref{thm:dyadic_semantics} and Lemma~\ref{lem:soft-excess} do not hold (Appendix~\ref{app:nonlinear_induced_g}), and the ``Objective used in our experiments'' paragraph and the Remark in Appendix~\ref{app:proof-coarsest-scale} state which readout each benchmark objective uses and what the theorems cover for it.}
     \item[] Guidelines:
     \begin{itemize}
-        \item The answer \answerNA{} means that the paper does not include theoretical results. 
+        \item The answer \answerNA{} means that the paper does not include theoretical results.
         \item All the theorems, formulas, and proofs in the paper should be numbered and cross-referenced.
         \item All assumptions should be clearly stated or referenced in the statement of any theorems.
-        \item The proofs can either appear in the main paper or the supplemental material, but if they appear in the supplemental material, the authors are encouraged to provide a short proof sketch to provide intuition. 
+        \item The proofs can either appear in the main paper or the supplemental material, but if they appear in the supplemental material, the authors are encouraged to provide a short proof sketch to provide intuition.
         \item Inversely, any informal proof provided in the core of the paper should be complemented by formal proofs provided in appendix or supplemental material.
-        \item Theorems and Lemmas that the proof relies upon should be properly referenced. 
+        \item Theorems and Lemmas that the proof relies upon should be properly referenced.
     \end{itemize}
 
     \item {\bf Experimental result reproducibility}
     \item[] Question: Does the paper fully disclose all the information needed to reproduce the main experimental results of the paper to the extent that it affects the main claims and/or conclusions of the paper (regardless of whether the code and data are provided or not)?
-    \item[] Answer: \answerYes{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: \textit{See the abstract, Sections 1--3, experiments, and appendix.}
+    \item[] Answer: \answerNo{}
+    \item[] Justification: \textit{Sections~\ref{sec:synth} and~\ref{sec:metrics} specify the data-generating process, the outer-loop schedule and the SMNC readout used in each regime, and Appendix~\ref{app:baseline-protocol} discloses the budgets, precision and hyperparameters of each baseline (Table~\ref{tab:baseline_protocol_disclosure}); the SDCD configuration could not be re-verified from an archived record and is marked as a TODO there. Appendix~\ref{app:sachs_order_cues} additionally states the Sachs loss coefficients and schedules, and Appendix~\ref{app:hard-mask} states the nonlinear cue-ablation coefficients, shared thresholds and exploratory selection procedure. The answer remains \answerNo{} because the main cue-free benchmark protocol still lacks a complete account of the cycle-loss weight $\mu_{\mathrm{cycle}}$ and its schedule, $\beta$, the optimizer and learning rate, hyperparameter selection and nonlinear solver settings, and the SDCD configuration remains unresolved.}
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper does not include experiments.
         \item If the paper includes experiments, a \answerNo{} answer to this question will not be perceived well by the reviewers: Making the paper reproducible is important, regardless of whether the code and data are provided or not.
-        \item If the contribution is a dataset and\slash or model, the authors should describe the steps taken to make their results reproducible or verifiable. 
+        \item If the contribution is a dataset and\slash or model, the authors should describe the steps taken to make their results reproducible or verifiable.
         \item Depending on the contribution, reproducibility can be accomplished in various ways. For example, if the contribution is a novel architecture, describing the architecture fully might suffice, or if the contribution is a specific model and empirical evaluation, it may be necessary to either make it possible for others to replicate the model with the same dataset, or provide access to the model. In general. releasing code and data is often one good way to accomplish this, but reproducibility can also be provided via detailed instructions for how to replicate the results, access to a hosted model (e.g., in the case of a large language model), releasing of a model checkpoint, or other means that are appropriate to the research performed.
         \item While NeurIPS does not require releasing code, the conference does require all submissions to provide some reasonable avenue for reproducibility, which may depend on the nature of the contribution. For example
         \begin{enumerate}
@@ -66,8 +66,8 @@
 
 \item {\bf Open access to data and code}
     \item[] Question: Does the paper provide open access to the data and code, with sufficient instructions to faithfully reproduce the main experimental results, as described in supplemental material?
-    \item[] Answer: \answerYes{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: \textit{See the abstract, Sections 1--3, experiments, and appendix.}
+    \item[] Answer: \answerNo{}
+    \item[] Justification: \textit{The paper contains no code or data link; the only external URL is the Sachs reference DAG in Section~\ref{sec:sachs}. TODO (authors): add a code and data URL or state the actual release plan, then change this answer to \answerYes{} and cite the location here; ``code will be released upon acceptance'' is not sufficient for a camera-ready answer.}
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that paper does not include experiments requiring code.
@@ -83,8 +83,8 @@
 
 \item {\bf Experimental setting/details}
     \item[] Question: Does the paper specify all the training and test details (e.g., data splits, hyperparameters, how they were chosen, type of optimizer) necessary to understand the results?
-    \item[] Answer: \answerYes{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: \textit{See the abstract, Sections 1--3, experiments, and appendix.}
+    \item[] Answer: \answerNo{}
+    \item[] Justification: \textit{Sections~\ref{sec:synth} and~\ref{sec:metrics} give the protocol: the data-generating settings, the DAGMA-style outer loop and its stagewise schedule, which SMNC readout drives the cycle loss (final-scale for linear, soft all-scale for nonlinear), and the evaluation (RAW vs.\ TOPK, pair-space and directed edgewise SHD). Appendices~\ref{app:sachs_order_cues} and~\ref{app:hard-mask} additionally specify the Sachs cue configurations and loss schedules, and the nonlinear cue-ablation weights, shared thresholds and exploratory selection procedure. The answer remains \answerNo{} because the main cue-free benchmark settings are not yet fully specified, including the optimizer and learning rate, $\mu_{\mathrm{cycle}}$, $\beta$, hyperparameter selection and nonlinear solver settings.}
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper does not include experiments.
@@ -94,8 +94,8 @@
 
 \item {\bf Experiment statistical significance}
     \item[] Question: Does the paper report error bars suitably and correctly defined or other appropriate information about the statistical significance of the experiments?
-    \item[] Answer: \answerYes{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: \textit{See the abstract, Sections 1--3, experiments, and appendix.}
+    \item[] Answer: \answerYes{}
+    \item[] Justification: \textit{Tables~\ref{tab:main_raw_d100_summary} and~\ref{tab:soft_cue_nonlinear}, together with the compact tables in Appendix~\ref{app:overview}, report mean $\pm$ sample standard deviation over the $N_{\mathrm{rep}}=5$ independently sampled datasets per $(d,s_0)$ setting (Section~\ref{sec:synth} and the table captions), and the appendix overview figure plots mean $\pm$ one standard deviation over the same datasets (Appendix~\ref{app:overview}). The source of variability is the independent dataset draw, not only initialization. The two output thresholds in the nonlinear cue ablation are applied to the same trained matrices; they do not constitute independent training repetitions. These comparisons are descriptive and are not presented as formal significance tests. The Sachs results (Table~\ref{tab:sachs_17edge_raw}) are single-seed (seed$=0$) and carry no error bars, as stated in Section~\ref{sec:sachs} and the caption; this is a limitation of the real-data evaluation separate from the 5-dataset synthetic benchmarks.}
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper does not include experiments.
@@ -111,20 +111,20 @@
 
 \item {\bf Experiments compute resources}
     \item[] Question: For each experiment, does the paper provide sufficient information on the computer resources (type of compute workers, memory, time of execution) needed to reproduce the experiments?
-    \item[] Answer: \answerYes{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: \textit{See the abstract, Sections 1--3, experiments, and appendix.}
+    \item[] Answer: \answerNo{}
+    \item[] Justification: \textit{The paper does not state the compute hardware (CPU/GPU type, memory) or the run time of any experiment. TODO (authors): add a short compute-resources statement (hardware, approximate per-run and total compute, and whether preliminary or failed experiments needed further compute) in Section~\ref{sec:synth} or as an appendix subsection, and update this answer to \answerYes{}.}
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper does not include experiments.
         \item The paper should indicate the type of compute workers CPU or GPU, internal cluster, or cloud provider, including relevant memory and storage.
-        \item The paper should provide the amount of compute required for each of the individual experimental runs as well as estimate the total compute. 
-        \item The paper should disclose whether the full research project required more compute than the experiments reported in the paper (e.g., preliminary or failed experiments that didn't make it into the paper). 
+        \item The paper should provide the amount of compute required for each of the individual experimental runs as well as estimate the total compute.
+        \item The paper should disclose whether the full research project required more compute than the experiments reported in the paper (e.g., preliminary or failed experiments that didn't make it into the paper).
     \end{itemize}
-    
+
 \item {\bf Code of ethics}
     \item[] Question: Does the research conducted in the paper conform, in every respect, with the NeurIPS Code of Ethics \url{https://neurips.cc/public/EthicsGuidelines}?
-    \item[] Answer: \answerYes{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: \textit{See the abstract, Sections 1--3, experiments, and appendix.}
+    \item[] Answer: \answerYes{}
+    \item[] Justification: \textit{The paper uses only synthetic data generated by the authors and the public, de-identified Sachs protein-signaling dataset (Section~\ref{sec:sachs}), involves no human subjects, crowdsourcing, or personal data, and the Impact Statement discusses appropriate-use considerations for causal-discovery outputs.}
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the authors have not reviewed the NeurIPS Code of Ethics.
@@ -135,8 +135,8 @@
 
 \item {\bf Broader impacts}
     \item[] Question: Does the paper discuss both potential positive societal impacts and negative societal impacts of the work performed?
-    \item[] Answer: \answerYes{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: \textit{See the abstract, Sections 1--3, experiments, and appendix.}
+    \item[] Answer: \answerYes{}
+    \item[] Justification: \textit{The Impact Statement (immediately before the references) discusses the intended benefit of the method and the main risk of misuse: as with other causal-discovery methods, inferred graphs are hypotheses and should be combined with domain expertise, robustness checks and interventional validation before high-stakes use.}
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that there is no societal impact of the work performed.
@@ -146,23 +146,23 @@
         \item The authors should consider possible harms that could arise when the technology is being used as intended and functioning correctly, harms that could arise when the technology is being used as intended but gives incorrect results, and harms following from (intentional or unintentional) misuse of the technology.
         \item If there are negative societal impacts, the authors could also discuss possible mitigation strategies (e.g., gated release of models, providing defenses in addition to attacks, mechanisms for monitoring misuse, mechanisms to monitor how a system learns from feedback over time, improving the efficiency and accessibility of ML).
     \end{itemize}
-    
+
 \item {\bf Safeguards}
     \item[] Question: Does the paper describe safeguards that have been put in place for responsible release of data or models that have a high risk for misuse (e.g., pre-trained language models, image generators, or scraped datasets)?
-    \item[] Answer: \answerNA{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: \textit{See the abstract, Sections 1--3, experiments, and appendix.}
+    \item[] Answer: \answerNA{}
+    \item[] Justification: \textit{The paper releases no pretrained models, generative models, or scraped datasets; it studies a structure-learning algorithm evaluated on synthetic data and the public Sachs dataset, which pose no dual-use or high-misuse risk.}
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper poses no such risks.
-        \item Released models that have a high risk for misuse or dual-use should be released with necessary safeguards to allow for controlled use of the model, for example by requiring that users adhere to usage guidelines or restrictions to access the model or implementing safety filters. 
+        \item Released models that have a high risk for misuse or dual-use should be released with necessary safeguards to allow for controlled use of the model, for example by requiring that users adhere to usage guidelines or restrictions to access the model or implementing safety filters.
         \item Datasets that have been scraped from the Internet could pose safety risks. The authors should describe how they avoided releasing unsafe images.
         \item We recognize that providing effective safeguards is challenging, and many papers do not require this, but we encourage authors to take this into account and make a best faith effort.
     \end{itemize}
 
 \item {\bf Licenses for existing assets}
     \item[] Question: Are the creators or original owners of assets (e.g., code, data, models), used in the paper, properly credited and are the license and terms of use explicitly mentioned and properly respected?
-    \item[] Answer: \answerNA{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: \textit{See the abstract, Sections 1--3, experiments, and appendix.}
+    \item[] Answer: \answerNo{}
+    \item[] Justification: \textit{The Sachs protein-signaling dataset and the \texttt{bnlearn} 17-edge reference DAG (Section~\ref{sec:sachs}, cited as~\cite{sachs}) are used without a stated license or terms of use. TODO (authors): add them next to the citation in Section~\ref{sec:sachs} and change this answer to \answerYes{}. The baselines (DAGMA, GOLEM, COSMO, SDCD) were run from their authors' code under the settings in Appendix~\ref{app:baseline-protocol}; TODO (authors): state the licenses of these code bases. The SDCD power-iteration routine adapted for the supplementary figure code is MIT licensed and its license file is included (\texttt{figure\_src/sdcd\_two\_cycle/LICENSE\_SDCD.md}).}
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper does not use existing assets.
@@ -177,44 +177,43 @@
 
 \item {\bf New assets}
     \item[] Question: Are new assets introduced in the paper well documented and is the documentation provided alongside the assets?
-    \item[] Answer: \answerNA{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: \textit{See the abstract, Sections 1--3, experiments, and appendix.}
+    \item[] Answer: \answerNA{}
+    \item[] Justification: \textit{The paper does not release a new dataset, pretrained model, or similarly packaged asset; its contribution is an algorithm/method (SMNC and the $W_f\odot G$ factorization) fully described in the text itself (Section~\ref{sec:wg-factorized}) and summarized as pseudocode in Algorithm~\ref{alg:smnc} (Appendix~\ref{app:smnc-pseudocode}).}
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper does not release new assets.
-        \item Researchers should communicate the details of the dataset\slash code\slash model as part of their submissions via structured templates. This includes details about training, license, limitations, etc. 
+        \item Researchers should communicate the details of the dataset\slash code\slash model as part of their submissions via structured templates. This includes details about training, license, limitations, etc.
         \item The paper should discuss whether and how consent was obtained from people whose asset is used.
         \item At submission time, remember to anonymize your assets (if applicable). You can either create an anonymized URL or include an anonymized zip file.
     \end{itemize}
 
 \item {\bf Crowdsourcing and research with human subjects}
-    \item[] Question: For crowdsourcing experiments and research with human subjects, does the paper include the full text of instructions given to participants and screenshots, if applicable, as well as details about compensation (if any)? 
-    \item[] Answer: \answerNA{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: \textit{See the abstract, Sections 1--3, experiments, and appendix.}
+    \item[] Question: For crowdsourcing experiments and research with human subjects, does the paper include the full text of instructions given to participants and screenshots, if applicable, as well as details about compensation (if any)?
+    \item[] Answer: \answerNA{}
+    \item[] Justification: \textit{The paper involves no crowdsourcing or human-subjects research; all experiments use synthetic SEM data and the pre-existing, de-identified Sachs protein-signaling dataset (Section~\ref{sec:sachs}).}
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper does not involve crowdsourcing nor research with human subjects.
-        \item Including this information in the supplemental material is fine, but if the main contribution of the paper involves human subjects, then as much detail as possible should be included in the main paper. 
-        \item According to the NeurIPS Code of Ethics, workers involved in data collection, curation, or other labor should be paid at least the minimum wage in the country of the data collector. 
+        \item Including this information in the supplemental material is fine, but if the main contribution of the paper involves human subjects, then as much detail as possible should be included in the main paper.
+        \item According to the NeurIPS Code of Ethics, workers involved in data collection, curation, or other labor should be paid at least the minimum wage in the country of the data collector.
     \end{itemize}
 
 \item {\bf Institutional review board (IRB) approvals or equivalent for research with human subjects}
     \item[] Question: Does the paper describe potential risks incurred by study participants, whether such risks were disclosed to the subjects, and whether Institutional Review Board (IRB) approvals (or an equivalent approval/review based on the requirements of your country or institution) were obtained?
-    \item[] Answer: \answerNA{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: \textit{See the abstract, Sections 1--3, experiments, and appendix.}
+    \item[] Answer: \answerNA{}
+    \item[] Justification: \textit{The paper involves no human-subjects research requiring IRB review; see the Crowdsourcing/human-subjects item above.}
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper does not involve crowdsourcing nor research with human subjects.
-        \item Depending on the country in which research is conducted, IRB approval (or equivalent) may be required for any human subjects research. If you obtained IRB approval, you should clearly state this in the paper. 
-        \item We recognize that the procedures for this may vary significantly between institutions and locations, and we expect authors to adhere to the NeurIPS Code of Ethics and the guidelines for their institution. 
+        \item Depending on the country in which research is conducted, IRB approval (or equivalent) may be required for any human subjects research. If you obtained IRB approval, you should clearly state this in the paper.
+        \item We recognize that the procedures for this may vary significantly between institutions and locations, and we expect authors to adhere to the NeurIPS Code of Ethics and the guidelines for their institution.
         \item For initial submissions, do not include any information that would break anonymity (if applicable), such as the institution conducting the review.
     \end{itemize}
 
 \item {\bf Declaration of LLM usage}
     \item[] Question: Does the paper describe the usage of LLMs if it is an important, original, or non-standard component of the core methods in this research? Note that if the LLM is used only for writing, editing, or formatting purposes and does \emph{not} impact the core methodology, scientific rigor, or originality of the research, declaration is not required.
-    %this research? 
-    \item[] Answer: \answerNA{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: \textit{See the abstract, Sections 1--3, experiments, and appendix.}
+    \item[] Answer: \answerNA{}
+    \item[] Justification: \textit{LLMs are not an important, original, or non-standard component of the core method: SMNC and the $W_f\odot G$ factorization (Section~\ref{sec:wg-factorized}) are a closure/semiring-based differentiable construction with no LLM in the modeling pipeline, and the reported experiments (Section~\ref{sec:synth}--\ref{sec:metrics}) do not use an LLM as part of data generation, training, or evaluation.}
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the core method development in this research does not involve LLMs as any important, original, or non-standard components.

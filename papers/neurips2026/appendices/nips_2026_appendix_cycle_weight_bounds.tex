@@ -1,15 +1,9 @@
-% NEW theory subsection, separate from the experimental ablations.
-% Append at the end of the existing Appendix C, before Appendix D.
-% This formalizes the additional derivation discussed in the conversation;
-% it is not a result already present in the uploaded manuscript.
-
 \subsection{Sufficient cycle-weight bounds for the controlled probes}
 \label{app:cycle-weight-bounds}
 
 This subsection analyzes the fidelity--cycle competition in
 Appendix~\ref{app:controlled-long-cycle}. The statement concerns isolated
-cycle supports, not the full data-fitting problem or arbitrary overlapping
-cycles. Write $\mathcal L_{\mathrm{raw}}=
+cycle supports only. Write $\mathcal L_{\mathrm{raw}}=
 \mathcal L_{\mathrm{cyc}}^{\mathrm{raw}}$ and
 $\mathcal L_{\mathrm{SMNC}}=\mathcal L_{\mathrm{cyc}}$ as defined there.
 
@@ -60,34 +54,14 @@ thresholded graph is cyclic.
 \end{proposition}
 
 \begin{proof}
-Let $Q_C=\prod_{e\in C_L}g_e$. To expose the exact soft-walk expansion,
-set $H_{ij}^{(k)}=\exp(U_{ij}^{(k)}/\tau_c)$ entrywise and $T=H^{(0)}$.
-On allowed edges, $T_{ij}=g_{ij}^{1/\tau_c}$; elsewhere it is zero.
-The soft recursion becomes $H^{(k+1)}=H^{(k)}+(H^{(k)})^2$, with ordinary
-matrix multiplication. Thus
-$H^{(K)}=\sum_{\ell=1}^{b}c_{K,\ell}T^\ell$, where the coefficients are
-nonnegative integers and $c_{K,\ell}\ge1$ for $1\le\ell\le b$.
-On an isolated simple cycle only powers $\ell=mL$ contribute to a diagonal:
-$(T^{mL})_{vv}=Q_C^{m/\tau_c}$. Consequently, for every $v\in C_L$,
+Let $Q_C=\prod_{e\in C_L}g_e$, $H^{(k)}=\exp(U^{(k)}/\tau_c)$ entrywise and $T=H^{(0)}$, so $T_{ij}=g_{ij}^{1/\tau_c}$ on allowed edges and zero elsewhere. The soft recursion is $H^{(k+1)}=H^{(k)}+(H^{(k)})^2$ with ordinary matrix products, hence $H^{(K)}=\sum_{\ell=1}^{b}c_{K,\ell}T^\ell$ with integer coefficients $c_{K,\ell}\ge1$ that do not depend on the gates. On an isolated simple cycle only powers $\ell=mL$ reach a diagonal entry, $(T^{mL})_{vv}=Q_C^{m/\tau_c}$, so for every $v\in C_L$
 \begin{equation}
 u:=U_{vv}^{(K)}
 =\tau_c\log\sum_{m=1}^{\lfloor b/L\rfloor}a_m Q_C^{m/\tau_c},
 \qquad a_m=c_{K,mL}.
 \label{eq:cycle-pressure-walk-expansion}
 \end{equation}
-The coefficients retain repeated derivations in the dyadic scan and do not
-depend on the gates. Since one complete traversal is feasible and $a_1\ge1$,
-\[
-u\ge\log Q_C\ge L\log\delta,\qquad
-r:=\frac{\partial u}{\partial\log Q_C}
-=\sum_m m\omega_m\ge1,
-\qquad
-\omega_m=\frac{a_mQ_C^{m/\tau_c}}{\sum_j a_jQ_C^{j/\tau_c}}.
-\]
-The derivative bound follows from every closed walk traversing the
-specified edge at least once; it is not obtained by differentiating a
-score inequality. Because $\partial\log Q_C/\partial z_q=(1-q)/\tau_g$,
-and the cycle contributes $L$ diagonal losses,
+Since one complete traversal is feasible and $a_1\ge1$, $u\ge\log Q_C\ge L\log\delta$, and $r:=\partial u/\partial\log Q_C=\sum_m m\omega_m\ge1$ with $\omega_m\propto a_mQ_C^{m/\tau_c}$ summing to one; the bound on $r$ comes from differentiating Eq.~\eqref{eq:cycle-pressure-walk-expansion}, since every closed walk traverses the designated edge at least once, and not from a score inequality. Because $\partial\log Q_C/\partial z_q=(1-q)/\tau_g$ and the cycle contributes $L$ diagonal losses,
 \[
 \begin{aligned}
 \frac{\partial\mathcal L_{\mathrm{raw}}}{\partial z_q}
@@ -95,61 +69,13 @@ and the cycle contributes $L$ diagonal losses,
  \ge\frac{L(1-q)}{d\tau_g}\sigma(L\log\delta),\\
 \frac{\partial\mathcal L_{\mathrm{SMNC}}}{\partial z_q}
 &=\frac{L(1-q)}{db\tau_g}r\sigma(u/b)
- \ge\frac{L(1-q)}{db\tau_g}\sigma((L/b)\log\delta).
+ \ge\frac{L(1-q)}{db\tau_g}\sigma((L/b)\log\delta),
 \end{aligned}
 \]
-Other disconnected blocks contribute no derivative to $z_q$.
-The fidelity derivative is
-$-\lambda_{\mathrm{fid}}q(q_0-q)(1-q)/\tau_g$.
-On this cycle the $s=1$ log-det contribution is $-\log(1-Q_C^2)$, so
-\[
-\frac{\partial h_1(G)}{\partial z_q}
-=\frac{1-q}{\tau_g}\frac{2Q_C^2}{1-Q_C^2}
-\ge\frac{1-q}{\tau_g}\frac{2\delta^{2L}}{1-\delta^{2L}}\ge0.
-\]
-Using $q(q_0-q)\le q_0^2/4$ and discarding this nonnegative log-det help,
-either closure gradient strictly exceeds the opposing fidelity gradient
-under its respective bound in Eq.~\eqref{eq:cycle-sufficient-weight-bounds}.
-Here $1/\sigma(x)=1+e^{-x}$ gives the stated closed forms.
-For log-det alone, the sufficient inequality is
-$\nu\,2\delta^{2L}/(1-\delta^{2L})>\lambda_{\mathrm{fid}}q_0^2/4$,
-which gives $B_{\mathrm{ld}}$.
-At finite logits, $(1-q)/\tau_g>0$.
-Thus an intact cycle would have a nonzero designated-edge derivative,
-contradicting first-order stationarity. Applying this argument to every
-cycle proves the maximum-bound statement.
+and other disconnected blocks contribute nothing to $z_q$. The fidelity derivative is $-\lambda_{\mathrm{fid}}q(q_0-q)(1-q)/\tau_g$ with $q(q_0-q)\le q_0^2/4$. On this cycle the $s=1$ log-det term is $-\log(1-Q_C^2)$, with $\partial h_1/\partial z_q=\frac{1-q}{\tau_g}\frac{2Q_C^2}{1-Q_C^2}\ge0$. Discarding this nonnegative help and using $1/\sigma(x)=1+e^{-x}$, either closure gradient strictly exceeds the opposing fidelity gradient under its bound in Eq.~\eqref{eq:cycle-sufficient-weight-bounds}; for log-det alone, $\nu\,2\delta^{2L}/(1-\delta^{2L})>\lambda_{\mathrm{fid}}q_0^2/4$ gives $B_{\mathrm{ld}}$. At finite logits $(1-q)/\tau_g>0$, so an intact cycle would have a nonzero designated-edge derivative, contradicting first-order stationarity. Applying this to every cycle proves the statement about the maximum bound.
 \end{proof}
 
 \paragraph{Length dependence and scope.}
-For fixed $\delta,q_0,\lambda_{\mathrm{fid}}$, with $0<\delta<1$,
-and a family satisfying $d=\Theta(L)$ and $b=2^{\lceil\log_2d\rceil}=\Theta(d)$,
-these \emph{sufficient expressions} obey
-\[
-B_{\mathrm{raw}}=\Theta(\delta^{-L}),\qquad
-B_{\mathrm{SMNC}}=\Theta(L),\qquad
-B_{\mathrm{ld}}=\Theta(\delta^{-2L}).
-\]
-Indeed, $L/b=\Theta(1)$, so $1+\delta^{-L/b}=\Theta(1)$ while
-$db/L=\Theta(L)$. These are per-cycle bounds, not lower bounds on the
-minimal successful weights. They are not uniform in every heterogeneous
-cycle family: if a short cycle has fixed length while $d$ grows, its SMNC
-bound instead scales as $\Theta(d^2)$.
-The closure bounds conservatively ignore the common log-det gradient;
-$B_{\mathrm{ld}}$ concerns an adjustable multiplier $\nu$, which is fixed at
-one in the reported ablation. Changing $s$ is a different protocol and is
-examined by the continuation control.
+For fixed $\delta,q_0,\lambda_{\mathrm{fid}}$ and a family with $d=\Theta(L)$, so that $b=2^{\lceil\log_2d\rceil}=\Theta(d)$ and $L/b=\Theta(1)$, the sufficient expressions obey $B_{\mathrm{raw}}=\Theta(\delta^{-L})$, $B_{\mathrm{SMNC}}=\Theta(L)$ and $B_{\mathrm{ld}}=\Theta(\delta^{-2L})$. They are sufficient per-cycle bounds, not minimal weights, and they are not uniform over heterogeneous cycle families: a fixed-length short cycle with growing $d$ has an SMNC bound that scales as $\Theta(d^2)$. The closure bounds ignore the common log-det gradient, and $B_{\mathrm{ld}}$ concerns an adjustable multiplier $\nu$ that is fixed at one in the reported ablation.
 
-For the two-cycle probe, substituting $d=b=64$, $q_0=0.2$,
-$\lambda_{\mathrm{fid}}=5$, and $\delta=0.1$ gives
-\[
-B_{\mathrm{SMNC}}(L;64)
-=\frac{204.8}{L}(1+10^{L/64}),\qquad
-B_{\mathrm{SMNC}}(8;64)\approx59.74.
-\]
-The bounds for $L=24,32,40,48$ are respectively approximately
-$28.77,26.64,26.71,28.26$.
-The proposition rules out cancellation on an intact isolated cycle; it
-neither guarantees success within a fixed number of updates nor ensures
-that only a minimum-cost edge is removed. It also does not cover a
-trainable magnitude branch, general data-fitting losses, clipped logits,
-or overlapping cycles whose closed walks can avoid the designated edge.
+For the two-cycle probe ($d=b=64$, $q_0=0.2$, $\lambda_{\mathrm{fid}}=5$, $\delta=0.1$), $B_{\mathrm{SMNC}}(L;64)=\frac{204.8}{L}(1+10^{L/64})$, so $B_{\mathrm{SMNC}}(8;64)\approx59.74$, and the bounds for $L=24,32,40,48$ are approximately $28.77,26.64,26.71,28.26$. The proposition rules out cancellation on an intact isolated cycle. It does not guarantee success within a fixed number of updates or that only a minimum-cost edge is removed, and it does not cover a trainable magnitude branch, general data-fitting losses, clipped logits, or overlapping cycles whose closed walks can avoid the designated edge.

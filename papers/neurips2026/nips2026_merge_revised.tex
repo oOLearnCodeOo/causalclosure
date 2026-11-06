@@ -10,7 +10,7 @@
 % The authors should use one of these tracks.
 % Before accepting by the NeurIPS conference, select one of the options below.
 % 0. "default" for submission
-\usepackage{neurips_2026}
+\usepackage[main, final]{neurips_2026}
 % the "default" option is equal to the "main" option, which is used for the Main Track with double-blind reviewing.
 % 1. "main" option is used for the Main Track
 %  \usepackage[main]{neurips_2026}
@@ -65,7 +65,13 @@
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
 \usepackage{hyperref}
+\hypersetup{
+  pdftitle={Structurally Separated DAG Learning with Multi-Scale Normalized Closure},
+  pdfauthor={Shuai Feng, Hao Yan}
+}
 \usepackage{url}
 \usepackage{amsfonts}
 \usepackage{nicefrac}
@@ -97,12 +103,16 @@
 % Compile this entry file from the cleaned project root.
 \graphicspath{{./}}
 
-\title{Structure--Magnitude Factorization with\\
-\large Scale-Normalized Cycle Signals for Continuous DAG Learning}
+\title{Structurally Separated DAG Learning with Multi-Scale Normalized Closure}
 
 \author{%
-  Anonymous Authors\\
-  Paper under double-blind review for NeurIPS 2026
+  Shuai Feng\\
+  Arizona State University\\
+  \texttt{sfeng51@asu.edu}
+  \And
+  Hao Yan\\
+  Arizona State University\\
+  \texttt{hyan46@asu.edu}
 }
 
 \begin{document}
@@ -110,55 +120,61 @@
 \maketitle
 
 \begin{abstract}
-Continuous DAG learners usually optimize one weighted adjacency matrix, so each entry must represent both edge support and signed effect magnitude. This conflates structural and parametric roles: data fitting, sparsity, acyclicity, and higher-order structural supervision all act on the same object. We separate these roles with a bounded structure--magnitude factorization that introduces a dedicated structural gate and a bounded signed-magnitude branch; the full formulation is deferred to the Method section.
-Data fitting and the DAGMA barrier remain on the effective adjacency \(A\), while structure-side cycle pressure is applied on the gate \(G\). This makes structural supervision target edge support directly rather than coefficient magnitude.
-We then introduce SMNC, a scale-normalized multiscale relation head on \(G\): dyadic closure states are scale-normalized by their path-length budgets before readout. Under a dominant-candidate assumption at the minimal covering scale \(k_L=\lceil\log_2 L\rceil\), a length-\(L\) active cycle routes a \(2^{-k_L}=\Theta(1/L)\) normalization factor into edge-level log-gate gradients for zero-target cycle BCE. This is a scale-specific diagnostic, not a universal guarantee for all-scale readouts, where coarse scales can dominate. On cue-free Gaussian linear and nonlinear ER benchmarks, bounded factorization with structure-side cycle regularization improves over DAGMA.
+Continuous DAG learning enforces acyclicity by collapsing a graph's cycles into one scalar. We keep the reachability matrix instead: one closure logit for each ordered pair, scoring whether a directed path exists. The diagonal carries cycle evidence separately for every node, and the off-diagonal entries accept pairwise precedence cues, such as ancestry, that an edge-level penalty cannot express.
+Scale-normalized multi-scale closure (SMNC) builds this matrix on a structural gate by repeated squaring in log space and divides each scale by its path-length budget. For a single dominant cycle, the cycle pressure of the linear readout does not decay with cycle length. A bounded structure--magnitude factorization makes that closure well posed: data fit, sparsity, and the DAGMA barrier act on the weighted adjacency, and the closure penalty acts on the gate. On cue-free, unstandardized Gaussian linear and nonlinear ER benchmarks, these models improve over DAGMA with its default settings on denser graphs and are close to it on sparse ones.
 \end{abstract}
 
 \section{Introduction}
 
 Learning directed acyclic graphs (DAGs) from observational data is a central problem in causal discovery and graphical modeling. Exact score-based search over DAGs is NP-hard~\cite{nphard,chickering2004large}, motivating both classical combinatorial families and continuous relaxations that optimize weighted adjacencies with gradient methods~\cite{spirtes2000causation,chickering2002optimal,heckerman1995learning,tsamardinos2006maxmin,gasse2014hybrid,raskutti2018sparsest,solus2021greedy,heinze2018causal,kitson2023survey,notears,nofears,changswap,dagma}. Recent analyses also emphasize that practical behavior depends strongly on optimization geometry, identifiability assumptions, and benchmark design~\cite{ng2022convergence,deng2023global,deng2024markov,ng2024sober,reisach2021beware}.
 
-Much continuous DAG learning is \emph{walk-based}, and most continuous acyclicity surrogates are \emph{scalar-based}: weighted walks through matrix powers are aggregated into a single differentiable penalty or barrier term~\cite{notears,nofears,dagma}. \Cref{sec:related} reviews NOTEARS-family constraints, DAGMA, \(\mathrm{tr}(B^\ell)\) polynomial schedules, SDCD and COSMO, and convergence/benchmark analyses~\cite{changswap,benchmark_sdcd,benchmark_cosmo,ng2022convergence,deng2023global,deng2024markov,ng2024sober,reisach2021beware}. We pursue \emph{matrix-valued} causal closure instead, representing multi-hop relation structure through closure logits rather than collapsing cyclic walk evidence into one scalar objective.
+Rather than summarizing a graph's cycles in one number, a closure head computes a matrix with one closure logit for each ordered pair \((i,j)\), scoring whether a directed path leads from \(i\) to \(j\). A graph is acyclic exactly when the diagonal of its reachability matrix is zero, so cycle evidence is available for every node separately. The same matrix makes domain reachability knowledge straightforward to incorporate~\cite{chen2016ancestral,li2018sideconstraints,differentialorder,ordereffective_4}: a known relation, such as an ancestry, is a target for the logit of that pair, which an edge-level penalty cannot express. SMNC computes this matrix on a structural gate by repeated squaring in log space (a soft max-plus product), so \(\lceil\log_2 d\rceil\) products cover paths of up to \(d\) edges, and divides each scale by its path-length budget, which counteracts the attenuation of long cycles (Section~\ref{sec:smnc-properties}). \Cref{sec:related} reviews the scalar constraints this replaces.
 
-In NOTEARS-style formulations, diagonals of matrix powers encode weighted closed walks that are pooled into a single objective~\cite{notears,nofears}. This scalar weighted-walk view creates \textbf{three major optimization biases}: 1) \textbf{length-bias}: long cycles are represented through products over many edges and can be further downweighted by coefficient schedules; 2) \textbf{multiplicity-bias}: short cycles can contribute at many walk lengths through repeated traversals and powers; 3) \textbf{magnitude-bias}: because penalties are applied to weighted entries, cycles with larger coefficient products can dominate gradients while structurally present but smaller-weight cycles may receive weak pressure. DAGMA improves the trace/polynomial schedule through a log-determinant barrier with better large-cycle behavior~\cite{dagma}, but the signal remains a scalar summary of weighted cyclic structure rather than a normalized relation-space representation.
+In NOTEARS-style formulations, diagonals of matrix powers encode weighted closed walks that are pooled into a single objective~\cite{notears,nofears,dagma,changswap}. This scalar weighted-walk view creates \textbf{three major optimization biases} (Figure~\ref{fig:bias-overview}): 1) \textbf{length-bias}: long cycles are represented through products over many edges and can be further downweighted by coefficient schedules; 2) \textbf{multiplicity-bias}: a short cycle is measured at every multiple of its length, one closed walk per starting node, so repeated traversals can add to its penalty; this matters most for the log-det barrier near its domain boundary and little for the trace-exponential and polynomial penalties at edge weights up to one (Appendix~\ref{app:walk_accounting}); 3) \textbf{magnitude-bias}: because penalties are applied to weighted entries, cycles with larger coefficient products can dominate gradients while structurally present but smaller-weight cycles may receive weak pressure. \textbf{DAGMA's role} is twofold. Its log-determinant barrier is a walk-based penalty of the same family, with coefficients \(c_p=1/(p\,s^p)\) that decay far more slowly than the trace-exponential's \(1/p!\); it is motivated in part by better detection of large cycles~\cite{dagma}, and it is the baseline we compare against most closely (Section~\ref{sec:synth}). It also already contains a closure: while the spectral radius of \(A\circ A\) is below \(s\), the inverse of the matrix inside the barrier, \((sI-A\circ A)^{-1}\), is a weighted walk-sum closure whose \((i,j)\) entry sums the weighted walks from \(i\) to \(j\). The objective, however, minimizes one scalar, the log-determinant, and uses the closure only through that scalar's gradient, rather than supervising the pairwise entries. SMNC instead supervises entries of its closure: the diagonal for cycles and, with cues, off-diagonal pairs.
 
-Our main contribution is \emph{SMNC} (Scale-Normalized Multi-Scale Closure), a matrix-valued causal-closure layer that evaluates multi-hop structure on the gate \(G\) within the bounded factorization \(A=W_f(M)\odot G(Z)\). SMNC computes soft multi-hop reachability logits from \(G\) for cycle suppression and optional relation supervision. Concretely, SMNC addresses the three biases above in complementary ways: \textbf{length}---closure scores are scale-normalized by path-length budgets before readout, counteracting product-style attenuation along long cycles; \textbf{magnitude}---cycle/relation supervision is applied on \(G\) rather than on the full weighted adjacency \(W_f(M)\odot G\), attenuating pressure dominated by large coefficient products; and \textbf{multiplicity}---instead of pooling weighted closed walks across matrix powers into a scalar sum that recounts short cycles at many lengths, SMNC uses differentiable semiring-style propagation in log-gate space (additive path composition with soft maxima over intermediates), implementing a tropical-style preference for strongest paths over repeatedly totaling walk contributions. In the low-temperature limit this emphasizes the dominant multi-step route between nodes. For dominant length-\(L\) active cycles, normalization yields depth-stable \(\Theta(1/L)\)-scale gradient contributions versus raw-product exponential decay.
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.72\linewidth]{images/fig_bias_overview.pdf}
+  \caption{Three scalar-walk-pooling optimization biases of a single pooled objective on weighted closed walks, and how our design responds: length-normalized path scores counter length-bias, the hard max-plus strongest-path limit counters multiplicity-bias, and supervising the gate $G$ rather than $A=W_f(M)\odot G(Z)$ counters magnitude-bias.}
+  \label{fig:bias-overview}
+\end{figure}
 
-When domain-specific pairwise information \emph{is} available, it typically reflects multi-hop precedence (relation space) rather than one-hop adjacency~\cite{singleintervention_1,temporalorder_1}. We therefore apply cues to closure logits as reachability-style targets, not as direct-edge labels: forcing edge-level matches for inherently transitive relations would encourage transitive overshoot.
+Our main contribution is \emph{SMNC} (Scale-Normalized Multi-Scale Closure), a matrix-valued relation head that evaluates multi-hop structure on the gate \(G\) within the bounded factorization \(A=W_f(M)\odot G(Z)\). SMNC computes soft multi-hop reachability logits from \(G\) for cycle suppression and optional relation supervision. For length bias, SMNC divides closure scores by their path-length budgets before readout, which counteracts the product-style attenuation along long cycles. For magnitude bias, cycle and relation supervision act on \(G\), which holds no coefficient magnitudes, so large coefficient products in the full weighted adjacency \(W_f(M)\odot G\) dominate their gradients less. For multiplicity bias, SMNC does not pool weighted closed walks over matrix powers into one scalar sum, which counts a short cycle at every multiple of its length. It propagates differentiable semiring-style scores in log-gate space, adding scores along a path and taking a soft maximum over intermediates (Section~\ref{sec:wg-factorized}). In the low-temperature limit this selects the strongest path. At finite temperature it discounts repeated traversals of short cycles but does not remove them.
 
-This closure view requires a structural object whose path evidence has support-level meaning. A raw weighted adjacency mixes edge existence and signed effect size, so closure supervision and coefficient scaling are entangled. We therefore parameterize the effective adjacency as \(A = W_f(M)\odot G(Z)\), where \(W_f(M)\) is a bounded signed-magnitude branch and \(G(Z)\) is a soft structural gate with zero diagonal and off-diagonal entries in \((0,1)\). Data fit, sparsity, and the DAGMA barrier are evaluated on \(A\), while SMNC cycle/relation losses are evaluated on closure scores computed from \(G\). Thus structure--magnitude factorization is the enabling mechanism, not the headline contribution: it makes normalized causal closure on structure mathematically well posed.
+This closure view requires a structural object whose path evidence has support-level meaning. A raw weighted adjacency mixes edge existence and signed effect size, so closure supervision and coefficient scaling are entangled. We therefore parameterize the effective adjacency as \(A = W_f(M)\odot G(Z)\), where \(W_f(M)\) is a bounded signed-magnitude branch and \(G(Z)\) is a soft structural gate with zero diagonal and off-diagonal entries in \((0,1)\). Data fit, sparsity, and the DAGMA barrier are evaluated on \(A\), while SMNC cycle/relation losses are evaluated on closure scores computed from \(G\). This factorization makes normalized closure on the structure well posed and is a prerequisite for SMNC.
 
-With the structural gate isolated, SMNC provides a unified closure-space interface for structural supervision. \textbf{Our main synthetic benchmarks are cue-free:} they combine standard data/barrier training with diagonal SMNC cycle regularization only (Table~\ref{tab:main_raw_d100_summary}). The same off-diagonal closure states can optionally absorb pairwise reachability cues as closure targets, not direct-edge labels, which helps avoid transitive overshoot for inherently multi-hop relations.
+Pairwise domain information usually reports multi-hop precedence (\(i\) reaches \(j\) along some directed path), not one-hop adjacency~\cite{singleintervention_1,temporalorder_1}. We therefore use such cues as targets for closure logits. Used as edge labels, they would encourage the model to place direct edges on transitively related pairs, an error we call transitive overshoot.
+
+We evaluate cue-free and cue-assisted versions of the model. The cue-free version uses only the diagonal cycle term and produces the main synthetic benchmark results (Table~\ref{tab:main_raw_d100_summary}). The cue-assisted version also supervises off-diagonal closure logits with pairwise reachability targets. A cue \(i\leadsto j\) constrains whether a directed path exists. A separate nonlinear ablation evaluates soft supervision with and without hard reverse-edge exclusion (Appendix~\ref{app:hard-mask}); the Sachs study uses reference-filtered cues (Section~\ref{sec:sachs}). Their benefit depends on cue accuracy, and noisier cues derived from data alone remain to be tested at scale.
 
 \paragraph{Contributions.}
-1) We introduce SMNC, a scale-normalized multi-scale causal-closure layer based on differentiable soft semiring propagation in log-gate space, yielding matrix-valued reachability logits on structure. 2) We show that SMNC's path-length normalization reduces product-style length bias and supplies depth-stable cycle pressure, with dominant active length-\(L\) cycles receiving \(\Theta(1/L)\)-scale gradient contributions. 3) We introduce a bounded structure--magnitude factorization \(A=W_f(M)\odot G(Z)\) that makes closure-side supervision well posed: data/barrier terms are optimized on \(A\), while cycle/relation supervision is applied on \(G\). 4) We provide a unified cue interface in which diagonal logits deliver cue-free cycle suppression and off-diagonal logits support optional multi-hop pairwise constraints as closure labels rather than direct-edge labels. 5) We validate these claims in linear and nonlinear settings, separating cue-free benchmark results from experiments with optional relational side information.
+1) We introduce SMNC, a scale-normalized multi-scale relation head based on differentiable soft semiring propagation in log-gate space, yielding matrix-valued reachability logits on structure. 2) We show that SMNC's path-length normalization reduces product-style length bias. For the final-scale readout of the linear objective, the gradient of the cycle penalty does not decay with the length of a dominant active cycle (Section~\ref{sec:smnc-properties}). At the minimal covering scale, the per-edge factor \(\Theta(1/L)\) sums to \(\Theta(1)\) over the cycle's \(L\) edges. 3) We let the off-diagonal closure logits take optional pairwise reachability cues as closure targets. A controlled nonlinear ablation evaluates their contribution with and without hard reverse-edge exclusion; on Sachs, reference-filtered cues improve recovery in a single-seed study. 4) We introduce a bounded structure--magnitude factorization \(A=W_f(M)\odot G(Z)\) that makes this closure well posed: data/barrier terms are optimized on \(A\), while cycle/relation supervision is applied on \(G\). 5) We evaluate on unstandardized linear and nonlinear cue-free benchmarks, a nonlinear cue ablation under both preprocessing conditions, and the Sachs data, separating cue-free results from experiments with oracle or reference-filtered side information.
 
 \paragraph{Reachability semantics and cue interface.}
 \label{sec:notation}
 \label{subsec:closure}
 \label{subsec:pairwise-cues}
-Write $i\leadsto j$ if a directed path of length $\ge 1$ exists and set $\bar R_{ij}(B)=\mathbf{1}\{i\leadsto j\}$. Then $\mathrm{diag}(\bar R(B))=0$ iff $B$ is acyclic. For DAGs use strict $R(B)=\bar R(B)\circ(\mathbf{1}-I)$ so $i\prec j\Leftrightarrow R_{ij}(B)=1$. Positive reachability labels constrain closure logits, not direct edges (avoid transitive-closure bias). Optional noisy cues are masked binary targets $(O^{(o)},M^{(o)})$ on off-diagonals for BEx/Anc/Inc semantics, closest in spirit to ancestral and side-constraint approaches but implemented here as soft BCE losses on differentiable reachability logits rather than hard feasibility constraints~\cite{chen2016ancestral,li2018sideconstraints,differentialorder,ordereffective_4}.
+Write $i\leadsto j$ if a directed path of length $\ge 1$ exists and set $\bar R_{ij}(B)=\mathbf{1}\{i\leadsto j\}$. Then $\mathrm{diag}(\bar R(B))=0$ iff $B$ is acyclic. For DAGs use strict $R(B)=\bar R(B)\circ(\mathbf{1}-I)$ so $i\prec j\Leftrightarrow R_{ij}(B)=1$. Positive reachability labels constrain closure logits, not direct edges (avoid transitive-closure bias). Optional noisy cues are masked binary targets $(O^{(o)},M^{(o)})$ on off-diagonals for Backward-Exclusion (BEx), Ancestry (Anc), and Incomparability (Inc) semantics, closest in spirit to ancestral and side-constraint approaches but implemented here as soft BCE losses on differentiable reachability logits rather than hard feasibility constraints~\cite{chen2016ancestral,li2018sideconstraints,differentialorder,ordereffective_4}.
 
-Even when pairwise reachability agrees, DAGs can differ in the hop scale at which relations first appear, motivating scale-aware multiscale closure readouts beyond binary ancestry.
+Even when pairwise reachability agrees, DAGs can differ in the hop scale at which relations first appear, motivating scale-aware multi-scale closure readouts beyond binary ancestry.
 
 \section{Related Work}
 \label{sec:related}
 
-\paragraph{\textbf{Classical causal discovery}.}
+\paragraph{Classical causal discovery.}
 Classical causal discovery offers several complementary families: constraint-based conditional-independence tests, score-based combinatorial search, hybrid procedures, and order/permutation formulations~\cite{spirtes2000causation,chickering2002optimal,heckerman1995learning,tsamardinos2006maxmin,gasse2014hybrid,raskutti2018sparsest,solus2021greedy,heinze2018causal,kitson2023survey,squires2020permutation}. These methods establish strong algorithmic and statistical foundations, but they typically rely on discrete search spaces whose exact optimization is difficult at scale. This motivates differentiable surrogates that retain global structure while enabling gradient-based learning.
 
-\paragraph{\textbf{Continuous DAG optimization}.}
-Continuous DAG optimization methods replace explicit DAG search with smooth objectives over weighted adjacencies~\cite{notears,nofears,changswap,dagma}. Likelihood-centric variants such as GOLEM pursue alternative graphical-model assumptions~\cite{benchmark_golem}, while COSMO and SDCD illustrate orthogonal design axes---smooth acyclic orientations versus stability-oriented training---within the same broad family~\cite{benchmark_cosmo,benchmark_sdcd}.
+\paragraph{Continuous DAG optimization.}
+Continuous DAG optimization methods replace explicit DAG search with smooth objectives over weighted adjacencies~\cite{notears,nofears,changswap,dagma}. Likelihood-centric variants such as GOLEM pursue alternative graphical-model assumptions~\cite{benchmark_golem}. COSMO and SDCD leave that weighted-walk penalty; the next paragraph states how~\cite{benchmark_cosmo,benchmark_sdcd}.
 
-\paragraph{\textbf{Walk-based acyclicity constraints}.}
-NOTEARS-style constraints are built from matrix functions whose powers encode weighted walks and closed walks on a weighted adjacency~\cite{notears,nofears}. DAGMA makes this perspective explicit and replaces trace-exponential or polynomial acyclicity functions by a log-determinant characterization, motivated in part by improved detection of large cycles and better-behaved gradients~\cite{dagma}. Scalar polynomial surrogates built from \(\mathrm{tr}(B^\ell)\) recount the same simple cycle at every multiple walk length and impose length dependence through the coefficient schedule \(\{c_\ell\}\). SDCD studies numerical stability in differentiable causal discovery and traces training difficulties to instability in acyclicity constraints, motivating a more stable spectral constraint together with a two-stage sparse training procedure~\cite{benchmark_sdcd}. COSMO avoids evaluating a cubic acyclicity constraint by parameterizing a smooth acyclic orientation from node priorities and annealing its temperature, while noting that orientation gradients can saturate when priority differences become large~\cite{benchmark_cosmo}. Recent work has also clarified convergence, identifiability, and benchmark sensitivity in continuous DAG learning~\cite{ng2022convergence,deng2023global,deng2024markov,ng2024sober,reisach2021beware}; collectively these results emphasize sensitivity not only to whether acyclicity is enforced, but to how walk-based structural signals are represented, scaled, and differentiated.
+\paragraph{Walk-based acyclicity constraints.}
+NOTEARS-style constraints are built from matrix functions whose powers encode weighted walks and closed walks on a weighted adjacency~\cite{notears,nofears}. DAGMA makes this perspective explicit and replaces trace-exponential or polynomial acyclicity functions by a log-determinant characterization, motivated in part by improved detection of large cycles and better-behaved gradients~\cite{dagma}. The inverse inside the barrier is also a closure: \((sI-B)^{-1}=s^{-1}\sum_{k\ge0}(B/s)^k\), \(B=A\circ A\), sums the weighted walks between every ordered pair whenever the spectral radius of \(B\) is below \(s\), and the gradient on edge \((i,j)\) is \(2A_{ij}[(sI-B)^{-1}]_{ji}\), the weighted sum of the walks from \(j\) back to \(i\) that would close a cycle through that edge. DAGMA uses this closure only to form the gradient of one scalar: no entry is a prediction target, the entries sum walks of every length (the multiplicity of Appendix~\ref{app:walk_accounting}), and they diverge as the spectral radius approaches \(s\). SMNC instead makes a closure the supervised object (Section~\ref{sec:wg-factorized}). Scalar polynomial surrogates built from \(\mathrm{tr}(B^\ell)\) recount the same simple cycle at every multiple walk length and impose length dependence through the coefficient schedule \(\{c_\ell\}\) (Appendix~\ref{app:walk_accounting}). SDCD traces training difficulties to instability in acyclicity constraints and motivates a more stable spectral constraint together with a two-stage sparse training procedure~\cite{benchmark_sdcd}; the constraint is a single scalar, and its gradient is supported only on the dominant strongly connected component. COSMO avoids evaluating a cubic acyclicity constraint by parameterizing a smooth acyclic orientation from node priorities and annealing its temperature, while noting that orientation gradients can saturate when priority differences become large~\cite{benchmark_cosmo}.
 
-\paragraph{\textbf{Nonlinear gradient methods}.}
+\paragraph{Nonlinear gradient methods.}
 Nonlinear and broader gradient-based formulations extend continuous discovery beyond linear SEM parameterizations. Representative examples include nonlinear NOTEARS, GraN-DAG, DAG-GNN, NoCurl, DCDI, SAM, and RL-based search~\cite{zheng2020sparseNonparametric,lachapelle2020grandag,dag_1,yu2021nocurl,brouillard2020dcdi,kalainathan2022sam,zhu2020rl}. In parallel, identifiability and convergence analyses for nonlinear or non-Gaussian settings clarify when such estimators can recover causal structure and where failure modes arise~\cite{shimizu2006lingam,nonlinearorder_1,nonlinearorder_2,buehlmann2014cam,peters2017elements,ng2022convergence,deng2023global,deng2024markov,ng2024sober,reisach2021beware}.
 
-\paragraph{\textbf{Side information}.}
-Side-information and relation-constrained approaches incorporate intervention-derived pairwise relations, temporal order cues, or explicit structural constraints~\cite{singleintervention_1,singleintervention_2,temporalorder_1,temporalorder_2,temporalorder_3,chen2016ancestral,li2018sideconstraints,differentialorder,ordereffective_4}. Related continuous and time-series frameworks similarly leverage order and pairwise structure~\cite{pamfil2020dynotears,runge2019pcmci,raskutti2018sparsest,solus2021greedy}. Our method follows this relation-space perspective but applies supervision to closure logits (multi-hop reachability) rather than direct-edge labels, which reduces transitive-overshoot pressure when supervision is inherently multi-hop and transitions naturally to the closure-based construction in the next section.
+\paragraph{Side information.}
+Side-information and relation-constrained approaches incorporate intervention-derived pairwise relations, temporal order cues, or explicit structural constraints~\cite{singleintervention_1,singleintervention_2,temporalorder_1,temporalorder_2,temporalorder_3,chen2016ancestral,li2018sideconstraints,differentialorder,ordereffective_4}. Related continuous and time-series frameworks similarly leverage order and pairwise structure~\cite{pamfil2020dynotears,runge2019pcmci,raskutti2018sparsest,solus2021greedy}. Our method also uses pairwise relations as supervision, but applies them to closure logits (multi-hop reachability) rather than to direct-edge labels.
 
 \section{Method}
 \label{third:method}
@@ -167,11 +183,10 @@ Side-information and relation-constrained approaches incorporate intervention-de
 \label{sec:wg-factorized}
 \label{sec:reach-layer}
 
-\paragraph{Roadmap.}
-The construction proceeds in four steps: \emph{(i)~factorization}---split signed magnitudes \(W_f(M)\) and a soft structural gate \(G(Z)\) so effective edges cannot hide large \(\lvert A_{ij}\rvert\) behind vanishing \(G_{ij}\); \emph{(ii)~hard closure}---aggregate multi-hop connectivity from \(G\) in \((\max,+)\) on \(\log G\) by a dyadic scan without enumerating paths; \emph{(iii)~soft closure}---replace hard \(\vee,\otimes\) by log-sum-exp surrogates so the scan is differentiable and GEMM-friendly; \emph{(iv)~scale normalization (SMNC)}---divide each dyadic scale by its length budget \(2^{\gamma k}\) so long-cycle evidence is not exponentially suppressed relative to short cycles when compared through sigmoid-mapped BCE (Remark~\ref{rem:old_vs_new_decay}). Ultimately, this pipeline acts as a differentiable path-finding algorithm: it translates local edge probabilities into global multi-hop reachability scores, allowing us to penalize cycles directly on the graph's structure. Figure~\ref{fig:smnc-computation-overview} in Appendix~\ref{app:method-proofs} illustrates the computation on a four-node cycle and its equivalent exponentiated walk representation.
+Our pipeline works as a differentiable path-finding algorithm: it translates local edge probabilities into global multi-hop reachability scores, so cycles can be penalized directly on the graph's structure. It is built in four steps. (i)~Bounded factorization separates signed magnitudes \(W_f(M)\) from a soft structural gate \(G(Z)\), so an effective edge cannot hide a large \(\lvert A_{ij}\rvert\) behind a vanishing \(G_{ij}\). (ii)~Hard closure aggregates multi-hop connectivity from \(G\) without enumerating paths: a dyadic scan, i.e.\ repeated squaring of \(\log G\) in \((\max,+)\), scores the best path between every pair. (iii)~Soft closure replaces the hard \(\vee,\otimes\) by log-sum-exp surrogates, which makes the scan differentiable and lets each squaring run as one matrix product (GEMM). (iv)~Scale normalization (SMNC) divides each dyadic scale by its length budget \(2^{\gamma k}\), so long-cycle evidence is not exponentially suppressed relative to short cycles when compared through sigmoid-mapped BCE (Remark~\ref{rem:old_vs_new_decay}). Figure~\ref{fig:smnc-computation-overview} in Appendix~\ref{app:method-proofs} illustrates the computation on a four-node cycle and its equivalent exponentiated walk representation. Algorithm~\ref{alg:smnc} in Appendix~\ref{app:smnc-pseudocode} summarizes this cue-free training loop end to end, from the factorized adjacency and dyadic closure scan through the scale-normalized readout and zero-target cycle BCE to the DAGMA-style outer loop.
 
 \paragraph{Factorized effective adjacency.}
-Separating signed magnitudes \(W_f(M)\) from a structural gate \(G(Z)\) prevents attributing large \(\lvert A_{ij}\rvert\) to vanishing gate mass, which would weaken penalties on graph support and decouple supervision from the closure branch.
+Separating signed magnitudes \(W_f(M)\) from a structural gate \(G(Z)\) prevents attributing large \(\lvert A_{ij}\rvert\) to vanishing gate mass, which would weaken penalties on graph support and decouple supervision from the closure branch (the \(G\)-side computation feeding the relation heads below, as opposed to the magnitude branch \(W_f\)).
 \begin{equation}
 \label{eq:A_WG}
 A=(W_f(M)\circ G(Z))\circ(\mathbf{1}-I),
@@ -180,10 +195,10 @@ W_f(M)=\beta\tanh(M),
 \quad
 G(Z)=\sigma(Z/\tau_g)\circ(\mathbf{1}-I),
 \end{equation}
-Here \(W_f(M)\) stores signed magnitudes, \(G(Z)\) stores soft structural support with off-diagonal entries in \((0,1)\) and zero diagonal, \(M,Z\in\mathbb{R}^{d\times d}\), \(\beta>0\) is a magnitude bound, and \(\tau_g>0\) is a gate temperature; data fit, sparsity, and the DAGMA barrier are evaluated on \(A\), while closure-side cycle and relation losses are applied to \(G\).
+Here \(W_f(M)\) stores signed magnitudes, \(G(Z)\) stores soft structural support with off-diagonal entries in \((0,1)\) and zero diagonal, \(M,Z\in\mathbb{R}^{d\times d}\), \(\beta>0\) is a magnitude bound, and \(\tau_g>0\) is a gate temperature; data fit, sparsity, and the DAGMA barrier are evaluated on \(A\), while closure-side cycle and relation losses are applied to \(G\). We abbreviate this factorized backbone as WG (bounded signed-magnitude branch \(W_f\) + structural gate \(G\)).
 The bounded magnitude branch caps coefficients so visibly strong \(A\) cannot coexist with a nearly closed \(G\), yet open \(G\) need not imply large \(A\) (one-way coupling).
 
-Following Section~\ref{sec:notation}, relation heads act on the structural gate \(G\) and produce matrix-valued logits for self-reachability and off-diagonal reachability. The main construction defines the SMNC closure head used in our experiments.
+Following Section~\ref{sec:notation}, relation heads act on the structural gate \(G\) and produce matrix-valued logits for self-reachability and off-diagonal reachability. The main construction defines the SMNC closure head (a specific relation head, instantiated below) used in our experiments.
 
 %%%%%%%
 \begin{lemma}[Support alignment under the bounded branch]
@@ -194,30 +209,32 @@ G_{ij}\ge \alpha/\beta.
 \)
 Hence, if the thresholded effective graph contains a directed cycle \(C\) whose every edge satisfies \(|A_e|\ge \alpha\), then every corresponding gate edge on \(C\) satisfies \(G_e\ge \alpha/\beta\).
 \end{lemma}
-
-% The proof follows from \(|A_{ij}|=|W_{f,ij}|G_{ij}\le \beta G_{ij}\). Thus thresholded edges in \(A\) remain visible in \(G\), although a large gate value need not imply a large effective coefficient.
+\begin{proof}
+\(|A_{ij}|=|W_{f,ij}|G_{ij}\le\beta G_{ij}\), so \(G_{ij}\ge|A_{ij}|/\beta\ge\alpha/\beta\); apply this to every edge of \(C\).
+\end{proof}
 %%%%%%%%%%%%%%
-\paragraph{Design goal.}
+
+\paragraph{Dyadic closure scan.}
 Closure-side training needs matrix-valued reachability summaries on the structural gate \(G\): diagonal logits encode self-reachability and directed cycles (for suppression), while optional off-diagonal logits support masked reachability-style BCE, addressing relation targets such as ancestry that scalar acyclicity penalties on the effective adjacency \(A\) in Eq.~\eqref{eq:A_WG} cannot capture alone.
 Our dyadic states \(U^{(k)}_{ij}\) supply these logits in softened form: computed from \(\log G\), each aggregates multi-hop connectivity by scoring the \emph{best} directed explanation from \(i\) to \(j\) among routes of length at most \(2^k\), complementing the edge-level parameterization on \(A\) above.
 Naively materializing all walk lengths for all pairs does not scale; we maintain a compact sufficient-statistics stack \(\{U^{(k)}\}\) indexed by dyadic path-length budgets, with repeated doubling instead of explicit path enumeration.
 Classical directed reachability is packaged by repeated matrix composition in the Boolean semiring \((\lor,\land)\)~\cite{warshall1962boolean}, and graph path problems more generally admit semiring/dioid formulations~\cite{gondran2008graphs}.
 
-\paragraph{From pairwise scores to a max--product path summary.}
 Training pairs logits \(S_{ij}\) with bounded scores \(P_{ij}=\sigma(S_{ij})\) (Section~\ref{sec:unified-bce}; concretely \(P^{\mathrm{un}}_{ij}\) and \(P^{(\gamma)}_{ij}(\Omega)\) below).
 Along a directed route \(\pi:i\leadsto j\), whole-route openness is \(\prod_{e\in\pi} G_e\); with log-gates \(E_{ij}=\log G_{ij}\), \(\sum_{e\in\pi} E_e\) turns products into sums, so best-route summaries are \emph{max--sum} in \(E\)-space (equivalently max--\emph{product} on gates).
-We approximate \(\max_{\pi:\,i\leadsto j,\,|\pi|\le L}\sum_{e\in\pi} E_e\) for all pairs and budgets without enumerating paths using the dyadic scan in Eq.~\eqref{eq:smnc-hard-recursion}; Proposition~\ref{thm:dyadic_semantics} records the exact hard-\((\vee,\otimes)\) semantics.
-Readout heads map the resulting stack \(\{U^{(k)}\}\) to the logits \(S_{ij}\) used in training (e.g.\ \(\Lambda_{ij}=U^{(K)}_{ij}\) in Eq.~\eqref{eq:unnorm-dyadic-logit} and the SMNC readouts below).
+We approximate \(\max_{\pi:\,i\leadsto j,\,|\pi|\le L}\sum_{e\in\pi} E_e\) for all pairs and budgets without enumerating paths using the dyadic scan in Eq.~\eqref{eq:smnc-hard-recursion}; Theorem~\ref{thm:dyadic_semantics} records the exact hard-\((\vee,\otimes)\) semantics.
+Readouts map the resulting stack \(\{U^{(k)}\}\) to the logits \(S_{ij}\) used in training (e.g.\ \(\Lambda_{ij}=U^{(K)}_{ij}\) in Eq.~\eqref{eq:unnorm-dyadic-logit} and the SMNC readouts below).
 
-\paragraph{Dyadic length budgets.}
-We summarize \(G\) through log-edge scores with \(E_{ij}=\log G_{ij}\) for \(i\neq j\), \(E_{ii}=-\infty\), and \(K=\lceil \log_2 d\rceil\). Thus explicit self-edges are forbidden, while self-reachability may still arise through multi-step directed cycles.
+Formally, the log-gates are \(E_{ij}=\log G_{ij}\) for \(i\neq j\) and \(E_{ii}=-\infty\), and we set \(K=\lceil \log_2 d\rceil\). Thus explicit self-edges are forbidden, while self-reachability may still arise through multi-step directed cycles.
 The hard \((\max,+)\) dyadic scan is repeated squaring in the max-plus semiring, a standard path-algebraic construction~\cite{gondran2008graphs}:
-\refstepcounter{equation}\label{eq:smnc-hard-recursion}%
-\(U^{(0)}=E\) and \(U^{(k+1)}=U^{(k)}\vee\bigl(U^{(k)}\otimes U^{(k)}\bigr)\) for \(k=0,\ldots,K-1\),
+\begin{equation}
+\label{eq:smnc-hard-recursion}
+U^{(0)}=E,\qquad U^{(k+1)}=U^{(k)}\vee\bigl(U^{(k)}\otimes U^{(k)}\bigr),\qquad k=0,\ldots,K-1,
+\end{equation}
 where \((a\vee b)=\max\{a,b\}\) and \((X\otimes Y)_{ij}=\max_m(X_{im}+Y_{mj})\).
 For training, hard maxima are replaced by log-sum-exp surrogates at closure temperature \(\tau_c>0\), preserving the dyadic doubling pattern of Eq.~\eqref{eq:smnc-hard-recursion} while routing gradients through competing path explanations.
-We use soft max-plus (Eq.~\eqref{eq:smnc-soft-recursion}) for autodiff; concretely, \(a\vee_{\tau_c}b=\tau_c\log\!\bigl(\exp(a/\tau_c)+\exp(b/\tau_c)\bigr)\) and \((X\otimes_{\tau_c}Y)_{ij}=\tau_c\log\sum_m\exp\!\bigl((X_{im}+Y_{mj})/\tau_c\bigr)\), with stabilized GEMM-oriented algebra deferred to the appendix.
-The same primitives extend to general (non-dyadic) length budgets by composing additional segment max-plus products with step sizes other than pure doubling—trading the \(O(\log d)\) depth of repeated squaring for more rounds—or by padding the cap upward to the next dyadic tier.
+We use soft max-plus (Eq.~\eqref{eq:smnc-soft-recursion}) for autodiff; concretely, \(a\vee_{\tau_c}b=\tau_c\log\!\bigl(\exp(a/\tau_c)+\exp(b/\tau_c)\bigr)\) and \((X\otimes_{\tau_c}Y)_{ij}=\tau_c\log\sum_m\exp\!\bigl((X_{im}+Y_{mj})/\tau_c\bigr)\), with stabilized GEMM-oriented algebra described in Appendix~\ref{app:dyadic_scan_unpack}.
+The same primitives extend to general (non-dyadic) length budgets in two ways. One composes additional segment max-plus products with step sizes other than pure doubling, which needs more rounds than the \(O(\log d)\) depth of repeated squaring. The other pads the cap upward to the next dyadic tier.
 \begin{equation}
 \label{eq:smnc-soft-recursion}
 U^{(0)}=E,\qquad
@@ -232,36 +249,21 @@ For every \(k\ge 0\),
 \(
 U^{(k)}_{ij}
 =
-\max_{\pi:i\leadsto j,\,1\le |\pi|\le 2^k}
-\sum_{e\in\pi} E_e .
+\max\{\sum_{e\in\pi} E_e:\ \pi\text{ a directed walk from }i\text{ to }j,\ 1\le |\pi|\le 2^k\}
 \)
-Thus \(U^{(k)}_{ij}\) is the best log-path score among all directed \(i\to j\) paths of length at most \(2^k\).
+(\(\max\emptyset=-\infty\)). Because \(E\le 0\), the maximum is attained by a simple path if \(i\ne j\) and by a simple cycle through \(i\) if \(i=j\).
 \end{theorem}
 
-The proof is given in Appendix~\ref{app:proof-dyadic-semantics}. Since \(E_{ij}\le 0\), a maximizing path may be chosen to be simple.
+The proof is given in Appendix~\ref{app:proof-dyadic-semantics}.
 %%%%%%
-\paragraph{Unpacking the dyadic scan.}
-Here \(U^{(0)}=E\) stores one-hop \(\log G\) scores. The product \(U^{(0)}\otimes U^{(0)}\) maximizes over intermediate \(m\) and thus collects the best concatenation of two length-\(\le 1\) segments, i.e.\ the best length-\(\le 2\) path in log-space; \(U^{(1)}=U^{(0)}\vee(U^{(0)}\otimes U^{(0)})\) keeps whichever one-hop or two-hop route is stronger. Inductively, \(U^{(k)}\) carries the best score among paths of length at most \(2^k\). Only \(K=\lceil\log_2 d\rceil\) repeated-squaring rounds are needed to reach budgets \(2^K\ge d-1\) along simple routes, hence \(O(\log d)\) depth rather than enumerating paths.
 
-Each update merges a best length-\(\le 2^k\) explanation from \(i\) to an intermediate \(m\) with a best length-\(\le 2^k\) explanation from \(m\) to \(j\), then maximizes over splits \(m\). Standard matrix multiplication computes \(\sum_m (A_{im} B_{mj})\). By operating in the \((\max,+)\) (max-plus) semiring, we simply replace addition with maximization and multiplication with addition, computing \(\max_m (A_{im} + B_{mj})\). In the log-domain, this perfectly isolates the single strongest multi-step path without summing over spurious noise, functioning as a repeated squaring operation.
+In the hard scan of Eq.~\eqref{eq:smnc-hard-recursion}, \(U^{(0)}=E\) stores one-hop \(\log G\) scores. The product \(U^{(0)}\otimes U^{(0)}\) maximizes over intermediate \(m\) and thus collects the best concatenation of two length-\(\le 1\) segments, i.e.\ the best length-\(\le 2\) path in log-space; \(U^{(1)}=U^{(0)}\vee(U^{(0)}\otimes U^{(0)})\) keeps whichever one-hop or two-hop route is stronger. Inductively, \(U^{(k)}\) carries the best score among paths of length at most \(2^k\). Only \(K=\lceil\log_2 d\rceil\) repeated-squaring rounds are needed to reach budgets \(2^K\ge d-1\) along simple routes, hence \(O(\log d)\) depth and no path enumeration.
 
-% \begin{proposition}[Hard dyadic scan semantics (max-plus)]
-% \label{prop:dyadic_scan_semantics}
-% Under the hard recursion in Eq.~\eqref{eq:smnc-hard-recursion}, for every \(k\ge 0\),
-% \[
-% U^{(k)}_{ij}
-% =
-% \max_{\pi:i\leadsto j,\,1\le |\pi|\le 2^k}
-% \sum_{e\in\pi} E_e .
-% \]
-% Thus \(U^{(k)}_{ij}\) is the best log-path score among all directed \(i\to j\) paths of length at most \(2^k\) (standard tropical semantics).
-% \end{proposition}
+Each update merges a best length-\(\le 2^k\) explanation from \(i\) to an intermediate \(m\) with a best length-\(\le 2^k\) explanation from \(m\) to \(j\), then maximizes over splits \(m\). Standard matrix multiplication computes \(\sum_m (A_{im} B_{mj})\). By operating in the \((\max,+)\) (max-plus) semiring, we simply replace addition with maximization and multiplication with addition, computing \(\max_m (A_{im} + B_{mj})\). In the hard (\(\tau_c\to0\)) limit this repeated squaring isolates the single strongest route; the smooth version used for training is discussed below.
 
-% \noindent\emph{Proof is provided in Appendix.}
+All relation heads share the states \(U^{(k)}\) of the soft scan in Eq.~\eqref{eq:smnc-soft-recursion} and differ only in their readout, the map from \(\{U^{(k)}\}_{k=0}^K\) to relation logits.
 
-The tensors \(U^{(k)}\) produced by the soft scan in Eq.~\eqref{eq:smnc-soft-recursion} are the shared multiscale closure backbone consumed by the readout backends below. Different backends differ only in how they map \(\{U^{(k)}\}_{k=0}^K\) to relation logits.
-
-\paragraph{SMNC: scale-normalized multiscale closure head.}
+\paragraph{SMNC: scale-normalized multi-scale closure head.}
 The simplest dyadic readout maps the final raw dyadic closure state to relation logits,
 \begin{equation}
 \label{eq:unnorm-dyadic-logit}
@@ -293,38 +295,34 @@ P^{(\gamma)}_{ij}(\Omega)=\sigma\!\left(S^{(\gamma)}_{ij}(\Omega)\right).
 \)
 We do not interpret \(P^{(\gamma)}_{ij}(\Omega)\) as a calibrated reachability probability. The BCE-with-logits losses below use \(S^{(\gamma)}_{ij}(\Omega)\) as a margin-style surrogate logit for cycle suppression and optional relation supervision.
 
-We use the scale families
+We use the scale families (fixed subsets \(\Omega\) of dyadic scales \(k\) read out jointly via Eq.~\eqref{eq:smnc-readout-soft})
 \(
 \Omega_{\mathrm{dir}}=\{0\},\
 \Omega_{\le 2}=\{0,1\},\
 \Omega_{\le 4}=\{0,1,2\},\
+\Omega_{\mathrm{final}}=\{K\},\
 \Omega_{\mathrm{all}}=\{0,1,\dots,K\}.
 \)
-These sets expose cumulative scale-normalized relation profiles from the same structural representation. The terms direct, short-range, medium-range, and all-scale are shorthand for selected dyadic scale families. They should not be read as exact hop-bin probabilities: \(U^{(k)}\) stores paths of length at most \(2^k\), so a shorter path may also contribute to larger-scale readouts. Exact hop-bin supervision would require residual or bin-specific readouts, which we leave as a natural extension.
+These sets expose cumulative scale-normalized relation profiles from the same structural representation. The terms direct, final-scale, and all-scale are shorthand for \(\Omega_{\mathrm{dir}}\), \(\Omega_{\mathrm{final}}\), and \(\Omega_{\mathrm{all}}\). Because \(U^{(k)}\) stores paths of length at most \(2^k\), a shorter path may also contribute to larger-scale readouts, so no family gives exact hop-bin probabilities. Exact hop-bin supervision would require residual or bin-specific readouts, which we leave to future work.
 
-\paragraph{Positioning relative to fixed walk-series heads.}
-SMNC is not presented as another fixed-coefficient walk series. The key point is that scale normalization is applied before multiscale aggregation, so the resulting relation logits are not equivalent to a single fixed walk-sum weighting. We keep this argument and full proofs in the appendix to preserve main-text focus.
+The smooth scan is itself a tempered walk sum, \(\exp(U^{(k)}/\tau_c)=\sum_{\ell\le 2^k}c_{k,\ell}(G^{\circ 1/\tau_c})^{\ell}\) with fixed integers \(c_{k,\ell}\ge1\), and \(0\le U^{(k)}_{\mathrm{soft}}-U^{(k)}_{\mathrm{hard}}\le(2^k-1)\tau_c\log(2d)\) (Lemma~\ref{lem:soft-excess}). The soft scan therefore still aggregates walks, but with weights: each extra traversal of a cycle with gate product \(Q\) is discounted by \(Q^{1/\tau_c}\) and stays in the sum. For short cycles with gates near 1, multiplicity can return. For a 2-cycle with gates \(0.9\) at \(\tau_c=0.1\) and \(d=128\), it multiplies the gradient about 12-fold (Appendix~\ref{app:proof-coarsest-scale}).
 
 \subsection{Unified BCE supervision on relation logits}
 \label{sec:unified-bce}
 
 We use BCE-with-logits for diagonal cycle suppression and optional off-diagonal
-relation cues. In the main SMNC model used in our experiments, the cycle logit is the final-scale normalized readout \(S^{\mathrm{cyc}}=S^{(\gamma)}(\Omega_{\mathrm{final}}), \Omega_{\mathrm{final}}=\{K\}. \)
+relation cues. In the linear SMNC model used in our experiments, the cycle logit is the final-scale normalized readout \(S^{\mathrm{cyc}}=S^{(\gamma)}(\Omega_{\mathrm{final}}), \Omega_{\mathrm{final}}=\{K\}\); the nonlinear variant uses \(\Omega_{\mathrm{all}}\) (Section~\ref{sec:smnc-properties}).
 The cycle target is zero self-reachability on the diagonal. Optional
 off-diagonal cue families, when used, apply masked BCE to
 \(S^{(\gamma)}_{ij}(\Omega_o)\) with family-specific masks, targets, and weights.
-Unless explicitly stated otherwise, these are closure-space targets rather than
-direct-edge labels.
+
+We distinguish positive-only supervision, which labels only the observed forward reachability pairs, from two-sided supervision, which also assigns zero targets to the reverse pairs. Hard reverse-edge exclusion is a separate operation that removes reverse direct edges. The synthetic soft ablation uses two-sided targets in both soft variants, whereas the Sachs study also includes a positive-only variant without hard exclusion.
 
 \subsection{Length behavior of the scale-normalized head}
 \label{sec:smnc-properties}
 
-We now state the role of SMNC scale normalization. The result is a local
-length-behavior statement about closure logits: scale normalization changes how
-active path scores are routed through the BCE loss, rather than providing a
-global guarantee on every finite-sample optimization trajectory.
-
-For the next results we analyze the hard scale-normalized readout \(S^{(\gamma),\max}\). The implemented smooth path recursion and smooth scale aggregation dominate their hard counterparts, so lower bounds for the hard score imply the same lower bounds for the implemented smooth score.
+The results in this section are local. They describe how scale normalization shapes the gradient that one dominant path sends through the BCE loss at the current gates, and they make no claim about optimization trajectories.
+We analyze the hard readout \(S^{(\gamma),\max}_{ij}(\Omega)=\max_{k\in\Omega}U^{(k)}_{ij}/2^{\gamma k}\), with \(U^{(k)}\) from Eq.~\eqref{eq:smnc-hard-recursion}. In exact arithmetic the smooth recursion and scale aggregation dominate their hard counterparts, so hard lower bounds carry over; our \texttt{float32} exponential-space GEMM can underflow on long cycles much weaker than their incident edges.
 
 \begin{theorem}[Length-stable cycle lower bound at \(\gamma=1\)]
 \label{thm:length_stable_cycle}
@@ -342,9 +340,9 @@ effective graph contains a directed cycle \(C\) of length \(L\), and every edge
 \ge
 \log(\alpha/\beta).
 \)
-Consequently, both the minimal-covering readout and the final-scale readout keep
-the thresholded cycle visible in normalized closure space. The same lower bounds
-hold for the corresponding implemented smooth readouts.
+Consequently, for both readouts the normalized self-reachability logit of a
+thresholded cycle is bounded below independently of \(L\), whereas the raw logit
+\(U^{(K)}_{vv}\) is only bounded below by \(L\log(\alpha/\beta)\).
 \end{theorem}
 The proof is given in Appendix~\ref{app:proof-length-stable-cycle}.
 \begin{corollary}[Scale-specific polynomial gradient factor]
@@ -368,22 +366,27 @@ Consequently, for the zero-target BCE cycle loss \(\ell^{\rm cyc}_{v,a}=\operato
 =
 2^{-a}\sigma(S_{vv,a}).
 \)
-At the minimal covering scale \(a=k_L=\lceil\log_2 L\rceil\), this gives a \(\Theta(1/L)\) scale factor. At the final scale \(a=K=\lceil\log_2 d\rceil\), which is the readout used by the main cycle loss, the factor is
+At the minimal covering scale \(a=k_L=\lceil\log_2 L\rceil\), this gives a \(\Theta(1/L)\) scale factor. At the final scale \(a=K=\lceil\log_2 d\rceil\), which is the readout used by the linear cycle loss, the factor is
 \(\Theta(1/d)\).
 \end{corollary}
-At the minimal covering scale this gives a \(\Theta(1/L)\) factor, whereas the
-final-scale readout used in the main implementation gives a
-\(\Theta(1/d)\)-type factor. Additional discussion of active-scale effects for
-all-scale readouts is given in Appendix~\ref{app:active-scale-discussion}.
+Proofs and a discussion of active scales in all-scale readouts are given in
+Appendix~\ref{app:proof-coarsest-scale}.
 
-\begin{remark}[Scale-specific interpretation]
-The \(\Theta(1/L)\) factor in Corollary~\ref{cor:poly_gradient_decay_bce} is a
-minimal-covering-scale statement. For an all-scale readout, the local factor is
-\(2^{-a^\star}\), where \(a^\star\) is the active scale; for the final-scale
-readout used in our main implementation, it is \(2^{-K}=\Theta(1/d)\). Thus the
-result characterizes local scale-normalized signal routing, not a global
-optimization guarantee.
-\end{remark}
+Lemma~\ref{lem:coarsest-scale} (stated and proved in Appendix~\ref{app:proof-coarsest-scale}) gives
+coarsest-scale dominance of the hard readout: for any \(\gamma>0\), \(U^{(a)}_{ij}/2^{\gamma a}\) is
+non-decreasing in \(a\), so the hard \(\Omega_{\mathrm{all}}\) and \(\Omega_{\mathrm{final}}\) readouts coincide.
+This fails for the soft scan (excess over the hard states up to \((2^a-1)\tau_c\log(2d)\),
+Lemma~\ref{lem:soft-excess}) and for smooth scale aggregation (\(\tau_s>0\)), which spreads gradient over finer scales.
+
+\paragraph{Objective used in our experiments.}
+Linear benchmarks use \(\mathcal L_{\mathrm{cyc}}=\frac1d\sum_v\operatorname{softplus}(U^{(K)}_{vv}/2^K)\)
+(\(\Omega_{\mathrm{final}}\), \(\gamma=1\), \(\tau_c=0.1\)); nonlinear ones use the soft
+\(S^{(1)}(\Omega_{\mathrm{all}})\), \(\tau_c=\tau_s=0.1\) (with a clamped GEMM, Appendix~\ref{app:nonlinear_induced_g}). For a thresholded length-\(L\) cycle \(C\) that uniquely
+maximizes \(U^{(K)}_{vv}\), \(v\in C\), Corollary~\ref{cor:poly_gradient_decay_bce} and
+Theorem~\ref{thm:length_stable_cycle} give, in the hard limit, a contribution of the \(C\)-terms to
+\(\partial\mathcal L_{\mathrm{cyc}}/\partial\log g_e\) (\(e\in C\)) in
+\([L\sigma(\log(\alpha/\beta))/(2d^2),\,L/(2d^2)]\), which does not decay with \(L\); the unnormalized head gives at most
+\((L/d)\,\sigma(L\log p_{\max})\), \(p_{\max}:=\max_{e\in C}g_e\) (Appendix~\ref{app:proof-coarsest-scale}). For the linear objective behind Table~\ref{tab:main_raw_d100_summary}, the theory therefore gives this length-uniform bound. The \(\Theta(1/L)\) rate holds at the minimal covering scale, while this objective reads out the final scale \(K\). The bound does not cover the finite-\(\tau_c\) scan exactly or the nonlinear soft \(\Omega_{\mathrm{all}}\) readout.
 
 \subsection{Cycle-regularized continuous DAG learning}
 \label{sec:reach-regularized}
@@ -405,10 +408,10 @@ h_s(A)=d\log s-\log\det\!\bigl(sI-A\circ A\bigr).
 +\mu_{\mathrm{rel}}\mathcal L_{\mathrm{rel}}.
 \end{equation}
 Setting \(\mu_{\mathrm{rel}}=0\) yields the cue-free closure-regularized model; \(\mu_{\mathrm{cycle}}=\mu_{\mathrm{rel}}=0\) is the pure bounded-WG backbone. In the cue-free model used for the main benchmarks, \(\mu_{\mathrm{rel}}=0\) and
-the diagonal cycle term uses the SMNC final-scale readout \(\Omega_{\mathrm{final}}=\{K\}\).
+the diagonal cycle term uses the SMNC final-scale readout \(\Omega_{\mathrm{final}}=\{K\}\) in the linear solver (the nonlinear variant below uses \(\Omega_{\mathrm{all}}\) with \(\tau_s=0.1\)).
 
 \paragraph{Nonlinear induced-structure variant.}
-A decoder-induced nonnegative \(A_{\mathrm{mag}}\) is mapped to probabilities \(p=\phi(A_{\mathrm{mag}})\circ(\mathbf{1}-I)\) with \(p_{ij}\in[0,1]\); the same closure head and \(\mathcal{L}_{\mathrm{cyc}},\mathcal{L}_{\mathrm{rel}}\) are applied to \(p\).
+A decoder-induced nonnegative \(A_{\mathrm{mag}}\) is mapped to probabilities \(p=\phi(A_{\mathrm{mag}})\circ(\mathbf{1}-I)\) with \(p_{ij}\in[0,1]\); the same closure readout and \(\mathcal{L}_{\mathrm{cyc}},\mathcal{L}_{\mathrm{rel}}\) are applied to \(p\).
 
 %%%%%%%Experiments %%%%%%
 
@@ -419,80 +422,48 @@ A decoder-induced nonnegative \(A_{\mathrm{mag}}\) is mapped to probabilities \(
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.6\linewidth]{images/c1a_exp/c1a_long_cycle_prob_total.pdf}
-  \caption{
-    \textbf{Total sensitivity on symmetric long cycles.}
-    We evaluate local structural sensitivity on matched directed \(L\)-cycles
-    \(X_L(\rho)=\rho B_L\), without iterative optimization, and plot
-    \(q(L)=\left|\sum_{e\in C_L}\nabla_e\right|\) for
-    \(\rho\in\{0.6\}\).
-  }
+  \includegraphics[width=\linewidth]{images/c1a_exp/c1a_long_cycle_total_min.pdf}
+  \caption{\textbf{Gradient signal on symmetric long cycles.} Matched directed \(L\)-cycles \(X_L(\rho)=\rho B_L\) at \(\rho=0.6\), without optimization, for the walk-sum penalties, namely the DAGMA log-det barrier, the NOTEARS trace-exponential and the DAG-GNN polynomial \(\operatorname{tr}[(I+A\circ A/d)^d]-d\) (all on \(A=X_L(\rho)\)), and for the bounded-WG induced \(A\)-space signal of the DAGMA barrier plus the SMNC final-scale cycle loss (``bounded WG+SMNC'', on \(G=X_L(\rho)\), \(\mu_{\mathrm{cycle}}=1\), \(\tau_g=1\); the barrier dominates for \(L\le8\)). Each cycle is the whole graph (\(d=L\)). (a) Total active-edge sensitivity \(q(L)=\bigl|\sum_{e\in C_L}\nabla_e\bigr|\). (b) Minimum per-edge gradient \(\min_{e\in C_L}|\nabla_e|\), which equals \(q(L)/L\) because every edge of a symmetric cycle receives the same gradient. Values below \(10^{-16}\) are drawn at that floor (Appendix~\ref{app:long_cycle_decay}).}
   \label{fig:c1a_total_main}
 \end{figure}
 
 Figure~\ref{fig:c1a_total_main} summarizes the symmetric long-cycle probe from
-Appendix~\ref{app:long_cycle_decay}. Because the probe is symmetric,
-\(q(L)\approx L\,s(L)\), so flatter total-sensitivity curves correspond to
-per-edge decay closer to \(1/L\). DAGMA and NOTEARS decay rapidly with cycle
-length, while SMNC and its WG implementation remain substantially flatter,
-consistent with the scale-normalized gradient discussion in
-Section~\ref{sec:smnc-properties}.
+Appendix~\ref{app:long_cycle_decay}. The total sensitivity \(q(L)\) of DAGMA, NOTEARS and the DAG-GNN polynomial penalty collapses with cycle length (log--log slopes \(-76.28\), \(-22.73\) and \(-88.03\)), and their gradient on each edge vanishes at least exponentially (panel b). The bounded WG+SMNC curve has slope \(-0.78\), and this decay comes from the DAGMA barrier it contains. Its SMNC cycle term contributes \(0.036\,\mu_{\mathrm{cycle}}\) at every power-of-two \(L\) and, apart from a sawtooth dip between powers of two, is flat. In a graph of fixed size, SMNC's gradient on each edge instead grows with \(L\) (Section~\ref{sec:smnc-properties}). We do not plot non-closure penalties. A spectral-radius penalty such as SDCD's is also flat on an isolated cycle, because the spectral radius of any \(L\)-cycle is the geometric mean of its edge weights, so length independence alone does not separate SMNC from it. Such a penalty returns one scalar whose gradient is supported only on the dominant strongly connected component, so a weaker cycle receives no signal until that component is weakened below it, whereas SMNC gives every cycle a nonzero signal (Appendices~\ref{app:dominant_cycle_masking} and~\ref{app:nonwalk}). It also costs less per evaluation than the closure scan and can be the more efficient choice when only acyclicity, not pairwise reachability, is needed (see Limitations).
 
-\begin{figure*}[t]
-  \centering
-  \begin{subfigure}[t]{0.4\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{images/gradient_prob/dagma_field.pdf}
-    \caption{DAGMA barrier field in \(A\)-space}
-  \end{subfigure}
-  \hspace{0.06\textwidth}
-  \begin{subfigure}[t]{0.4\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{images/gradient_prob/newv2_multihop_noisyor_z_route_field.pdf}
-    \caption{Structural-gate route induced field}
-  \end{subfigure}
-  \caption{\textbf{Two-edge local vector-field probe.}
-  Direct DAGMA barrier descent is compared with the \(A\)-space displacement
-  induced by the structural-gate route, with \(W_f\) held fixed. Arrows are
-  normalized for readability, and colors indicate \(\log_{10}\|\Delta A\|\).}
-  \label{fig:grad-prob}
-\end{figure*}
-
-Figure~\ref{fig:grad-prob} isolates how closure-side cycle pressure enters
-through \(G(Z)\), rather than directly penalizing edge magnitudes. Compared with
-the direct DAGMA barrier field, the structural-gate route induces a different
-local decycling direction on the \((A_{ij},A_{ji})\) plane. In particular, it
-preserves usable signal in low-probability regions and produces a more directed
-push when one route is already stronger than the competing route.
-
-%%% New Part %%%
 Appendix~\ref{app:controlled-long-cycle} separates reference-gradient
 calibration from equal-coefficient optimization. After matching the initial
 reference-edge gradients at $L=4$, SMNC retains a stronger response as the cycle grows.
-With equal coefficients, raw closure is more effective on short single
-cycles, whereas SMNC breaks the $L\in\{16,24,32\}$ cycles at $s=1$ while
-retaining $96.4\%$--$97.8\%$ of the remaining path-gate mass. A two-cycle
-ablation further tests one shared coefficient across unequal lengths:
-For $L_s=8$ and shared weights $60,80$, SMNC removes both cycles in all
-tested length--weight settings, whereas raw retains the longer cycles at $L_\ell\in\{32,40,48\}$ even after increasing the budget
-from 500 to 5000 updates. Raw remains faster and preserves more path-gate
-mass at $L_\ell=24$. A separate sufficient-weight analysis
-(Appendix~\ref{app:cycle-weight-bounds}) characterizes when cycle pressure
-overcomes fidelity on isolated cycles. The $s$-continuation control also
-shows that stronger log-det pressure can recover long-cycle removal at
+With one weight for both heads (Figure~\ref{fig:time-to-break} in Appendix~\ref{app:controlled-long-cycle}), raw closure
+breaks the short single cycles ($L\le8$) within 60 updates but no $L\ge16$
+cycle within 500; SMNC breaks the $L\in\{16,24,32\}$ cycles, faster as they
+grow (144, 70, 50 updates), retaining $96.4\%$--$97.8\%$ of the path-gate
+mass, but not the short ones at this weight.
+
+A two-cycle ablation further tests one shared coefficient across unequal
+lengths (Appendix~\ref{app:two-cycle-optimization}): for $L_s=8$ and shared weights
+$60,80$, SMNC breaks the long cycle itself within 13--36 updates regardless
+of $L_\ell\in\{24,32,40,48\}$ but removes both cycles jointly only by step 296
+($\mu=60$) or 124 ($\mu=80$), a lag driven by the shorter $L_s=8$ cycle,
+which raw closure breaks within 11 or 8 updates. Raw breaks both cycles only at
+$L_\ell=24$, where it is faster (65 and 43 updates) and retains more path-gate
+mass, and never breaks the longer cycles within the tested budget, even
+after increasing it from 500 to 5000 updates. A separate sufficient-weight
+analysis (Appendix~\ref{app:cycle-weight-bounds}) characterizes when cycle
+pressure overcomes fidelity on isolated cycles. The $s$-continuation control
+also shows that stronger log-det pressure can recover long-cycle removal at
 smaller $s$.
 
 \subsection{Synthetic benchmarks and training protocol}
 \label{sec:synth}
 
-We evaluate two versions of the framework: the explicit bounded-WG linear solver of Section~\ref{sec:wg-factorized}, and the nonlinear induced-structure extension described at the end of Section~\ref{sec:reach-regularized}. We generate Erd\H{o}s--R\'enyi DAGs with dimensions \(d\in\{10,15,20\}\cup\{30,40,\ldots,100\}\) and edge budgets \(s_0=\kappa d\) for \(\kappa\in\{2,4,5,6,7,8\}\) whenever feasible. For each \((d,s_0)\) setting we create \(N_{\mathrm{rep}}=5\) independent datasets. Linear SEMs use weights drawn from \(\mathrm{Unif}([-1.5,-0.5]\cup[0.5,1.5])\) and Gaussian noise with \(\sigma=0.6\); nonlinear SEMs use one-hidden-layer MLP mechanisms of width 100 evaluated in topological order. Each dataset contains \(n=10{,}000\) samples. Unless noted otherwise, the SMNC cycle loss uses the final-scale readout \(\Omega_{\mathrm{final}}=\{K\}\), matching Section~\ref{sec:unified-bce}. The main benchmark rows use diagonal closure-side cycle regularization only: they do not use off-diagonal relation BCE or hard reverse-edge exclusion. We compare against DAGMA, GOLEM, COSMO, and SDCD. The main text emphasizes DAGMA because it is the most directly comparable single-adjacency continuous baseline and is the strongest competitor in most of the reported regimes. Full RAW/TOPK tables for all baselines are deferred to Appendix~\ref{app:full-linear-tables} and Appendix~\ref{app:full-nonlinear-tables}.
+We evaluate two versions of the framework: the explicit bounded-WG linear solver of Section~\ref{sec:wg-factorized}, and the nonlinear induced-structure extension described at the end of Section~\ref{sec:reach-regularized}. We generate Erd\H{o}s--R\'enyi DAGs with dimensions \(d\in\{10,15,20\}\cup\{30,40,\ldots,100\}\) and edge budgets \(s_0=\kappa d\) for \(\kappa\in\{2,4,5,6,7,8\}\) whenever feasible. For each \((d,s_0)\) setting we create \(N_{\mathrm{rep}}=5\) independent datasets. Linear SEMs use weights drawn from \(\mathrm{Unif}([-1.5,-0.5]\cup[0.5,1.5])\) and Gaussian noise with \(\sigma=0.6\); nonlinear SEMs use one-hidden-layer MLP mechanisms of width 100 evaluated in topological order. Each dataset contains \(n=10{,}000\) samples. The main cue-free synthetic benchmarks use unstandardized data, and every linear SEM uses one noise variance for all variables (see Limitations). The linear cue-free benchmarks use the final-scale readout \(\Omega_{\mathrm{final}}=\{K\}\) (Section~\ref{sec:unified-bce}); the nonlinear cue-free benchmarks use the soft all-scale readout \(\Omega_{\mathrm{all}}\) at \(\tau_s=0.1\) (Section~\ref{sec:smnc-properties}). The main benchmark rows use diagonal closure-side cycle regularization only: they do not use off-diagonal relation BCE or hard reverse-edge exclusion. We compare against DAGMA, NOTEARS, GOLEM, COSMO, and SDCD. The main text emphasizes DAGMA because it is the most directly comparable single-adjacency continuous baseline. NOTEARS, the other walk-sum penalty, is run with DAGrad's untuned Adam implementation; its mean dSHD is higher than both DAGMA's and SMNC's in all 61 settings, under RAW and TOPK, on linear and nonlinear SEMs. Compact \(d=100\) tables for all baselines and an across-\(d\) overview are in Appendix~\ref{app:overview}. Baseline optimization budgets, precision, and hyperparameters were not matched to our own method and are disclosed in Appendix~\ref{app:baseline-protocol}.
 
 \subsection{Evaluation}
 \label{sec:metrics}
 
-We evaluate structure recovery on the learned effective adjacency \(A\), not directly on closure relation logits. We report pair-space SHD and directed edgewise SHD; in the latter, an orientation reversal counts as two edits. Because a single pruning threshold mixes ranking quality with calibration, we evaluate both \textbf{RAW} and \textbf{TOPK} predictions. RAW uses the model's thresholded output directly. TOPK keeps the \(s_0\) largest-magnitude off-diagonal entries, so it uses oracle sparsity and should be read as a ranking/orientation diagnostic rather than an end-to-end calibration metric. In the main text, we report the RAW \(d=100\) summaries shown in Table~\ref{tab:main_raw_d100_summary}. TOPK results and across-\(d\) curves are reported in the appendix and should be read as ranking/orientation diagnostics under oracle sparsity.
+We evaluate structure recovery on the learned effective adjacency \(A\), not directly on closure relation logits. We report pair-space SHD and directed edgewise SHD (dSHD); in the latter, an orientation reversal counts as two edits. Because a single pruning threshold mixes ranking quality with calibration, we evaluate both \textbf{RAW} and \textbf{TOPK} predictions. RAW uses the model's thresholded output directly. TOPK keeps up to \(s_0\) of the largest-magnitude off-diagonal entries (for SMNC and linear DAGMA, only those that pass the method's threshold, so fewer than \(s_0\) edges can remain), so it is given the true sparsity level and serves as a ranking and orientation diagnostic. In the main text, we report the RAW \(d=100\) summaries shown in Table~\ref{tab:main_raw_d100_summary}. TOPK results at \(d=100\) and across-\(d\) curves are in Appendix~\ref{app:overview}.
 
-For the linear explicit bounded-WG solver we use a fixed DAGMA-style outer loop with \(N_{\mathrm{outer}}=5\), \(\mu_{\mathrm{init}}=10\), stagewise \(s\in\{1.0,0.9,0.8,0.7,0.6\}\), \(\lambda_1=10^{-2}\), \(\tau_g=1\), an internal magnitude threshold of \(0.1\), and 20,000 gradient steps per stage in \texttt{float64}. In the cue-free SMNC model, the diagonal cycle term uses the final-scale SMNC head \(\Omega_{\mathrm{final}}=\{K\}\). The nonlinear induced-structure solver uses the same closure-side construction on the induced soft structural matrix.
+For the linear explicit bounded-WG solver we use a DAGMA-style outer loop with \(N_{\mathrm{outer}}=5\), \(\mu_{\mathrm{init}}=10\), stagewise \(s\in\{1.0,0.9,0.8,0.7,0.6\}\), \(\lambda_1=10^{-2}\), \(\tau_g=1\), an internal magnitude threshold of \(0.1\), and 10{,}000 or 20{,}000 gradient steps in each of the first four stages (depending on \(d\) and ER) and 10{,}000 in the last. The model runs in \texttt{float64} and the closure head in \texttt{float32}. On ill-conditioned data a fixed rule sets \(\mu_{\mathrm{init}}=0.3\), and some datasets use another \(\lambda_1\), including \(\lambda_1=0.03\) with threshold \(0.3\) at \(d=100\), ER=8. These settings are recorded in our archived SMNC reruns, which reproduce every reported value to within one standard deviation (Appendix~\ref{app:baseline-protocol}). In the cue-free SMNC model, the diagonal cycle term uses the final-scale SMNC head \(\Omega_{\mathrm{final}}=\{K\}\). The nonlinear induced-structure solver uses the same closure readout on the induced soft structural matrix, but with the soft all-scale readout \(\Omega_{\mathrm{all}}\) at \(\tau_s=0.1\) in place of \(\Omega_{\mathrm{final}}\).
 
 \subsection{Main cue-free benchmark summaries}
 \label{sec:main-benchmark-summaries}
@@ -501,7 +472,7 @@ For the linear explicit bounded-WG solver we use a fixed DAGMA-style outer loop 
     \centering
     \scriptsize
     \setlength{\tabcolsep}{2.8pt}
-    \caption{Cue-free RAW results at \(d=100\). Each cell reports mean \(\pm\) std over 5 datasets.}
+    \caption{Cue-free RAW results at \(d=100\). Each cell reports mean $\pm$ sample standard deviation over 5 datasets.}
     \label{tab:main_raw_d100_summary}
     \resizebox{0.90\textwidth}{!}{%
     \begin{tabular}{lcccccccc}
@@ -524,255 +495,120 @@ For the linear explicit bounded-WG solver we use a fixed DAGMA-style outer loop 
         2
         & 2.20 $\pm$ 3.19 & \textbf{0.99 $\pm$ 0.01}
         & \textbf{2.00 $\pm$ 3.08} & \textbf{0.99 $\pm$ 0.01}
-        & \textbf{67.80 $\pm$ 23.76} & \textbf{0.83 $\pm$ 0.05}
-        & 68.80 $\pm$ 23.53 & 0.82 $\pm$ 0.06 \\
+        & 69.80 $\pm$ 23.86 & \textbf{0.83 $\pm$ 0.05}
+        & \textbf{68.80 $\pm$ 23.53} & 0.82 $\pm$ 0.06 \\
         4
-        & \textbf{19.80 $\pm$ 18.49} & \textbf{0.98 $\pm$ 0.02}
+        & \textbf{22.80 $\pm$ 17.05} & \textbf{0.97 $\pm$ 0.02}
         & 48.00 $\pm$ 41.36 & 0.94 $\pm$ 0.05
-        & \textbf{83.60 $\pm$ 12.70} & \textbf{0.89 $\pm$ 0.02}
+        & \textbf{85.40 $\pm$ 11.28} & \textbf{0.89 $\pm$ 0.01}
         & 116.60 $\pm$ 8.08 & 0.84 $\pm$ 0.01 \\
         6
-        & \textbf{18.60 $\pm$ 11.67} & \textbf{0.98 $\pm$ 0.01}
+        & \textbf{20.80 $\pm$ 15.01} & \textbf{0.98 $\pm$ 0.01}
         & 88.20 $\pm$ 47.33 & 0.93 $\pm$ 0.04
-        & \textbf{128.20 $\pm$ 23.83} & \textbf{0.89 $\pm$ 0.02}
+        & \textbf{127.00 $\pm$ 23.40} & \textbf{0.89 $\pm$ 0.02}
         & 204.20 $\pm$ 6.02 & 0.80 $\pm$ 0.01 \\
         7
-        & \textbf{64.80 $\pm$ 29.09} & \textbf{0.96 $\pm$ 0.02}
+        & \textbf{58.80 $\pm$ 22.17} & \textbf{0.96 $\pm$ 0.01}
         & 102.20 $\pm$ 47.01 & 0.93 $\pm$ 0.03
-        & \textbf{176.40 $\pm$ 23.52} & \textbf{0.86 $\pm$ 0.02}
+        & \textbf{173.60 $\pm$ 28.08} & \textbf{0.87 $\pm$ 0.02}
         & 290.60 $\pm$ 12.66 & 0.75 $\pm$ 0.02 \\
         8
-        & \textbf{252.40 $\pm$ 105.87} & \textbf{0.84 $\pm$ 0.06}
+        & \textbf{248.40 $\pm$ 103.58} & \textbf{0.84 $\pm$ 0.06}
         & 376.80 $\pm$ 206.54 & 0.78 $\pm$ 0.11
-        & \textbf{245.00 $\pm$ 34.95} & \textbf{0.82 $\pm$ 0.03}
+        & \textbf{247.00 $\pm$ 36.86} & \textbf{0.82 $\pm$ 0.03}
         & 390.40 $\pm$ 27.61 & 0.69 $\pm$ 0.03 \\
         \bottomrule
     \end{tabular}}
 \end{table*}
 
-% \begin{figure*}[t]
-%     \centering
-%     \begin{subfigure}[t]{0.49\textwidth}
-%         \centering
-%         \includegraphics[width=\linewidth]{images/plots_benchmark_linear/mean_std/ER7_main_shd_directed_edgewise_mean_std.pdf}
-%         \caption{Linear SEM, ER=7}
-%         \label{fig:linear_er7_dshd_curve}
-%     \end{subfigure}
-%     \hfill
-%     \begin{subfigure}[t]{0.49\textwidth}
-%         \centering
-%         \includegraphics[width=\linewidth]{images/plots_benchmark_linear/mean_std/ER8_main_shd_directed_edgewise_mean_std.pdf}
-%         \caption{Linear SEM, ER=8}
-%         \label{fig:linear_er8_dshd_curve}
-%     \end{subfigure}
-
-%     \vspace{0.6em}
-
-%     \begin{subfigure}[t]{0.49\textwidth}
-%         \centering
-%         \includegraphics[width=\linewidth]{images/plots_benchmark_nonlinear/mean_std/ER7_main_shd_directed_edgewise_mean_std.pdf}
-%         \caption{Nonlinear SEM, ER=7}
-%         \label{fig:nonlinear_er7_dshd_curve}
-%     \end{subfigure}
-%     \hfill
-%     \begin{subfigure}[t]{0.49\textwidth}
-%         \centering
-%         \includegraphics[width=\linewidth]{images/plots_benchmark_nonlinear/mean_std/ER8_main_shd_directed_edgewise_mean_std.pdf}
-%         \caption{Nonlinear SEM, ER=8}
-%         \label{fig:nonlinear_er8_dshd_curve}
-%     \end{subfigure}
-
-%     \caption{Cue-free dense-regime benchmarks across graph sizes. Curves report directed edgewise SHD under RAW evaluation, with mean and standard deviation over 5 datasets.}
-%     \label{fig:dense_dshd_curves}
-% \end{figure*}
-\begin{figure*}[t]
-    \centering
-    \begin{subfigure}[t]{0.45\textwidth}
-        \centering
-        \includegraphics[width=\linewidth]{images/plots_benchmark_linear/mean_std/ER7_main_shd_directed_edgewise_mean_std.pdf}
-        \caption{Linear SEM, ER=7}
-    \end{subfigure}
-    \hspace{0.03\textwidth}
-    \begin{subfigure}[t]{0.45\textwidth}
-        \centering
-        \includegraphics[width=\linewidth]{images/plots_benchmark_linear/mean_std/ER8_main_shd_directed_edgewise_mean_std.pdf}
-        \caption{Linear SEM, ER=8}
-    \end{subfigure}
-
-    \vspace{0.35em}
-
-    \begin{subfigure}[t]{0.45\textwidth}
-        \centering
-        \includegraphics[width=\linewidth]{images/plots_benchmark_nonlinear/mean_std/ER7_main_shd_directed_edgewise_mean_std.pdf}
-        \caption{Nonlinear SEM, ER=7}
-    \end{subfigure}
-    \hspace{0.03\textwidth}
-    \begin{subfigure}[t]{0.45\textwidth}
-        \centering
-        \includegraphics[width=\linewidth]{images/plots_benchmark_nonlinear/mean_std/ER8_main_shd_directed_edgewise_mean_std.pdf}
-        \caption{Nonlinear SEM, ER=8}
-    \end{subfigure}
-
-    \caption{Cue-free dense-regime benchmarks across graph sizes. Curves report directed edgewise SHD under RAW evaluation, with mean and standard deviation over 5 datasets.}
-    \label{fig:dense_dshd_curves}
-\end{figure*}
-
-\paragraph*{Linear SEM benchmark results}
 \label{sec:linear-results}
+Table~\ref{tab:main_raw_d100_summary} summarizes the cue-free \(d=100\) RAW results for both linear and nonlinear SEMs. On linear SEMs, bounded WG + SMNC is competitive with or better than DAGMA in the denser regimes, reducing dSHD from 48.0 to 22.8 at ER=4, from 88.2 to 20.8 at ER=6, from 102.2 to 58.8 at ER=7, and from 376.8 to 248.4 at ER=8, while maintaining high directed F1. At ER=2, all methods are close under RAW evaluation.
 
-Table~\ref{tab:main_raw_d100_summary} summarizes the cue-free \(d=100\) RAW results for both linear and nonlinear SEMs. Bounded WG + SMNC is competitive with or better than DAGMA in the denser regimes, reducing dSHD from 48.0 to 19.8 at ER=4, from 88.2 to 18.6 at ER=6, from 102.2 to 64.8 at ER=7, and from 376.8 to 252.4 at ER=8, while maintaining high directed F1. At ER=2, all methods are close under RAW evaluation. Across-\(d\), TOPK results are reported in Appendix~\ref{app:linear-curves} and Appendix~\ref{app:full-linear-tables}.
-
-\paragraph*{Nonlinear SEM benchmark results}
 \label{sec:nonlinear-results}
+The same closure-side principle extends to nonlinear SEMs through the induced-structure variant. In the nonlinear columns of Table~\ref{tab:main_raw_d100_summary} (cue-free, \(d=100\), RAW), the induced + SMNC model improves over DAGMA in the denser regimes, reducing dSHD from 116.6 to 85.4 at ER=4, from 204.2 to 127.0 at ER=6, from 290.6 to 173.6 at ER=7, and from 390.4 to 247.0 at ER=8. At ER=2, the methods are close under RAW evaluation (69.8 for SMNC and 68.8 for DAGMA). Our nonlinear solver also differs from the DAGMA baseline outside the cycle term, with a wider MLP (20 vs.\ 10 hidden units), one more outer stage, and different \(\lambda_1\) and \(\mu_{\mathrm{init}}\), so this comparison does not isolate the effect of SMNC.
+Appendix~\ref{app:hard-mask} separately evaluates soft reachability supervision with and without hard reverse-edge exclusion using oracle ancestry cues. Table~\ref{tab:soft_cue_nonlinear} reports \(d=100\) recovery at shared output thresholds \(0.3\) and \(0.5\). Adding soft supervision to hard exclusion improves both mean directed F1 and mean dSHD at \(0.5\), apart from one dSHD tie, while the results at \(0.3\) are mixed. In the denser regimes ER\(\in\{5,6,7,8\}\), this addition improves both metrics at both thresholds under either preprocessing condition. These descriptive comparisons support a contribution from soft closure supervision whose benefit depends on the setting and threshold.
 
-The same closure-side principle extends to nonlinear SEMs through the induced-structure variant. Table~\ref{tab:main_raw_d100_summary} summarizes the cue-free nonlinear benchmark at \(d=100\) under RAW evaluation. The induced + SMNC model improves over DAGMA in the denser regimes, reducing dSHD from 116.6 to 83.6 at ER=4, from 204.2 to 128.2 at ER=6, from 290.6 to 176.4 at ER=7, and from 390.4 to 245.0 at ER=8. At ER=2, the methods are close under RAW evaluation. Full across-\(d\), TOPK results are shown in Appendix~\ref{app:nonlinear-curves} and Appendix~\ref{app:full-nonlinear-tables}.
-Hard reverse-edge exclusions are evaluated separately in Appendix~\ref{app:hard-mask}. 
-
-
-\section*{Limitations}
-
-SMNC's \(1/L\)-type gradient scaling is a local active-candidate statement; it is not a universal guarantee for arbitrary smooth all-scale configurations (Section~\ref{sec:smnc-properties}). The all-scale readout \(\Omega_{\mathrm{all}}\) can favor coarse-scale SMNC explanations when the same relation is visible across dyadic scales; our cue-free runs use this choice deliberately for conservative cycle signal. Hop-local cues instead rely on \(\Omega_{\mathrm{dir}}\), \(\Omega_{\le 2}\), or \(\Omega_{\le 4}\). Adding per-scale biases \(b_k\) to \(\max_k(\widetilde U^{(k)}_{ij}/2^{\gamma k}+b_k)\) could localize hop evidence but would change the implemented objective and would require revisiting experiments; we do not report \(b_k\) here.
-
-Empirical gains are demonstrated primarily on synthetic Gaussian linear and nonlinear SEM benchmarks, with main-text summaries emphasizing RAW evaluation and TOPK ranking diagnostics reported in the appendix. As in most observational DAG-learning work, causal interpretation depends on assumptions such as causal sufficiency, faithfulness or model-specific identifiability, and appropriate benchmark design~\cite{spirtes2000causation,peters2017elements,heinze2018causal,reisach2021beware}. Soft positive reachability cues constrain path-level relations and generally do not identify a unique realizing edge; they can be substantially weaker than hard reverse-edge exclusions when the latter are available (Appendix~\ref{app:hard-mask}). The bounded WG + SMNC pipeline introduces additional hyperparameters (including \(\beta\), \(\tau_g\), and closure-loss weights); broader robustness to graph families, sampling regimes, and hyperparameter choices remains open.
-
-\paragraph{Sachs real-data experiment.}
-We also evaluate on the Sachs protein-signaling data~\cite{sachs}.  Following
+\subsection{Real-data validation: Sachs}
+\label{sec:sachs}
+We also evaluate on the Sachs protein-signaling data~\cite{sachs}. Following
 the common Bayesian-network benchmark convention, we evaluate against the
 standard 17-edge Sachs reference DAG distributed with \texttt{bnlearn}.\footnote{
 \url{https://www.bnlearn.com/research/sachs05/}
 }
-This graph should be interpreted as a literature-supported benchmark reference,
-not as an absolute biological ground truth.
+We use it as a literature-supported benchmark reference and do not treat it as an absolute biological ground truth.
 
-We report RAW recovery on the induced nonlinear structure.  The cue-free model
-uses data fitting, sparsity, the DAGMA barrier, and diagonal SMNC cycle
-regularization.  The data-order model uses 12 reference-filtered pairwise
-reachability cues extracted from matched interventional distribution shifts;
-each cue supervises closure logits \(i\leadsto j\), not direct edges.  The
-data-plus-oracle variant supplements these cues with additional reachability
-pairs from the transitive closure of the 17-edge reference DAG.  Details of the
-cue construction are given in Appendix~\ref{app:sachs_order_cues}.
+We report single-seed (seed\(=0\)) RAW recovery using 11{,}672 pooled,
+column-wise z-scored samples from all 14 observational and interventional
+conditions, with output threshold \(0.3\). The internal nonlinear backbone
+uses data fitting, sparsity, and the DAGMA-style log-det barrier with the
+SMNC cycle term disabled; all other rows retain cycle regularization.
+The cue-assisted variants share 12 ancestry relations extracted from
+interventional distribution shifts and filtered with the reference DAG.
+We compare hard reverse-edge exclusion alone, positive-only soft closure
+supervision without a hard mask, and hard exclusion with two-sided soft
+supervision. The last variant combines positive forward targets with zero
+reverse targets. The oracle-augmented 22-cue setting is reported separately
+in Appendix~\ref{app:sachs_order_cues}, together with the training and
+cue-construction protocol.
 
-\begin{table}[t]
-\centering
-\small
-\setlength{\tabcolsep}{6pt}
-\caption{Sachs RAW recovery against the standard 17-edge Sachs reference DAG.
-Lower dSHD is better and higher F1-dir is better.}
-\label{tab:sachs_17edge_raw}
-\begin{tabular}{lccc}
-\toprule
-Method & Cue source & dSHD $\downarrow$ & F1-dir $\uparrow$ \\
-\midrule
-DAGMA & none & 24 & 0.250 \\
-Ours + SMNC & none & 14 & 0.533 \\
-Ours + SMNC & data-derived 12 & 6 & 0.833 \\
-Ours + SMNC & data + oracle closure & 5 & 0.848 \\
-\bottomrule
-\end{tabular}
-\end{table}
+\input{images/tables_sachs_ablation.tex}
 
-Table~\ref{tab:sachs_17edge_raw} shows that cue-free SMNC already improves over
-DAGMA under the same 17-edge evaluation protocol.  Adding the 12 data-derived
-reachability cues gives a further improvement, while supplementing them with
-the remaining oracle closure cues provides only a small additional RAW gain.
-This suggests that the balanced 12-cue set captures most of the useful
-directional information on this benchmark.
+Table~\ref{tab:sachs_17edge_raw} shows that adding the cue-free SMNC cycle
+term to the same nonlinear backbone reduces dSHD from 24 to 14.
+Hard exclusion alone leaves dSHD at 14 and reduces F1-dir from 0.533 to
+0.500, whereas positive-only soft supervision achieves dSHD 10 and F1-dir
+0.722 without hard exclusions. Combining hard exclusion with two-sided
+soft supervision achieves dSHD 6 and F1-dir 0.833. These single-seed
+results support a contribution from soft reachability supervision.
+Comparing positive-only supervision with hard plus two-sided supervision
+also changes the reverse targets and per-target weighting, so it does
+not isolate the effect of adding a hard mask.
 
-% \paragraph{Sachs real-data experiment.}
-% We also evaluate on the Sachs protein-signaling dataset~\cite{sachs}.
-% We use the induced-structure SMNC variant and report RAW recovery against the standard Sachs reference graph. The cue-free model uses only data fitting, sparsity, the DAGMA barrier, and diagonal closure-side cycle regularization. With cues, Sachs stimulatory and inhibitory annotations are used either as soft
-% masked pairwise relation targets or as hard reverse-edge exclusions, and are
-% incorporated through the closure-logit BCE interface in Section~3.2. Results are shown in Table~\ref{tab:sachs_real_raw_results}.
+\section*{Limitations}
 
-% \begin{table}[t]
-%     \centering
-%     \scriptsize
-%     \setlength{\tabcolsep}{2.8pt}
-%     \caption{Sachs real-data RAW results. noorder denotes induced \(G\) + SMNC, order denotes induced \(G\) + SMNC with cue, and DAGMA denotes the DAGMA baseline.}
-%     \label{tab:sachs_real_raw_results}
-%     \resizebox{0.35\textwidth}{!}{%
-%     \begin{tabular}{lcc}
-%         \toprule
-%         Method & dSHD $\downarrow$ & F1-dir $\uparrow$ \\
-%         \midrule
-%         induced \(G\) + SMNC
-%         & 25.00 & 0.26 \\
-%         induced \(G\) + SMNC (with cue)
-%         & \textbf{16.00} & \textbf{0.53} \\
-%         DAGMA
-%         & 25.00 & 0.26 \\
-%         \bottomrule
-%     \end{tabular}}
-% \end{table}
+SMNC's gradient-scaling results are local active-candidate statements (Section~\ref{sec:smnc-properties}): the \(\Theta(1/L)\) factor holds only at the minimal covering scale, while the final-scale readout \(\Omega_{\mathrm{final}}=\{K\}\) used in our cue-free linear runs (like the hard all-scale readout, Lemma~\ref{lem:coarsest-scale}) weights a length-\(L\) cycle by the length-independent factor \(2^{-K}=\Theta(1/d)\) rather than \(2^{-k_L}\); our nonlinear runs use the soft all-scale readout (\(\tau_s=0.1\)), which mixes these factors across scales. Hop-local cues instead rely on \(\Omega_{\mathrm{dir}}\), \(\Omega_{\le 2}\), or \(\Omega_{\le 4}\). Adding per-scale biases \(b_k\) to \(\max_k(\widetilde U^{(k)}_{ij}+b_k)\) could localize hop evidence but would change the implemented objective and would require revisiting experiments; we do not report \(b_k\) here.
+
+Empirical gains are demonstrated primarily on synthetic Gaussian linear and nonlinear SEM benchmarks, with main-text summaries emphasizing RAW evaluation and TOPK ranking diagnostics reported in the appendix. As in most observational DAG-learning work, causal interpretation depends on assumptions such as causal sufficiency, faithfulness or model-specific identifiability, and appropriate benchmark design~\cite{spirtes2000causation,peters2017elements,heinze2018causal,reisach2021beware}. Soft positive reachability cues constrain path-level relations and generally do not identify a unique realizing edge. The \(d=100\) nonlinear ablation shows more consistent gains from soft supervision at \(t=0.5\) and mixed outcomes at \(t=0.3\); the gains depend on graph regime, preprocessing, evaluation metric, and output threshold (Appendix~\ref{app:hard-mask}). The synthetic cues are oracle-derived, and the Sachs cues were filtered with the reference DAG; robustness to noisy or independently obtained cues remains untested. The bounded WG + SMNC pipeline introduces additional hyperparameters (including \(\beta\), \(\tau_g\), and closure-loss weights); broader robustness to graph families, sampling regimes, and hyperparameter choices remains open.
+
+Our main cue-free synthetic benchmarks use unstandardized data, and the linear SEMs have equal noise variances, a setting that is typically strongly variance-sortable~\cite{reisach2021beware}. Our least-squares data fit, which DAGMA also uses, is matched to this setting, so our gains over external baselines may not carry over to standardized data. The standardized cue ablation in Appendix~\ref{app:hard-mask} compares variants of our model and does not establish their ranking against external baselines. The dyadic closure scan needs \(K=\lceil\log_2 d\rceil\) dense \(d\times d\) products, so as \(d\) grows it costs more time and memory than a power-iteration spectral penalty. Such non-closure penalties, SDCD's among them, are cheaper per step and can be the more efficient choice when only acyclicity is needed; our unstandardized cue-free benchmarks, which depart from SDCD's documented z-scoring protocol (Appendix~\ref{app:baseline-protocol}), do not test that regime; the comparison with a non-walk-based penalty is in Appendix~\ref{app:nonwalk}.
 
 \section*{Impact Statement}
 
-This work argues for separating soft structural support from bounded signed magnitudes in continuous DAG learning, then applying closure-side cycle and reachability supervision on the structural gate (Section~\ref{third:method}). SMNC is presented as a scale-normalized multiscale closure backend intended to reduce product-style length bias in closure logits.
-
-As with other causal discovery methods, inferred graphs are hypothesis-generating and should be combined with domain expertise, robustness checks, and---when possible---interventional validation before high-stakes use.
+SMNC is a scale-normalized multi-scale relation head designed to reduce product-style length bias in closure logits. Like other causal discovery methods, it produces hypotheses: inferred graphs should be combined with domain expertise, robustness checks and, when possible, interventional validation before high-stakes use.
 \clearpage
+
+\begin{ack}
+This material is based upon work supported by the National Science Foundation under Grant No.~2450946. Any opinions, findings, and conclusions or recommendations expressed in this material are those of the authors and do not necessarily reflect the views of the National Science Foundation. This research is being performed using funding received from the U.S. Department of Energy Office of Nuclear Energy's Nuclear Energy University Programs under Award Number DE-NE0009383. The views and opinions of the authors expressed herein do not necessarily state or reflect those of the United States Government or any agency thereof.
+% NSF Grant No. 2450946 and DOE NEUP Award DE-NE0009383 confirmed as support for this work by H. Yan, 2026-10-28. The award number was read from H. Yan's own email of 2026-10-20; the NEUP acknowledgment wording was NOT checked against neup.inl.gov (page blocked) and the DOE disclaimer is the standard one-sentence form. TODO (authors): confirm the wording and list any other funders before submission.
+
+TODO (authors): competing-interests disclosure required for the NeurIPS 2026 camera-ready.
+\end{ack}
+
 \bibliographystyle{plainnat}
 \bibliography{example_paper}
 
 \newpage
 \appendix
 \onecolumn
-\input{appendices/nips2026_appendix_normalizer_class.tex}
 
 \section{Additional mechanistic probes}
 \label{app:mechan_more}
 
+The probes in Appendices~\ref{app:long_cycle_decay}, \ref{app:walk_accounting} and~\ref{app:dominant_cycle_masking} are fixed-point local-sensitivity diagnostics, which evaluate gradients at a fixed input without training.
+
 \subsection{Symmetric long-cycle sensitivity probe}
 \label{app:long_cycle_decay}
 
-To isolate the intrinsic length behavior of different acyclicity surrogates, we construct a family of symmetric directed cycles
-\[
-1\to2\to\cdots\to L\to1
-\]
-and define
-\[
-X_L(\rho)=\rho B_L,
-\]
-where \(B_L\) is the binary support of the directed \(L\)-cycle and \(\rho\in\{0.4,0.6,0.8\}\) controls the common edge strength.
+We use the directed cycle \(1\to2\to\cdots\to L\to1\) as the whole graph (\(d=L\)), with common edge strength \(X_L(\rho)=\rho B_L\), \(\rho=0.6\), where \(B_L\) is its binary support, and no optimization. Three direct-structure sensitivities of walk-sum penalties are evaluated at \(A=X_L(\rho)\): the DAGMA log-det barrier, the NOTEARS trace-exponential and the DAG-GNN polynomial \(\operatorname{tr}[(I+A\circ A/d)^d]-d\)~\cite{dag_1,nofears}. The fourth, bounded WG+SMNC, is the induced \(A\)-space displacement of the DAGMA barrier combined with the SMNC final-scale cycle loss on \(G=X_L(\rho)\) (\(\mu_{\mathrm{cycle}}=1\)). For a gate step of size \(\eta\), the first-order chain rule through \(A=W_f\circ G\) gives \(\Delta A=-\eta\,[(W_f\circ J_Z)^2\circ g_A+(W_f\circ J_Z^2)\circ g_\Psi]\) with \(J_Z=\tau_g^{-1}G\circ(1-G)\), where \(g_A\) is a subgradient of the data and barrier terms in \(A\), \(g_\Psi=\nabla_G\Psi\) is the closure-side gradient, and products are elementwise on off-diagonal entries.
 
-We compare seven local surrogates. Four are \emph{direct-structure} sensitivities:
-the DAGMA log-det barrier on \(A=X_L(\rho)\),
-the NOTEARS expm acyclicity function on \(A=X_L(\rho)\),
-and the SMNC cycle loss on \(G=X_L(\rho)\).
-
-On the cycle edges \(C_L\), let \(\nabla_e\) denote the local signal on active edge \(e\): for the direct surrogates this is the derivative with respect to the active edge entry, and for the WG variants it is the induced \(A\)-space local signal after the \(M,Z\) chain-rule mapping. We summarize the local signal by
-\[
-s(L)=\frac{1}{L}\sum_{e\in C_L}|\nabla_e|,
-\qquad
-q(L)=\left|\sum_{e\in C_L}\nabla_e\right|.
-\]
-We also compute a relative symmetry-gap statistic across active cycle edges. In all reported settings, this symmetry gap remains at machine-precision scale, confirming that the symmetric toy does not spuriously favor particular edges.
-
-This symmetry is important for interpreting the decay law. Since all active cycle edges in \(X_L(\rho)\) share the same current value \(\rho\), the corresponding local signals are numerically nearly equal; moreover, in this positive-cycle probe they are aligned in sign. Hence, for \(e\in C_L\),
-\[
-\nabla_e \approx g_L,
-\qquad\text{so}\qquad
-s(L)\approx |g_L|,
-\quad
-q(L)\approx L\,|g_L|=L\,s(L).
-\]
-Thus, a \emph{flat} total-sensitivity curve \(q(L)\) does \emph{not} mean that the per-edge signal stays constant as \(L\) grows. Rather, it means that the \emph{total} long-cycle signal stays roughly constant while being distributed over \(L\) equivalent cycle edges, which implies
-\[
-s(L)\approx \frac{q(L)}{L}.
-\]
-Therefore, if the per-edge sensitivity followed an exact \(1/L\) law,
-\[
-s(L)\propto \frac{1}{L},
-\]
-then the total sensitivity \(q(L)\) would remain approximately flat as \(L\) increases. In this sense, flatter \(q(L)\) curves indicate decay behavior \emph{closer to} \(1/L\), whereas rapidly decreasing \(q(L)\) indicates faster-than-\(1/L\) loss of long-cycle signal.
-
-\noindent\textit{The symmetric long-cycle total-sensitivity plot is shown in Figure~\ref{fig:c1a_total_main} (Section~\ref{sec:mechan}).}
-
+Let \(\nabla_e\) be the signal on active edge \(e\) (the derivative for the direct surrogates, the induced displacement for bounded WG+SMNC), \(s(L)=L^{-1}\sum_{e\in C_L}|\nabla_e|\) and \(q(L)=\bigl|\sum_{e\in C_L}\nabla_e\bigr|\). All cycle edges share the value \(\rho\), the symmetry gap stays at machine precision and the signals are aligned in sign, so \(q(L)=L\,s(L)\): a flat \(q(L)\) corresponds to a per-edge law \(s(L)\propto1/L\), and a rapidly decreasing \(q(L)\) to a faster-than-\(1/L\) loss of long-cycle signal. Figure~\ref{fig:c1a_total_main} (Section~\ref{sec:mechan}) shows the results.
 \noindent
-\textbf{Takeaway.}
-This probe is not a training benchmark; it is a fixed-point local-sensitivity diagnostic. Its purpose is to compare how different structural surrogates decay with cycle length under a matched symmetric cycle input. The resulting total-sensitivity curves reveal a clear hierarchy. DAGMA and the WG backbone alone collapse rapidly with cycle length, showing that factorization by itself does not alter the barrier's long-cycle scaling. SMNC remains the flattest among all compared surrogates, while WG+SMNC preserves most of this advantage in the implementation-faithful setting. Taken together, these results indicate that the dominant source of long-cycle robustness comes from the closure head---especially SMNC---rather than from factorization alone, and that SMNC is much closer to a \(1/L\)-type decay regime than DAGMA, NOTEARS.
+The total-sensitivity curves separate into two groups: DAGMA, NOTEARS and the polynomial penalty collapse rapidly with cycle length, while the SMNC cycle term is flat. The polynomial penalty is the member \(c_p=\binom dp d^{-p}\) of the trace-polynomial class \(h=\sum_p c_p\operatorname{tr}(B^p)\), \(B=A\circ A\)~\cite{nofears}; on a \(d=L\) cycle only the \(p=L\) term survives, so \(q(L)=2L^{2-L}\rho^{2L-1}\) exactly, a faster loss than the exponential's (log--log slope \(-88.03\) against \(-22.73\)). A spectral-radius penalty such as SDCD's, which we do not plot, is exactly flat in \(L\) on an isolated cycle because the spectral radius of any directed \(L\)-cycle is the geometric mean of its edge weights; with coexisting cycles, however, the gradient is supported only on the dominant strongly connected component, so weaker cycles are penalized only once it has been weakened below them (Appendices~\ref{app:dominant_cycle_masking} and~\ref{app:nonwalk}). The SMNC cycle term of bounded WG+SMNC is flat up to a dyadic sawtooth in \(L/2^{\lceil\log_2 L\rceil}\): at \(\mu_{\mathrm{cycle}}=1\), \(q\) is \(0.036\) at every power-of-two \(L\) and between \(0.026\) and \(0.036\) at the plotted lengths, with infimum \(0.021\) over all \(L\); the overall \(-0.78\) slope reflects the DAGMA barrier at short \(L\), and the level of the flat part is set by \(\mu_{\mathrm{cycle}}\), \(\tau_g\) and \(\rho\). Because \(d=L\) here, SMNC's \(K=\lceil\log_2 L\rceil\) grows with the cycle; in a graph of fixed size, SMNC's gradient on each edge grows with \(L\) instead. In Figure~\ref{fig:c1a_total_main}, values below \(10^{-16}\) are drawn at that floor (DAGMA for \(L\ge64\); NOTEARS and the polynomial penalty for \(L\ge16\), which are exactly zero in \texttt{float64} for \(L\ge24\) and at the plotted \(L\ge128\) respectively); slopes are fitted to the unfloored values, so exact zeros are excluded from the fits.
 
+\subsection{Walk accounting for walk-based penalties}
+\label{app:walk_accounting}
+
+The walk-based penalties compared in Figure~\ref{fig:c1a_total_main} share one trace-series form, \(h(A)=\sum_{p\ge1}c_p\operatorname{tr}(B^p)\) with \(B=A\circ A\). The exponential has \(c_p=1/p!\), the DAG-GNN polynomial has \(c_p=\binom dp d^{-p}\) for \(p\le d\)~\cite{dag_1,nofears}, and DAGMA's barrier has \(c_p=1/(p\,s^p)\). For a single directed \(L\)-cycle with common edge strength \(\rho\) and all other nodes isolated, \(\operatorname{tr}(B^p)=L\rho^{2p}\) if \(L\mid p\) and \(0\) otherwise, so the cycle is measured at every walk length \(p=kL\). Traversal \(k\) contributes \(c_{kL}L\rho^{2kL}\) to the value and \(2c_{kL}\,kL\,\rho^{2kL-1}\) to the gradient on each cycle edge, and the repeat share is the fraction of either that comes from \(k\ge2\). These closed forms agree with autograd on the penalties themselves (maximum relative error \(5\times10^{-14}\) over \(L\in\{3,5,12\}\) and \(\rho\in\{0.6,0.9\}\)). At \(d=100\) and \(L=3\), the repeat share of the exponential and the polynomial penalty is below \(1\%\) of the value and \(2\%\) of the edge gradient at \(\rho=1\), and reaches \(8.8\%\) and \(16.4\%\) (exponential) or \(7.9\%\) and \(14.7\%\) (polynomial) at \(\rho=1.5\), the largest linear-SEM weight; for \(L=12\) it stays below \(3\times10^{-11}\) over \(\rho\in[0.3,1.5]\). DAGMA's barrier with \(s=1\) takes \(29.9\%\) of the value and \(53.1\%\) of the edge gradient of a 3-cycle at \(\rho=0.9\) from repeated traversals, and both shares tend to one at the domain boundary \(\rho^{2L}=s^L\), where the repeated-traversal series diverges. Multiplicity is thus a substantial effect of the log-det barrier near its boundary and a small one for the trace-exponential and polynomial penalties at weights up to one; for those two the main effect of the coefficient schedule is the length decay of Figure~\ref{fig:c1a_total_main}. These are properties of the penalties on an isolated cycle and do not by themselves explain differences in benchmark accuracy.
 
 \input{appendices/nips_2026_appendix_cycle_probe.tex}
 
@@ -782,38 +618,19 @@ This probe is not a training benchmark; it is a fixed-point local-sensitivity di
 \subsection{Induced structural matrix in the nonlinear solver}
 \label{app:nonlinear_induced_g}
 
-Following the nonlinear DAGMA parameterization, we define the induced nonnegative edge-strength surrogate
-\[
-A^{\mathrm{mag,nl}}_{ij}
-:=
-\left(
-\sum_{h=1}^{m_1}
-\widetilde U_{j,h,i}^{\,2}
-\right)^{1/2}.
-\]
-Thus \(A^{\mathrm{mag,nl}}_{ij}\) is the \(\ell_2\) norm of the first-layer weights linking source node \(i\) to the local hidden units of target node \(j\).
+Following the nonlinear DAGMA parameterization, we define the induced nonnegative edge-strength surrogate \(A^{\mathrm{mag,nl}}_{ij}:=\bigl(\sum_{h=1}^{m_1}(\Theta^{(1)}_{j,h,i})^{2}\bigr)^{1/2}\),
+the \(\ell_2\) norm of the first-layer weights \(\Theta^{(1)}\) linking source node \(i\) to the local hidden units of target node \(j\). When relation-side supervision is enabled, we map it to a soft structural matrix \(G^{\mathrm{nl}}_{ij}=a/(a+c)\) with \(a=A^{\mathrm{mag,nl}}_{ij}\), \(c>0\), for \(i\neq j\) and \(G^{\mathrm{nl}}_{ii}=0\). This ratio map preserves zeros and increases monotonically toward one. The SMNC relation head and the associated cycle and cue-relation losses are applied to \(G^{\mathrm{nl}}\) with the same readout equations.
 
-When relation-side supervision is enabled, we map \(A^{\mathrm{mag,nl}}\) to a soft structural matrix
-\[
-G^{\mathrm{nl}}_{ij}
-=
-g_{\mathrm{map}}\!\left(A^{\mathrm{mag,nl}}_{ij}\right),
-\qquad i\neq j,
-\qquad
-G^{\mathrm{nl}}_{ii}=0.
-\]
-Our default choice is the ratio map
-\[
-g_{\mathrm{ratio}}(a)=\frac{a}{a+c},
-\qquad c>0,
-\]
-which preserves zeros and increases monotonically toward one. We also support the alternative maps
-\[
-g_{\exp}(a)=1-\exp(-a/c),
-\qquad
-g_{\sigma}(a)=\sigma(a/c).
-\]
-The SMNC relation head and the associated cycle / cue-relation losses are then applied to \(G^{\mathrm{nl}}\) exactly as in the linear case.
+\paragraph{Clamped GEMM in the nonlinear head.}
+The nonlinear implementation evaluates the soft max-plus product with an older GEMM that clamps \(X/\tau_c\) and \(Y/\tau_c\) to \([-60,60]\) before exponentiating and floors the product at \(10^{-30}\). Every composed entry is therefore at least \(\tau_c\log10^{-30}\approx-6.91\) (\(\tau_c=0.1\)), including entries with no path. For the empty graph the exact scan gives \(U_{vv}=-\infty\) and zero loss, whereas this head gives an all-scale diagonal logit of about \(0.007\) and a cycle BCE of about \(0.70\) per node (\(d=100\), \(K=7\), \(\tau_c=\tau_s=0.1\)). Compositions below the floor have zero gradient: for an isolated cycle with gates \(0.5\) in \(d=64\), the per-edge gradient of this head equals that of the exact scan for \(L\le8\) and falls to \(3\)--\(8\%\) of it for \(L\ge16\). Theorem~\ref{thm:dyadic_semantics} and Lemma~\ref{lem:soft-excess} therefore do not hold for this head, and the nonlinear results are empirical.
+%%%%%%%%%%%%%%%%% Appendix: comparison with non-walk-based (spectral) penalties %%%%%%%%%%%%%%%%%
+
+\section{Comparison with non-walk-based (spectral) penalties}
+\label{app:nonwalk}
+
+The main text compares SMNC with penalties that pool weighted walks: NOTEARS, the polynomial penalties and DAGMA. SDCD~\cite{benchmark_sdcd} is a different kind of method. It constrains a spectral radius, builds neither a walk sum nor a closure, and returns one scalar. We therefore keep its comparison out of the main text and report only one probe here, with runs archived together with SDCD's MIT-licensed code. SDCD's benchmark rows are in Appendix~\ref{app:overview}, and its configuration is described in Appendix~\ref{app:baseline-protocol}.
+
+\input{appendices/sdcd_two_cycle_comparison.tex}
 
 %%%%%%%%%%%%%%%%% Appendix: Proofs and Technical Details %%%%%%%%%%%%%%%%%
 
@@ -842,25 +659,25 @@ The SMNC relation head and the associated cycle / cue-relation losses are then a
   \label{fig:smnc-computation-overview}
 \end{figure}
 
+\input{appendices/smnc_pseudocode.tex}
+
 \subsection{Proof of the hard dyadic scan semantics}
 \label{app:proof-dyadic-semantics}
 
 \begin{proof}[Proof of Theorem~\ref{thm:dyadic_semantics}]
-We prove the statement by induction on \(k\). For \(k=0\), \(U^{(0)}=E\), so \(U^{(0)}_{ij}\) is exactly the best log-score among paths of length one from \(i\) to \(j\). This matches the claim because \(2^0=1\).
+Write \(W^{(k)}_{ij}\) for the right-hand side, the best score of an \(i\to j\) walk of length in \([1,2^k]\). We prove \(U^{(k)}=W^{(k)}\) by induction on \(k\). For \(k=0\), \(U^{(0)}=E\) and the only walks of length one are single edges, so \(U^{(0)}_{ij}=E_{ij}=W^{(0)}_{ij}\) (with \(E_{ii}=-\infty\) forbidding self-loops).
 
-Assume the claim holds for some \(k\). The update
+Assume \(U^{(k)}=W^{(k)}\). The update
 \[
-U^{(k+1)}=U^{(k)}\vee\bigl(U^{(k)}\otimes U^{(k)}\bigr)
+U^{(k+1)}_{ij}=\max\Bigl\{U^{(k)}_{ij},\ \max_m\bigl(U^{(k)}_{im}+U^{(k)}_{mj}\bigr)\Bigr\}
 \]
-takes the maximum of two terms. The first term \(U^{(k)}_{ij}\) represents the best log-score among paths from \(i\) to \(j\) of length at most \(2^k\). The second term satisfies
-\[
-\bigl(U^{(k)}\otimes U^{(k)}\bigr)_{ij}
-=
-\max_m\bigl(U^{(k)}_{im}+U^{(k)}_{mj}\bigr).
-\]
-By the induction hypothesis, for each intermediate node \(m\), the quantity \(U^{(k)}_{im}+U^{(k)}_{mj}\) is the best concatenated log-score of an \(i\to m\) path of length at most \(2^k\) and an \(m\to j\) path of length at most \(2^k\). Hence it represents paths from \(i\) to \(j\) of length at most \(2^{k+1}\) obtained by concatenating two paths within the previous budget. Taking the maximum over \(m\) and over the skip term \(U^{(k)}_{ij}\) gives the best log-path score among all paths of length at most \(2^{k+1}\). This proves the induction step.
+takes the maximum of a skip term and a concatenation term.
 
-Since \(E_{ij}\le 0\), adding a repeated positive-length cycle cannot increase a path score. Thus a maximizing path may be chosen to be simple.
+(\(\le\)) The skip term is the score of a walk of length at most \(2^k\le2^{k+1}\). Each concatenation term \(U^{(k)}_{im}+U^{(k)}_{mj}\) is, by the induction hypothesis, the score of an \(i\to m\) walk followed by an \(m\to j\) walk, each of length in \([1,2^k]\), i.e.\ of an \(i\to j\) walk of length in \([2,2^{k+1}]\). Hence \(U^{(k+1)}_{ij}\le W^{(k+1)}_{ij}\).
+
+(\(\ge\)) Let \(\pi\) be any \(i\to j\) walk of length \(\ell\in[1,2^{k+1}]\). If \(\ell\le 2^k\), its score is at most \(W^{(k)}_{ij}=U^{(k)}_{ij}\), the skip term. Otherwise \(2^k<\ell\le2^{k+1}\); let \(m\) be the vertex reached after the first \(2^k\) steps of \(\pi\). This splits \(\pi\) into an \(i\to m\) walk of length \(2^k\) and an \(m\to j\) walk of length \(\ell-2^k\in[1,2^k]\), whose scores are at most \(U^{(k)}_{im}\) and \(U^{(k)}_{mj}\) by the induction hypothesis. Hence the score of \(\pi\) is at most \(U^{(k)}_{im}+U^{(k)}_{mj}\le U^{(k+1)}_{ij}\). Maximizing over \(\pi\) gives \(W^{(k+1)}_{ij}\le U^{(k+1)}_{ij}\), which completes the induction.
+
+Finally, since \(E\le 0\), every closed walk has non-positive score. If a maximizing walk repeats a vertex, deleting the closed sub-walk between the two visits does not lower its score and shortens it, so it stays within the budget. Repeating this yields a simple path if \(i\neq j\). If \(i=j\), first cut the walk at its first return to \(i\) and then delete closed sub-walks among the intermediate vertices; the result is a simple cycle through \(i\) (of length at least two, since \(E_{ii}=-\infty\)).
 \end{proof}
 
 \subsection{Proof of the length-stable cycle lower bound}
@@ -896,395 +713,118 @@ For \(a=K=\lceil\log_2 d\rceil\), the cycle is simple and hence \(L\le d\le
 \ge
 \log(\alpha/\beta).
 \]
-The implemented smooth recursion and smooth readouts are log-sum-exp relaxations
-of the corresponding hard maxima and therefore dominate the hard max values.
-The same lower bounds follow for the corresponding smooth readouts.
+The smooth recursion and smooth readouts are log-sum-exp relaxations
+of the corresponding hard maxima and therefore, in exact arithmetic, dominate the hard max values
+(Lemma~\ref{lem:soft-excess}).
+The same lower bounds follow for the corresponding smooth readouts; a finite-precision
+implementation can violate them where its exponential-space products underflow
+(Section~\ref{sec:smnc-properties}).
 \end{proof}
 
-\subsection{SMNC and fixed-coefficient walk-series heads}
-\label{app:fixed-walk-series}
-
-This section records a formal distinction between SMNC and fixed-coefficient walk-series heads. A fixed walk-series has the form
-\begin{equation}
-\label{eq:app-fixed-walk-series}
-P_c(G)_{ij}
-=
-\sum_{\ell\ge 1} c_\ell (G^\ell)_{ij},
-\end{equation}
-where the coefficients \(c_\ell\) are chosen in advance and do not depend on the active path or supervised pair. For example, whenever \(\rho(G)<s\),
-\begin{equation}
-\label{eq:app-neumann-expansion}
-(sI-G)^{-1}
-=
-\sum_{\ell\ge 0} s^{-(\ell+1)}G^\ell,
-\end{equation}
-so each walk length receives a fixed geometric discount. Trace-power acyclicity functions similarly assign fixed coefficients to closed walks of different lengths.
-
-\begin{proposition}[Non-equivalence to fixed-coefficient walk-series heads]
-\label{prop:non_equiv_walk_series}
-Fix a dyadic scale \(r\ge 1\) with \(2^r\le d-1\), and define the hard scale-specific normalized score
-\[
-F_r(G)_{ij}
-:=
-\exp\left(
-\frac{U^{(r)}_{ij}}{2^r}
-\right)
-=
-\exp\left(
-S^{(1),\max}_{ij}(\{r\})
-\right).
-\]
-There is no coefficient sequence \(\{c_\ell\}_{\ell\ge 1}\), even one allowed to depend on \(r\) and \(d\) but not on \(G\), such that
-\[
-F_r(G)_{ij}
-=
-\sum_{\ell\ge 1} c_\ell (G^\ell)_{ij}
-\]
-for all nonnegative zero-diagonal structural matrices \(G\). Consequently, the scale-normalized SMNC relation family is not equivalent to a fixed power-series, inverse, or walk-sum head.
-\end{proposition}
-
-\begin{proof}
-Let \(L=2^r\), and consider the chain
-\[
-i=v_0\to v_1\to\cdots\to v_L=j
-\]
-with all edge weights equal to \(p\in(0,1)\) and all other entries zero. The unique \(i\to j\) path has log-score \(L\log p=2^r\log p\), so the hard scale-specific normalized score is
-\[
-F_r(G)_{ij}
-=
-\exp\!\left(\frac{2^r\log p}{2^r}\right)
-=
-p.
-\]
-For any fixed walk-series head, only the length-\(L\) walk contributes, so
-\[
-\sum_{\ell\ge 1} c_\ell (G^\ell)_{ij}
-=
-c_Lp^L
-=
-c_{2^r}p^{2^r}.
-\]
-No constant \(c_{2^r}\) can make \(p=c_{2^r}p^{2^r}\) hold for all \(p\in(0,1)\) when \(r\ge 1\). This proves the claim.
-\end{proof}
-
-\begin{remark}[Scale-specific interpretation]
-\label{rem:app-scale-specific}
-The geometric-mean interpretation is exact for a fixed dyadic scale. The all-scale hard readout
-\[
-F_{\mathrm{all},K}(G)_{ij}
-:=
-\exp\left(
-S^{(1),\max}_{ij}(\Omega_{\mathrm{all}})
-\right)
-=
-\max_{t=0,\ldots,K}
-\exp\left(
-\frac{U^{(t)}_{ij}}{2^t}
-\right)
-\]
-is still not a fixed walk-series head, but its value on a chain is not generally equal to \(p\). For a length-\(L\) chain with common edge weight \(p\),
-\[
-U^{(t)}_{ij}
-=
-\begin{cases}
--\infty, & 2^t<L,\\
-L\log p, & 2^t\ge L.
-\end{cases}
-\]
-Thus, if \(L\le 2^K\),
-\[
-F_{\mathrm{all},K}(G)_{ij}
-=
-\max_{t:\,2^t\ge L}p^{L/2^t}
-=
-p^{L/2^K},
-\]
-because \(0<p<1\). Therefore \(F_r(G)_{ij}=p\) should be understood as a scale-specific statement, not as a property of the all-scale readout.
-\end{remark}
-
-
-\subsection{Induced \texorpdfstring{\(A\)}{A}-space update under \texorpdfstring{\(M,Z\)}{M,Z} steps}
-\label{app:induced-A-update}
-
-Because \(A=W_f\circ G\), first-order updates split into a magnitude route and a structural-gate route. The following decomposition is used only as a local route-isolation diagnostic; it is not meant to describe a full optimizer trajectory.
-
-\begin{lemma}[Induced \(A\)-space update under \(M,Z\) steps]
-\label{lem:induced_deltaA}
-Let
-\[
-A=(W_f(M)\circ G(Z))\circ(1-I),\quad
-W_f(M)=\beta\tanh(M),\quad
-G(Z)=\sigma(Z/\tau_g)\circ(1-I).
-\]
-Define
-\[
-F(A)=\mu\{\operatorname{score}(A)+\lambda_1\|A\|_1\}+h_s(A),
-\qquad
-\Psi(G)=\mu_{\rm cycle}\mathcal L_{\rm cyc}(G)+\mu_{\rm rel}\mathcal L_{\rm rel}(G),
-\]
-so that \(L(M,Z)=F(A(M,Z))+\Psi(G(Z))\). Let
-\[
-g_A\in\partial_A F(A),
-\qquad
-g_\Psi=\nabla_G\Psi(G),
-\]
-and let
-\[
-J_M=\frac{\partial W_f}{\partial M}
-=
-\beta(1-\tanh^2(M))\circ(1-I),
-\qquad
-J_Z=\frac{\partial G}{\partial Z}
-=
-\tau_g^{-1}G\circ(1-G)\circ(1-I).
-\]
-For one gradient step
-\[
-M^+=M-\eta_M\nabla_M L,
-\qquad
-Z^+=Z-\eta_Z\nabla_Z L,
-\]
-the induced effective-adjacency displacement satisfies, to first order,
-\[
-A(M^+,Z^+)-A(M,Z)
-=
-\Delta A_M+\Delta A_Z+o(\eta_M+\eta_Z),
-\]
-where
-\[
-\Delta A_M
-=
--\eta_M
-\left(G\circ J_M\right)^2\circ g_A,
-\]
-and
-\[
-\Delta A_Z
-=
--\eta_Z
-\left(W_f\circ J_Z\right)^2\circ g_A
--
-\eta_Z
-\left(W_f\circ J_Z^2\right)\circ g_\Psi .
-\]
-All products and powers are elementwise on off-diagonal entries.
-\end{lemma}
-
-\begin{proof}
-On off-diagonal entries, \(A=W_f\circ G\). A first-order expansion gives
-\[
-\Delta A
-=
-G\circ \Delta W_f + W_f\circ \Delta G + o(\|\Delta M\|+\|\Delta Z\|).
-\]
-Since
-\[
-\Delta W_f
-=
-J_M\circ \Delta M + o(\|\Delta M\|),
-\qquad
-\Delta G
-=
-J_Z\circ \Delta Z + o(\|\Delta Z\|),
-\]
-we have
-\[
-\Delta A
-=
-G\circ J_M\circ \Delta M
-+
-W_f\circ J_Z\circ \Delta Z
-+
-o(\|\Delta M\|+\|\Delta Z\|).
-\]
-
-The gradients of \(L(M,Z)=F(A(M,Z))+\Psi(G(Z))\) are
-\[
-\nabla_M L
-=
-(G\circ J_M)\circ g_A,
-\]
-and
-\[
-\nabla_Z L
-=
-(W_f\circ J_Z)\circ g_A
-+
-J_Z\circ g_\Psi .
-\]
-Substituting the gradient steps
-\[
-\Delta M=-\eta_M\nabla_M L,
-\qquad
-\Delta Z=-\eta_Z\nabla_Z L
-\]
-into the first-order expansion yields
-\[
-\Delta A_M
-=
--\eta_M
-(G\circ J_M)^2\circ g_A,
-\]
-and
-\[
-\Delta A_Z
-=
--\eta_Z
-(W_f\circ J_Z)^2\circ g_A
--
-\eta_Z
-(W_f\circ J_Z^2)\circ g_\Psi .
-\]
-This proves the claimed decomposition.
-\end{proof}
-
-\paragraph*{Two-edge gate-route vector-field probe}
-\label{app:two_edge_vector_field}
-
-Figure~\ref{fig:grad-prob} visualizes a two-dimensional local vector field on the
-\((A_{ij},A_{ji})\) plane. This probe is not a training trajectory; its purpose is to isolate the structural-gate route in Lemma~\ref{lem:induced_deltaA}. For each point \((a,b)\), we set \(A_{ij}=a\), \(A_{ji}=b\), and all other entries to zero. DAGMA is shown
-by the direct adjacency-space descent direction \(-\nabla_A h_s(A)\).
-
-For the factorized model, a point \(A\) alone does not uniquely determine
-\((W_f,G)\). We therefore fix \(W_f\) as a local magnitude background and
-set \(G=A/W_f\) on the two active edges. The main visualization uses the
-gate-aligned slice \(W_{f,ij}=W_{f,ji}=1\), so that
-\(G_{ij}=A_{ij}\) and \(G_{ji}=A_{ji}\). We then plot the \(A\)-space
-displacement induced by the \(Z\)-route term \(\Delta A_Z\) in
-Lemma~\ref{lem:induced_deltaA} under the local objective
-\(h_s(A)+\mu_{\rm cycle}L_{\rm cyc}(G)\). This isolates the
-closure-side decycling signal through \(G(Z)\). The full simultaneous
-update also contains the magnitude route \(\Delta A_M\), whose scale
-depends on the latent parameterization and optimizer scaling.
-
-Figure~\ref{fig:grad-prob} shows that the two fields behave differently
-near the high-cycle region \(A_{ij}A_{ji}\approx s\). The DAGMA barrier
-field follows the log-determinant contours and tends to reduce both
-directions jointly. In contrast, the isolated \(Z\)-route field bends more
-sharply toward reducing one side of the two-cycle, especially near the
-right and upper boundary of the feasible region. This more axis-aligned
-motion is the intended qualitative signature of a structural-gate
-decycling signal: the closure-side loss acts on \(G\) and can push the
-mutual-reachability pair away from the illegal cyclic state. The arrows are
-normalized, so the comparison is primarily directional; the colors report
-the unnormalized \(\log_{10}\|\Delta A\|\) only as a local signal-strength
-diagnostic.
-
-
-\subsection{Alternative exponentiated-score cycle analysis}
-\label{app:exp_cycle_analysis}
-
-This subsection analyzes an alternative all-scale exponentiated readout for completeness; it is not the main cycle loss used in the experiments.
-
-For the hard normalized readout, define the exponentiated score
-\[
-\widetilde R_{ij}^{(\gamma)}(\Omega)
-:=
-\exp\!\bigl(S_{ij}^{(\gamma),\max}(\Omega)\bigr).
-\]
-Because \(S_{ij}^{(\gamma),\max}(\Omega)\le 0\) under the hard max readout, we have
-\[
-0<\widetilde R_{ij}^{(\gamma)}(\Omega)\le 1.
-\]
-Consider the alternative cycle penalty
-\[
-\widetilde \ell_v^{\mathrm{cyc}}
-:=
--\log\!\Bigl(1-\widetilde R_{vv}^{(1)}(\Omega_{\mathrm{all}})\Bigr).
-\]
-
-\begin{corollary}[Length-independent lower bound for the exponentiated-score cycle loss]
-\label{cor:exp_cycle_lb}
-Under the assumptions of Theorem~\ref{thm:length_stable_cycle},
-\[
-\widetilde R_{vv}^{(1)}(\Omega_{\mathrm{all}})
-\ge \alpha/\beta,
-\]
-and therefore
-\[
-\widetilde \ell_v^{\mathrm{cyc}}
-=
--\log\!\Bigl(1-\widetilde R_{vv}^{(1)}(\Omega_{\mathrm{all}})\Bigr)
-\ge
--\log(1-\alpha/\beta),
-\]
-independently of the cycle length \(L\).
-\end{corollary}
-
-\begin{corollary}[Polynomial gradient decay for the exponentiated-score cycle loss]
-\label{cor:exp_poly_gradient}
-Assume the hard normalized readout with \(\gamma=1\), and suppose the cycle candidate at scale \(t=\lceil\log_2 L\rceil\) is uniquely active in the readout for node \(v\). Then for any edge \(e\) on the active cycle candidate,
-\[
-\frac{\partial \widetilde \ell_v^{\mathrm{cyc}}}{\partial \log g_e}
-=
-2^{-t}
-\frac{\widetilde R_{vv}^{(1)}(\Omega_{\mathrm{all}})}
-{1-\widetilde R_{vv}^{(1)}(\Omega_{\mathrm{all}})}.
-\]
-Since \(2^{t-1}<L\le 2^t\),
-\[
-\frac{1}{2L}
-\frac{\widetilde R_{vv}^{(1)}(\Omega_{\mathrm{all}})}
-{1-\widetilde R_{vv}^{(1)}(\Omega_{\mathrm{all}})}
-\le
-\frac{\partial \widetilde \ell_v^{\mathrm{cyc}}}{\partial \log g_e}
-\le
-\frac{1}{L}
-\frac{\widetilde R_{vv}^{(1)}(\Omega_{\mathrm{all}})}
-{1-\widetilde R_{vv}^{(1)}(\Omega_{\mathrm{all}})}.
-\]
-Hence this alternative normalized loss also pays only an \(O(1/L)\) factor.
-\end{corollary}
-
-\subsection{Dyadic scan details}
+\subsection{Numerically stabilized GEMM-oriented algebra}
 \label{app:dyadic_scan_unpack}
 
-\paragraph{Unpacking the hard recursion.}
-Here \(\bar U^{(0)}=E\) stores one-hop \(\log G\) scores. The product \(\bar U^{(0)}\otimes \bar U^{(0)}\) maximizes over intermediates and yields the best length-\(\le 2\) route in log-space; \(\bar U^{(1)}=\bar U^{(0)}\vee(\bar U^{(0)}\otimes \bar U^{(0)})\) keeps the stronger of the length-\(\le 1\) and length-\(\le 2\) explanations. Inductively, \(\bar U^{(k)}\) aggregates the best score among paths of length at most \(2^k\). Only \(K=\lceil\log_2 d\rceil\) rounds are required so that budgets cover simple routes up to length \(d-1\), giving \(O(\log d)\) depth without enumerating paths.
+In the linear solver, each soft composition is evaluated as one GEMM in shifted exponential space: with row shifts \(r_i=\max_m X_{im}\) and column shifts \(c_j=\max_m Y_{mj}\),
+\((X\otimes_{\tau_c}Y)_{ij}=r_i+c_j+\tau_c\log\sum_m e^{(X_{im}-r_i)/\tau_c}e^{(Y_{mj}-c_j)/\tau_c}\), computed in \texttt{float32}. Masked entries (\(E=-\infty\)) contribute exactly zero, and entries whose product underflows are set to \(-\infty\). The shift leaves \(U^{(k)}\) unchanged in exact arithmetic, but because it is per row and column rather than per entry, in \texttt{float32} it can drop an \((i,j)\) entry whose best composition lies far below \(r_i+c_j\), e.g.\ a long weak cycle next to strong incident edges (Section~\ref{sec:smnc-properties}). Relation logits are clipped to \([-50,50]\). The nonlinear solver uses a clamped variant of this GEMM (Appendix~\ref{app:nonlinear_induced_g}).
 
-% \begin{proof}[Proof of Proposition~\ref{thm:dyadic_semantics}]
-% By induction on \(k\). For \(k=0\), \(\bar U^{(0)}_{ij}=E_{ij}\) is exactly the best score among length-one paths when \(i\neq j\). Assuming the claim for \(k\), \(\bar U^{(k)}\otimes \bar U^{(k)}\) maximizes over splits \(i\to m\to j\) with each segment constrained to length \(\le 2^k\), hence encodes length \(\le 2^{k+1}\); joining with \(\vee\) retains the best length-\(\le 2^k\) or \(\le 2^{k+1}\) candidate.
-% \end{proof}
+\subsection{Proofs of the gradient factor, coarsest-scale dominance, and the soft-scan excess}
+\label{app:proof-coarsest-scale}
 
-\subsection{Active-scale interpretation of SMNC gradients}
-\label{app:active-scale-discussion}
+\begin{proof}[Proof of Corollary~\ref{cor:poly_gradient_decay_bce}]
+By Theorem~\ref{thm:dyadic_semantics}, \(U^{(a)}_{vv}\) is a maximum over the finite set of closed walks through
+\(v\) of length at most \(2^a\). If the cycle candidate \(C\) is its unique maximizer, the maximum is still
+attained only by \(C\) in a neighborhood of the current gates, and there
+\(U^{(a)}_{vv}=\sum_{e\in C}\log g_e\). Because \(E<0\) off the diagonal, deleting a closed sub-walk strictly
+increases a walk score, so a unique maximizer is a simple cycle and each of its edges appears once. Hence
+\(\partial S_{vv,a}/\partial\log g_e=2^{-a}\), and \(\operatorname{softplus}'=\sigma\) gives
+\(\partial\ell^{\rm cyc}_{v,a}/\partial\log g_e=2^{-a}\sigma(S_{vv,a})\). Finally,
+\(2^{k_L-1}<L\le2^{k_L}\) gives \(2^{-k_L}\in(1/(2L),1/L]\), and \(2^{K-1}<d\le2^K\) gives
+\(2^{-K}\in(1/(2d),1/d]\).
+\end{proof}
 
-\begin{remark}[Active scale in the all-scale readout]
-For the all-scale hard readout,
+\begin{lemma}[Coarsest-scale dominance of the hard readout]
+\label{lem:coarsest-scale}
+For the hard scan and any \(\gamma>0\), \(U^{(a)}_{ij}/2^{\gamma a}\) is non-decreasing in \(a\). Hence
+\(S^{(\gamma),\max}_{ij}(\Omega)=U^{(\max\Omega)}_{ij}/2^{\gamma\max\Omega}\), and the hard
+\(\Omega_{\mathrm{all}}\) and \(\Omega_{\mathrm{final}}\) readouts coincide.
+\end{lemma}
+
+\begin{proof}[Proof of Lemma~\ref{lem:coarsest-scale}]
+The skip term in Eq.~\eqref{eq:smnc-hard-recursion} gives \(U^{(a+1)}\ge U^{(a)}\) entrywise, and
+\(U^{(a)}\le 0\) because every walk score is a sum of entries \(E_e\le 0\). Hence, for any \(\gamma>0\),
 \[
-S_{vv}^{(1),\max}(\Omega_{\mathrm{all}})
-=
-\max_{a=0,\ldots,K}
-\frac{U^{(a)}_{vv}}{2^a}.
+\frac{U^{(a+1)}_{ij}}{2^{\gamma(a+1)}}\ \ge\ \frac{U^{(a)}_{ij}}{2^{\gamma(a+1)}}\ \ge\ \frac{U^{(a)}_{ij}}{2^{\gamma a}},
 \]
-When the active path-scale candidate is unique and contains edge \(e\), the local
-gradient factor is \(2^{-a^\star}\), where \(a^\star\) is the active scale.
-Thus the exact \(\Theta(1/L)\) factor in
-Corollary~\ref{cor:poly_gradient_decay_bce} is a scale-specific or
-minimal-covering-scale statement, not a universal guarantee for every all-scale
-soft readout. In the worst case
-\(a^\star=K=\lceil\log_2 d\rceil\), the local normalization factor is
-\(2^{-K}=\Theta(1/d)\).
-\end{remark}
+where the second step holds because dividing a non-positive number by a larger positive number cannot
+decrease it (the chain is read in the extended-real order and is immediate when \(U^{(a)}_{ij}=-\infty\)). Thus the maximum over \(\Omega\) is
+attained at \(\max\Omega\). If \(U^{(a)}_{ij}\) is finite it is strictly negative (off-diagonal gates lie in
+\((0,1)\)), the second inequality is strict, and the active scale \(\max\Omega\) is unique.
+\end{proof}
 
-\noindent\textbf{Scope clarification.}
-The \(\Theta(1/L)\) factor is a scale-specific statement for the minimal covering
-scale under dominant-candidate assumptions. An all-scale readout
-\(S^{(\gamma)}(\Omega_{\mathrm{all}})\) uses a maximum or smooth
-log-sum-exp over scales, so its local factor is determined by the active scale.
-Therefore the result is a local diagnostic of scale-normalized signal routing,
-not a guarantee that every all-scale training objective always behaves as
-\(\Theta(1/L)\) on every example.
+\paragraph{The bound in ``Objective used in our experiments''.}
+Let \(C\) satisfy the assumptions of Theorem~\ref{thm:length_stable_cycle} and be the unique maximizer of
+\(U^{(K)}_{vv}\) for every \(v\in C\). By Corollary~\ref{cor:poly_gradient_decay_bce} with \(a=K\), the diagonal
+terms of the nodes on \(C\) contribute
+\(\frac{1}{d\,2^K}\sum_{v\in C}\sigma(U^{(K)}_{vv}/2^K)\) to \(\partial\mathcal L_{\mathrm{cyc}}/\partial\log g_e\)
+for every \(e\in C\). Theorem~\ref{thm:length_stable_cycle} gives \(U^{(K)}_{vv}/2^K\ge\log(\alpha/\beta)\), and
+\(U^{(K)}_{vv}\le0\) gives \(\sigma(U^{(K)}_{vv}/2^K)\le1/2\); with \(d\le2^K<2d\) the contribution lies in
+\([L\sigma(\log(\alpha/\beta))/(2d^2),\,L/(2d^2)]\). For the unnormalized head \(\Lambda=U^{(K)}\), the same terms
+contribute \(\frac1d\sum_{v\in C}\sigma(U^{(K)}_{vv})\), and \(U^{(K)}_{vv}=\sum_{e\in C}\log g_e\le L\log p_{\max}\).
+Diagonal terms of other nodes add a non-negative amount wherever the hard readout is differentiable, since
+\(U^{(K)}\) is non-decreasing in every \(\log g_e\).
+These are derivatives in log-gate coordinates at fixed \(d\), for the hard scan. With \(g_e=\sigma(Z_e/\tau_g)\), the derivative with respect to the trained parameter carries the extra factor \((1-g_e)/\tau_g\), which vanishes as \(g_e\to1\). At finite \(\tau_c\), soft values dominate hard values (Lemma~\ref{lem:soft-excess}), but this does not imply a corresponding lower bound on the per-edge gradient.
 
-\begin{remark}[Why scale normalization changes long-cycle behavior]
+\begin{lemma}[Walk expansion and excess of the soft scan]
+\label{lem:soft-excess}
+Let \(U^{(k)}_{\mathrm{soft}}\) follow Eq.~\eqref{eq:smnc-soft-recursion} and \(U^{(k)}_{\mathrm{hard}}\)
+follow Eq.~\eqref{eq:smnc-hard-recursion}, from the same \(E\), and let \(T:=\exp(E/\tau_c)=G^{\circ1/\tau_c}\)
+(zero diagonal).
+\par (i) \(\exp(U^{(k)}_{\mathrm{soft}}/\tau_c)=\sum_{\ell=1}^{2^k}c_{k,\ell}T^\ell\) with integer coefficients
+\(c_{k,\ell}\ge1\) that do not depend on \(G\).
+\par (ii) \(0\le U^{(k)}_{\mathrm{soft},ij}-U^{(k)}_{\mathrm{hard},ij}\le(2^k-1)\tau_c\log(2d)\) whenever \(U^{(k)}_{\mathrm{hard},ij}>-\infty\);
+both states are \(-\infty\) at exactly the same entries.
+\par (iii) For \(\gamma=1\) and \(a\le b\),
+\(\widetilde U^{(a)}_{\mathrm{soft},ij}\le\widetilde U^{(b)}_{\mathrm{soft},ij}+\tau_c\log(2d)\), and the smooth
+readout of Eq.~\eqref{eq:smnc-readout-soft} satisfies
+\(S^{(1)}_{ij}(\Omega_{\mathrm{final}})\le S^{(1)}_{ij}(\Omega_{\mathrm{all}})\le
+S^{(1)}_{ij}(\Omega_{\mathrm{final}})+\tau_c\log(2d)+\tau_s\log(K+1)\).
+\end{lemma}
+\begin{proof}
+(i) Let \(H^{(k)}:=\exp(U^{(k)}_{\mathrm{soft}}/\tau_c)\). Since \(\exp((a\vee_{\tau_c}b)/\tau_c)=e^{a/\tau_c}+e^{b/\tau_c}\)
+and \(\exp((X\otimes_{\tau_c}Y)_{ij}/\tau_c)=\sum_m e^{X_{im}/\tau_c}e^{Y_{mj}/\tau_c}\), the soft recursion is
+\(H^{(k+1)}=H^{(k)}+(H^{(k)})^2\) with ordinary matrix multiplication and \(H^{(0)}=T\). If
+\(H^{(k)}=\sum_{\ell=1}^{2^k}c_{k,\ell}T^\ell\) with integers \(c_{k,\ell}\ge1\), then \(H^{(k+1)}\) has integer
+coefficients; for \(\ell\le2^k\) they are at least \(c_{k,\ell}\ge1\), and for \(2^k<\ell\le2^{k+1}\) they are
+\(\sum_{\ell_1+\ell_2=\ell}c_{k,\ell_1}c_{k,\ell_2}\ge1\), since \(\ell=2^k+(\ell-2^k)\) with both parts in \([1,2^k]\).
+
+(ii) Both soft operations are monotone in their arguments and dominate the corresponding maxima, so
+\(U_{\mathrm{soft}}^{(k)}\ge U_{\mathrm{hard}}^{(k)}\) by induction; an entry is \(-\infty\) in either scan exactly
+when all of its terms are. For the upper bound, log-sum-exp over \(n\) terms exceeds their maximum by at most
+\(\tau_c\log n\), and \(\otimes_{\tau_c}\) has \(d\) terms while \(\vee_{\tau_c}\) has two. Let \(g_k\ge0\) bound
+\(U^{(k)}_{\mathrm{soft}}-U^{(k)}_{\mathrm{hard}}\) on finite entries. Then
+\((U^{(k)}_{\mathrm{soft}}\otimes_{\tau_c}U^{(k)}_{\mathrm{soft}})_{ij}\le(U^{(k)}_{\mathrm{hard}}\otimes U^{(k)}_{\mathrm{hard}})_{ij}+2g_k+\tau_c\log d\),
+so \(U^{(k+1)}_{\mathrm{soft},ij}\le U^{(k+1)}_{\mathrm{hard},ij}+2g_k+\tau_c\log(2d)\). With \(g_0=0\), the recursion
+\(g_{k+1}=2g_k+\tau_c\log(2d)\) gives \(g_k=(2^k-1)\tau_c\log(2d)\).
+
+(iii) By (ii) and Lemma~\ref{lem:coarsest-scale},
+\(\widetilde U^{(a)}_{\mathrm{soft}}\le\widetilde U^{(a)}_{\mathrm{hard}}+(1-2^{-a})\tau_c\log(2d)\le
+\widetilde U^{(b)}_{\mathrm{hard}}+\tau_c\log(2d)\le\widetilde U^{(b)}_{\mathrm{soft}}+\tau_c\log(2d)\). The
+readout over the \(K+1\) scales of \(\Omega_{\mathrm{all}}\) lies between its largest term, which is at least
+\(\widetilde U^{(K)}_{\mathrm{soft}}=S^{(1)}(\Omega_{\mathrm{final}})\), and that term plus \(\tau_s\log(K+1)\);
+applying the first claim with \(b=K\) completes the proof.
+\end{proof}
+Thus, in contrast to the hard scan, soft states can be positive and the soft normalized sequence need not
+be monotone in \(a\); Lemma~\ref{lem:soft-excess}(iii) bounds the resulting violation. Part (i) is the
+tempered walk-series form used in Section~\ref{sec:wg-factorized}: each extra traversal of a cycle with gate
+product \(Q\) multiplies a walk term by \(Q^{1/\tau_c}\), but the fixed counts \(c_{k,\ell}\) grow rapidly with \(\ell\) over most of the range (e.g.\ \(c_{7,\ell}=1,7,42,231,\dots\), peaking near \(10^{25}\) at \(\ell=74\)),
+so repeated traversals are discounted, not removed. On an isolated cycle the multiplicity enters the gradient
+through \(r=\partial U^{(K)}_{vv}/\partial\log Q=\sum_m m\,\omega_m\ge1\)
+(Appendix~\ref{app:cycle-weight-bounds}); for \(d=128\) and \(\tau_c=0.1\), a 2-cycle with both gates \(0.9\) has
+\(r\approx11.7\) and one with gates \(0.7\) has \(r\approx1.03\).
+
+\begin{remark}[Active scale and length behavior]
 \label{rem:old_vs_new_decay}
-On a uniform-gate chain or cycle, a raw product-style path log-score scales as
-\(L\log p\), so a zero-target BCE factor behaves like
-\(\sigma(L\log p)\approx p^L\). SMNC instead normalizes dyadic path scores by
-their scale budgets: at the minimal covering scale this gives a
-\(\Theta(1/L)\)-type local routing factor, while the final-scale readout used in
-our main implementation gives a \(\Theta(1/d)\)-type factor. This is a local
-scale-normalization statement, not a global optimization guarantee.
+On a uniform-gate chain or cycle, a raw product-style path log-score scales as \(L\log p\), so a zero-target BCE factor behaves like \(\sigma(L\log p)\approx p^L\). SMNC instead normalizes dyadic path scores by their scale budgets. For the hard all-scale readout, \(S_{vv}^{(1),\max}(\Omega_{\mathrm{all}})=\max_{a=0,\ldots,K}U^{(a)}_{vv}/2^a\), and by Lemma~\ref{lem:coarsest-scale} the active scale is \(a^\star=K=\lceil\log_2 d\rceil\) whenever \(U^{(K)}_{vv}\) is finite, so the local factor is \(2^{-K}=\Theta(1/d)\), the same as for \(\Omega_{\mathrm{final}}\) (the readout of our linear runs). The \(\Theta(1/L)\) factor of Corollary~\ref{cor:poly_gradient_decay_bce} is a minimal-covering-scale statement, not a property of the all-scale or final-scale readouts. With smooth scale aggregation (\(\tau_s>0\), as in our nonlinear runs) and the hard scan, \(\partial S^{(1)}_{vv}(\Omega_{\mathrm{all}})/\partial\log g_e=\sum_a w_a\,\partial\widetilde U^{(a)}_{vv}/\partial\log g_e\) with \(w_a\propto\exp(\widetilde U^{(a)}_{vv}/\tau_s)\). Because \(U^{(a)}_{vv}\le U^{(K)}_{vv}\le0\), \(w_a/w_K\le\exp\bigl(-(2^{K-a}-1)\lvert\widetilde U^{(K)}_{vv}\rvert/\tau_s\bigr)\), so finer scales contribute only when \(\lvert\widetilde U^{(K)}_{vv}\rvert\lesssim\tau_s\). On an isolated length-\(L\) cycle the factor is \(\sum_{a\ge k_L}w_a2^{-a}\in[2^{-K},2^{-k_L}]\); for example, at \(d=128\), \(\tau_s=0.1\), \(L=3\) and gates \(0.95\), the per-edge BCE derivative is about \(3.9\times10^{-2}\), versus \(3.9\times10^{-3}\) for \(\Omega_{\mathrm{final}}\).
 \end{remark}
 % Sufficient-weight analysis for the controlled cycle probes.
 \input{appendices/nips_2026_appendix_cycle_weight_bounds.tex}
@@ -1292,599 +832,78 @@ scale-normalization statement, not a global optimization guarantee.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \newpage
 
-\section{Additional synthetic result plots}
+\section{Additional synthetic results}
 \label{app:more-results}
 
-\subsection{Gaussian linear RAW dSHD curves}
-\label{app:linear-raw-curves}
+\subsection{Across-\texorpdfstring{\(d\)}{d} overview and compact tables}
+\label{app:overview}
+
+Figure~\ref{fig:overview_raw_dshd} shows RAW dSHD across graph sizes for ER\(\,\in\{2,4,8\}\) on linear and nonlinear SEMs, for every method we ran. Tables~\ref{tab:compact_raw_dshd}--\ref{tab:compact_topk_dshd} list all methods at \(d=100\) for every edge density. TOPK keeps up to \(s_0\) edges and is an oracle-sparsity diagnostic. Results for the other graph sizes and for the remaining metrics come from the same archived runs and are omitted for length.
 
 \begin{figure}[H]
-    \centering
-    \captionsetup[subfigure]{justification=centering, labelfont=bf, font=small}
-
-    \begin{subfigure}[t]{0.48\textwidth}
-        \centering
-        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_linear/mean_std/ER2_main_shd_directed_edgewise_mean_std.pdf}
-        \caption{ER = 2}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}[t]{0.48\textwidth}
-        \centering
-        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_linear/mean_std/ER4_main_shd_directed_edgewise_mean_std.pdf}
-        \caption{ER = 4}
-    \end{subfigure}
-
-    \vspace{2mm}
-
-    \begin{subfigure}[t]{0.48\textwidth}
-        \centering
-        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_linear/mean_std/ER5_main_shd_directed_edgewise_mean_std.pdf}
-        \caption{ER = 5}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}[t]{0.48\textwidth}
-        \centering
-        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_linear/mean_std/ER6_main_shd_directed_edgewise_mean_std.pdf}
-        \caption{ER = 6}
-    \end{subfigure}
-
-    \vspace{2mm}
-
-    \begin{subfigure}[t]{0.48\textwidth}
-        \centering
-        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_linear/mean_std/ER7_main_shd_directed_edgewise_mean_std.pdf}
-        \caption{ER = 7}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}[t]{0.48\textwidth}
-        \centering
-        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_linear/mean_std/ER8_main_shd_directed_edgewise_mean_std.pdf}
-        \caption{ER = 8}
-    \end{subfigure}
-
-    \caption{
-    Gaussian linear SEMs under \textbf{RAW} post-processing.
-    We plot directed edgewise SHD (dSHD) versus dimension \(d\) across representative density levels.
-    RAW evaluation uses each method's thresholded output directly and therefore reflects both ranking quality and threshold calibration.}
-    \label{fig:linear_raw_dshd_full}
+  \centering
+  \includegraphics[width=\linewidth]{images/overview_raw_dshd.pdf}
+  \caption{RAW dSHD across graph size \(d\) for ER\(\,=2,4,8\) (columns), Gaussian linear (top) and nonlinear (bottom) SEMs. Lines show the mean over 5 datasets and bands one standard deviation; lower is better. SMNC denotes bounded WG + SMNC (linear) and induced + SMNC (nonlinear). GOLEM was not run on the nonlinear SEMs.}
+  \label{fig:overview_raw_dshd}
 \end{figure}
 
-\subsection{Gaussian linear TOPK dSHD curves}
-\label{app:linear-curves}
-
-\begin{figure}[H]
-    \centering
-    \captionsetup[subfigure]{justification=centering, labelfont=bf, font=small}
-
-    \begin{subfigure}[t]{0.48\textwidth}
-        \centering
-        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_linear/mean_std/ER2_topk_shd_directed_edgewise_mean_std.pdf}
-        \caption{ER = 2}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}[t]{0.48\textwidth}
-        \centering
-        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_linear/mean_std/ER4_topk_shd_directed_edgewise_mean_std.pdf}
-        \caption{ER = 4}
-    \end{subfigure}
-
-    \vspace{2mm}
-
-    \begin{subfigure}[t]{0.48\textwidth}
-        \centering
-        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_linear/mean_std/ER5_topk_shd_directed_edgewise_mean_std.pdf}
-        \caption{ER = 5}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}[t]{0.48\textwidth}
-        \centering
-        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_linear/mean_std/ER6_topk_shd_directed_edgewise_mean_std.pdf}
-        \caption{ER = 6}
-    \end{subfigure}
-
-    \vspace{2mm}
-
-    \begin{subfigure}[t]{0.48\textwidth}
-        \centering
-        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_linear/mean_std/ER7_topk_shd_directed_edgewise_mean_std.pdf}
-        \caption{ER = 7}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}[t]{0.48\textwidth}
-        \centering
-        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_linear/mean_std/ER8_topk_shd_directed_edgewise_mean_std.pdf}
-        \caption{ER = 8}
-    \end{subfigure}
-
-    \caption{
-    Gaussian linear SEMs under \textbf{TOPK} post-processing.
-    We plot directed edgewise SHD (dSHD) versus dimension \(d\) across representative density levels.
-    TOPK keeps the \(s_0\) largest-magnitude off-diagonal entries and should be interpreted as an oracle-sparsity ranking/orientation diagnostic.}
-    \label{fig:linear_topk_dshd_full}
-\end{figure}
-
-
-
-
-\subsection{Gaussian nonlinear RAW dSHD curves}
-\label{app:nonlinear-raw-curves}
-
-\begin{figure}[H]
-    \centering
-    \captionsetup[subfigure]{justification=centering, labelfont=bf, font=small}
-
-    \begin{subfigure}[t]{0.48\textwidth}
-        \centering
-        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_nonlinear/mean_std/ER2_main_shd_directed_edgewise_mean_std.pdf}
-        \caption{ER = 2}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}[t]{0.48\textwidth}
-        \centering
-        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_nonlinear/mean_std/ER4_main_shd_directed_edgewise_mean_std.pdf}
-        \caption{ER = 4}
-    \end{subfigure}
-
-    \vspace{2mm}
-
-    \begin{subfigure}[t]{0.48\textwidth}
-        \centering
-        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_nonlinear/mean_std/ER5_main_shd_directed_edgewise_mean_std.pdf}
-        \caption{ER = 5}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}[t]{0.48\textwidth}
-        \centering
-        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_nonlinear/mean_std/ER6_main_shd_directed_edgewise_mean_std.pdf}
-        \caption{ER = 6}
-    \end{subfigure}
-
-    \vspace{2mm}
-
-    \begin{subfigure}[t]{0.48\textwidth}
-        \centering
-        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_nonlinear/mean_std/ER7_main_shd_directed_edgewise_mean_std.pdf}
-        \caption{ER = 7}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}[t]{0.48\textwidth}
-        \centering
-        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_nonlinear/mean_std/ER8_main_shd_directed_edgewise_mean_std.pdf}
-        \caption{ER = 8}
-    \end{subfigure}
-
-    \caption{
-    Gaussian nonlinear SEMs under \textbf{RAW} post-processing.
-    We plot directed edgewise SHD (dSHD) versus dimension \(d\) across representative density levels.
-    RAW evaluation uses each method's thresholded output directly and therefore reflects both ranking quality and threshold calibration.}
-    \label{fig:nonlinear_main_dshd_full}
-\end{figure}
-
-\subsection{Gaussian nonlinear TOPK dSHD curves}
-\label{app:nonlinear-curves}
-
-\begin{figure}[H]
-    \centering
-    \captionsetup[subfigure]{justification=centering, labelfont=bf, font=small}
-
-    \begin{subfigure}[t]{0.48\textwidth}
-        \centering
-        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_nonlinear/mean_std/ER2_topk_shd_directed_edgewise_mean_std.pdf}
-        \caption{ER = 2}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}[t]{0.48\textwidth}
-        \centering
-        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_nonlinear/mean_std/ER4_topk_shd_directed_edgewise_mean_std.pdf}
-        \caption{ER = 4}
-    \end{subfigure}
-
-    \vspace{2mm}
-
-    \begin{subfigure}[t]{0.48\textwidth}
-        \centering
-        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_nonlinear/mean_std/ER5_topk_shd_directed_edgewise_mean_std.pdf}
-        \caption{ER = 5}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}[t]{0.48\textwidth}
-        \centering
-        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_nonlinear/mean_std/ER6_topk_shd_directed_edgewise_mean_std.pdf}
-        \caption{ER = 6}
-    \end{subfigure}
-
-    \vspace{2mm}
-
-    \begin{subfigure}[t]{0.48\textwidth}
-        \centering
-        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_nonlinear/mean_std/ER7_topk_shd_directed_edgewise_mean_std.pdf}
-        \caption{ER = 7}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}[t]{0.48\textwidth}
-        \centering
-        \includegraphics[width=0.96\linewidth]{images/plots_benchmark_nonlinear/mean_std/ER8_topk_shd_directed_edgewise_mean_std.pdf}
-        \caption{ER = 8}
-    \end{subfigure}
-
-    \caption{
-    Gaussian nonlinear SEMs under \textbf{TOPK} post-processing.
-    We plot directed edgewise SHD (dSHD) versus dimension \(d\) across representative density levels.
-    TOPK keeps the \(s_0\) largest-magnitude off-diagonal entries and should be interpreted as an oracle-sparsity ranking/orientation diagnostic.}
-    \label{fig:nonlinear_topk_dshd_full}
-\end{figure}
-
-
-\subsection{Gaussian linear tables}
-\label{app:full-linear-tables}
-
-\input{images/plots_benchmark_linear/tables/linear_table_compact_main_topk_bold.tex}
-
-\subsection{Gaussian nonlinear tables}
-\label{app:full-nonlinear-tables}
-
-\input{images/plots_benchmark_nonlinear/tables/nonlinear_table_compact_main_topk_bold.tex}
+\input{images/tables_compact_d100.tex}
+\input{appendices/baseline_protocol.tex}
 
 %%%%% Sachs Order %%%%%%%%%
 
-\subsection{Sachs order-cue construction}
+\subsection{Sachs reachability-cue construction}
 \label{app:sachs_order_cues}
 
+\paragraph{Training protocol and reproduction.}
+The reported runs use the pooled, column-wise z-scored Sachs data, seed 0,
+four outer stages, initial \(\mu_{\mathrm{init}}=0.1\) with factor 0.1,
+and output threshold \(0.3\). The cycle-enabled variants use initial
+\(\mu_{\mathrm{cycle}}=0.3\) with factor 0.1; the active soft losses use
+initial \(\mu_{\mathrm{rel}}=0.5\) with factor 0.99. The cycle-off row uses
+the same internal nonlinear backbone with \(\mu_{\mathrm{cycle}}=0\).
+Archived CPU/GPU reruns reproduce the thresholded directed graphs of all
+four cycle-enabled 12-cue/no-cue variants. These are fixed-seed
+reproductions, not additional independent-seed trials; the cycle-off and
+22-cue oracle rows were not included in that reproduction study.
+
 \paragraph{Reference network.}
-For the Sachs real-data experiment we use the standard 17-edge Sachs reference
-DAG distributed with \texttt{bnlearn}:
-\[
-\texttt{https://www.bnlearn.com/research/sachs05/}.
-\]
-We use this graph as a benchmark reference network, not as an absolute
-biological ground truth.  Let this reference DAG be
-\[
-\mathcal G_{17}=(V,E_{17}),
-\]
-with variables
-\[
-V=\{
-\mathrm{Raf},\mathrm{Mek},\mathrm{Plcg},\mathrm{PIP2},\mathrm{PIP3},
-\mathrm{Erk},\mathrm{Akt},\mathrm{PKA},\mathrm{PKC},\mathrm{P38},\mathrm{Jnk}
-\}.
-\]
-The directed edge set used in our evaluation is
-\[
-\begin{aligned}
-E_{17}=\{&
-\mathrm{PKC}\to\mathrm{PKA},\;
-\mathrm{PKC}\to\mathrm{Raf},\;
-\mathrm{PKC}\to\mathrm{Mek},\;
-\mathrm{PKC}\to\mathrm{P38},\;
-\mathrm{PKC}\to\mathrm{Jnk},\\
-&
-\mathrm{PKA}\to\mathrm{Raf},\,
-\mathrm{PKA}\to\mathrm{Mek},\,
-\mathrm{PKA}\to\mathrm{Erk},\,
-\mathrm{PKA}\to\mathrm{Akt},\,
-\mathrm{PKA}\to\mathrm{P38},\,
-\mathrm{PKA}\to\mathrm{Jnk},\\
-&
-\mathrm{Raf}\to\mathrm{Mek},\;
-\mathrm{Mek}\to\mathrm{Erk},\;
-\mathrm{Erk}\to\mathrm{Akt},\\
-&
-\mathrm{Plcg}\to\mathrm{PIP3},\;
-\mathrm{Plcg}\to\mathrm{PIP2},\;
-\mathrm{PIP3}\to\mathrm{PIP2}
-\}.
-\end{aligned}
-\]
+We use the standard 17-edge Sachs reference DAG \(\mathcal G_{17}\) distributed with \texttt{bnlearn} (\url{https://www.bnlearn.com/research/sachs05/}) on the eleven variables Raf, Mek, Plcg, PIP2, PIP3, Erk, Akt, PKA, PKC, P38, Jnk. Its edges are PKC\(\to\){PKA, Raf, Mek, P38, Jnk}; PKA\(\to\){Raf, Mek, Erk, Akt, P38, Jnk}; Raf\(\to\)Mek; Mek\(\to\)Erk; Erk\(\to\)Akt; Plcg\(\to\){PIP3, PIP2}; PIP3\(\to\)PIP2.
 
-\paragraph{Matched interventional comparisons.}
-We construct a small set of pairwise reachability cues from the continuous
-Sachs interventional conditions.  These cues are not direct-edge labels.  A
-cue \(i\leadsto j\) means that \(i\) is treated as upstream of \(j\) in the
-closure sense, possibly through a multi-hop path.
+\paragraph{Cue sources.}
+A cue \(i\leadsto j\) means that \(i\) is upstream of \(j\) in the closure sense, possibly through a multi-hop path. Cues come from matched intervention/reference comparisons in the continuous Sachs conditions: Mek (\texttt{u0126}), Akt (\texttt{aktinhib}), PKC (\texttt{g0076}) and PIP2 (\texttt{psitect}) interventions, each against its matching \texttt{cd3cd28} or \texttt{cd3cd28\_icam2} background, and PKA activation (\texttt{b2camp.csv}) against both backgrounds. The PKA rows use a PKA-activation condition and not a stimulus-matched background, so we treat that evidence as weaker. For each target \(i\) and response \(j\neq i\) we compare \(X_j\) under the intervention and under the matched reference by the Kolmogorov--Smirnov statistic \(D_{ij}\), the robust median effect \(E_{ij}=(\operatorname{median}X_j^{\mathrm{int}}-\operatorname{median}X_j^{\mathrm{ref}})/(\operatorname{IQR}X_j^{\mathrm{ref}}+10^{-8})\), and \(S^{\mathrm{stat}}_{ij}=D_{ij}|E_{ij}|\). Pairs are retained when \(D_{ij}\ge0.20\), \(|E_{ij}|\ge0.30\) and \(S^{\mathrm{stat}}_{ij}\ge0.20\), and pairs seen in several backgrounds are ranked by \(\max_bS^{\mathrm{stat},(b)}_{ij}+0.25\operatorname{mean}_bS^{\mathrm{stat},(b)}_{ij}+0.20\,n_{\mathrm{bg}}(i,j)\), where \(n_{\mathrm{bg}}\) is the number of supporting backgrounds.
 
-We first form matched intervention/reference comparisons for conditions with
-clear measured-node targets:
-\[
-\begin{array}{lll}
-\mathrm{Mek}:  & \texttt{cd3cd28\_u0126.csv}       & \text{vs. } \texttt{cd3cd28.csv},\\
-\mathrm{Akt}:  & \texttt{cd3cd28\_aktinhib.csv}    & \text{vs. } \texttt{cd3cd28.csv},\\
-\mathrm{PKC}:  & \texttt{cd3cd28\_g0076.csv}       & \text{vs. } \texttt{cd3cd28.csv},\\
-\mathrm{PIP2}: & \texttt{cd3cd28\_psitect.csv}     & \text{vs. } \texttt{cd3cd28.csv},\\[0.25em]
-\mathrm{Mek}:  & \texttt{cd3cd28icam2\_u0126.csv}      & \text{vs. } \texttt{cd3cd28\_icam2.csv},\\
-\mathrm{Akt}:  & \texttt{cd3cd28icam2\_aktinhib.csv}   & \text{vs. } \texttt{cd3cd28\_icam2.csv},\\
-\mathrm{PKC}:  & \texttt{cd3cd28icam2\_g0076.csv}      & \text{vs. } \texttt{cd3cd28\_icam2.csv},\\
-\mathrm{PIP2}: & \texttt{cd3cd28icam2\_psit.csv}       & \text{vs. } \texttt{cd3cd28\_icam2.csv}.
-\end{array}
-\]
-For each target \(i\) and response variable \(j\neq i\), we compare the
-one-dimensional continuous distributions
-\[
-X_j \mid \text{intervention on } i
-\qquad\text{and}\qquad
-X_j \mid \text{matched reference}.
-\]
-We compute a Kolmogorov--Smirnov statistic \(D_{ij}\), a robust median effect
-\[
-E_{ij}
-=
-\frac{
-\operatorname{median}(X_j^{\mathrm{int}})
--
-\operatorname{median}(X_j^{\mathrm{ref}})
-}{
-\operatorname{IQR}(X_j^{\mathrm{ref}})+10^{-8}
-},
-\]
-and a response-strength score
-\[
-S^{\mathrm{stat}}_{ij}=D_{ij}|E_{ij}|.
-\]
-Candidate responses are initially retained when
-\[
-D_{ij}\ge 0.20,\qquad |E_{ij}|\ge 0.30,\qquad
-S^{\mathrm{stat}}_{ij}\ge 0.20.
-\]
-For pairs appearing in multiple matched backgrounds, we aggregate evidence by
-\[
-\operatorname{score}(i,j)
-=
-\max_b S_{ij}^{\mathrm{stat},(b)}
-+
-0.25\,\operatorname{mean}_b S_{ij}^{\mathrm{stat},(b)}
-+
-0.20\,n_{\mathrm{bg}}(i,j),
-\]
-where \(n_{\mathrm{bg}}(i,j)\) is the number of supporting backgrounds.
-
-\paragraph{Reference-filtered balanced 12-cue set.}
-This procedure is oracle-assisted: we use the 17-edge reference closure to
-filter unstable directions.  In preliminary screening, Akt and PIP2 as source
-nodes produced more no-path or reverse-direction candidates, so we exclude
-Akt and PIP2 as cue sources.  They may still appear as response nodes.
-
-The final data-derived cue set contains 12 pairwise reachability relations:
-\[
-\begin{aligned}
-\mathcal C_{\mathrm{data}}
-=
-\{&
-\mathrm{PKC}\leadsto \mathrm{Mek},\;
-\mathrm{PKC}\leadsto \mathrm{P38},\;
-\mathrm{PKC}\leadsto \mathrm{Akt},\;
-\mathrm{PKC}\leadsto \mathrm{Raf},\\
-&
-\mathrm{PKC}\leadsto \mathrm{Jnk},\;
-\mathrm{PKC}\leadsto \mathrm{Erk},\;
-\mathrm{PKC}\leadsto \mathrm{PKA},\\
-&
-\mathrm{Mek}\leadsto \mathrm{Akt},\;
-\mathrm{Mek}\leadsto \mathrm{Erk},\\
-&
-\mathrm{PKA}\leadsto \mathrm{Mek},\;
-\mathrm{PKA}\leadsto \mathrm{Jnk},\;
-\mathrm{PKA}\leadsto \mathrm{P38}
-\}.
-\end{aligned}
-\]
-All 12 pairs are consistent with the transitive closure of
-\(\mathcal G_{17}\).  We therefore describe this setting as a
-data-induced, reference-filtered weak-order experiment rather than a fully
-unsupervised order-extraction procedure.
+\paragraph{Reference-filtered 12-cue set.}
+This step is oracle-assisted: we use the reference closure to filter unstable directions. Akt and PIP2 are excluded as cue sources, because they produced more no-path or reverse-direction candidates in preliminary screening; they may still be responses. The set takes the seven highest-scoring PKC-sourced pairs, the two Mek-sourced pairs whose responses are downstream of Mek in the reference (Erk, Akt), and the three highest-scoring PKA-sourced pairs from \texttt{b2camp.csv} (PKC is excluded as a response because it is upstream of PKA in \(\mathcal G_{17}\)); responses are restricted to the eight protein-kinase nodes (excluding Plcg, PIP2, PIP3). The 12 relations are PKC\(\leadsto\){Mek, P38, Akt, Raf, Jnk, Erk, PKA}, Mek\(\leadsto\){Akt, Erk} and PKA\(\leadsto\){Mek, Jnk, P38}. All are consistent with the transitive closure of \(\mathcal G_{17}\), so we describe this as a data-induced, reference-filtered weak-cue experiment and not as unsupervised cue extraction.
 
 \paragraph{Oracle closure supplement.}
-We also evaluate a larger oracle diagnostic.  Define
-\[
-\operatorname{Reach}_{17}(i,j)
-=
-\mathbf 1\{j \text{ is reachable from } i \text{ in } \mathcal G_{17}\}.
-\]
-The data-plus-oracle setting adds all additional pairs
-\[
-(i,j):\operatorname{Reach}_{17}(i,j)=1
-\]
-that are not already in \(\mathcal C_{\mathrm{data}}\), again excluding Akt
-and PIP2 as source nodes.  This produces 22 positive reachability cues in
-total.  This oracle supplement is used only to test whether denser
-reference-order supervision further improves recovery.
+The oracle-augmented setting adds every pair \((i,j)\) with \(j\) reachable from \(i\) in \(\mathcal G_{17}\) that is not already a cue, again excluding Akt and PIP2 as sources, for 22 positive cues in total. It only tests whether denser reachability supervision improves recovery further. Table~\ref{tab:sachs_oracle_supplement} reports this comparison separately from the 12-cue ablation.
+
+\input{images/tables_sachs_oracle_supplement.tex}
 
 \paragraph{Encoding as closure-side supervision.}
-For each selected pair \(i\leadsto j\), we set
+For the positive-only variant, the active target set consists of the 12
+selected forward pairs with target 1, and no hard exclusions are applied.
+The hard-only variant uses the same pairs to forbid reverse direct edges
+but has no active relation loss. The hard+soft variant applies these
+hard exclusions and supervises both the 12 forward targets at 1 and the
+12 reverse targets at 0. Let \(M^{\mathrm{cue}}_{ij}\) be the binary
+supervision mask and \(O^{\mathrm{cue}}_{ij}\) its binary target.
+For either active soft loss, the implementation averages BCE over the
+supervised entries:
 \[
-O_{ij}=1,\qquad M_{ij}=1,
+\mathcal L_{\mathrm{rel}}=
+\frac{\sum_{i\ne j}M^{\mathrm{cue}}_{ij}\,
+\ell_{\mathrm{BCE}}(S_{ij},O^{\mathrm{cue}}_{ij})}{\sum_{i\ne j}M^{\mathrm{cue}}_{ij}}.
 \]
-and add the reverse-exclusion target
-\[
-O_{ji}=0,\qquad M_{ji}=1.
-\]
-Thus \(K\) positive reachability cues produce \(2K\) supervised off-diagonal
-closure entries.  The relation loss is
-\[
-\mathcal L_{\mathrm{rel}}
-=
-\sum_{(i,j):M_{ij}=1}
-\ell_{\mathrm{BCE}}\!\left(S_{ij},O_{ij}\right),
-\]
-where \(S_{ij}\) is the SMNC closure-side reachability logit.  When order cues
-are used, we also apply hard reverse-edge exclusion to the same forbidden
-directions.  These constraints act on closure-space reachability and reverse
-direct-edge exclusions; they do not force selected reachability pairs to be
-direct edges.
-
-\subsection{Additional ablations with hard reverse-edge exclusion from ancestry cues}
-\label{app:hard-mask}
-
-We additionally study a stronger hybrid variant in which sampled ancestry cues are converted into hard reverse-edge exclusion.
-Concretely, we first sample a subset of nodes with coverage
-\[
-p_{\mathrm{node}}\in\{0.3,0.6,0.9\},
-\]
-and, whenever an ancestry cue $\operatorname{Anc}(i,j)$ is observed, we forbid the reverse direct edge by enforcing
-\[
-G_{ji}=W_{f,ji}=A_{ji}=0.
-\]
-When incomparable pairs are included, both directions are forbidden.
-This produces a partial hard directional mask whose strength is controlled by the node coverage \(p_{\mathrm{node}}\).
-The purpose of this ablation is not to redefine the main method, but to separate two effects:
-(i) exact local edge exclusion through hard directional masks, and
-(ii) softer relation-side refinement through cycle and off-diagonal BCE supervision.
-
-\begin{figure}[t]
-    \centering
-    \captionsetup[subfigure]{justification=centering, labelfont=bf, font=small}
-
-    \begin{subfigure}[t]{0.48\textwidth}
-        \centering
-        \includegraphics[width=0.96\linewidth]{images/linear_order/by_er_across_d_mean_std/ER4_barrierA_main_shd_directed_edgewise_across_d.pdf}
-        \caption{ER = 2}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}[t]{0.48\textwidth}
-        \centering
-        \includegraphics[width=0.96\linewidth]{images/linear_order/by_er_across_d_mean_std/ER5_barrierA_main_shd_directed_edgewise_across_d.pdf}
-        \caption{ER = 4}
-    \end{subfigure}
-
-    \vspace{2mm}
-
-    \begin{subfigure}[t]{0.48\textwidth}
-        \centering
-        \includegraphics[width=0.96\linewidth]{images/linear_order/by_er_across_d_mean_std/ER7_barrierA_main_shd_directed_edgewise_across_d.pdf}
-        \caption{ER = 6}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}[t]{0.48\textwidth}
-        \centering
-        \includegraphics[width=0.96\linewidth]{images/linear_order/by_er_across_d_mean_std/ER8_barrierA_main_shd_directed_edgewise_across_d.pdf}
-        \caption{ER = 7}
-    \end{subfigure}
-
-    \caption{
-    Linear Gaussian SEMs with hard reverse-edge exclusion induced by sampled ancestry cues, under \textbf{RAW} post-processing.
-    Each panel varies the node coverage $p_{\mathrm{node}}\in\{0.3,0.6,0.9\}$, which controls how many pairwise ancestry relations are converted into exact reverse-edge exclusions.
-    These curves isolate the effect of hard orientation pruning from that of soft closure-side supervision.}
-    \label{fig:linear_hardmask_topk}
-\end{figure}
-
-\noindent
-
-%%%%%%%%%%%%%%%%% Inter %%%%%%%%%%%%%%
-\paragraph{Interpretation.}
-These hard-mask ablations separate three effects. The stable pattern is
-that diagonal SMNC-cycle supervision gives a modest improvement over the
-backbone, whereas hard reverse-edge exclusion gives the dominant gain by
-directly removing infeasible local directions from the search space:
-\[
-\text{backbone}
-\;<\;
-\text{backbone + SMNC-cycle}
-\;<\;
-\text{hard reverse-edge exclusion}.
-\]
-The effect of adding soft closure-side supervision on top of this hard
-mask is more instance-dependent. In some cases it gives a small refinement,
-but in the representative high-coverage instances in
-Tables~\ref{tab:hardmask_m2} and~\ref{tab:hardmask_m1}, it is either
-nearly indistinguishable from the hard-mask-only variant or slightly worse
-after final edge ranking. We therefore do not interpret these ablations as
-evidence that soft pairwise cues alone drive the main benchmark gains.
-
-This behavior is consistent with the different semantics of hard and soft
-directional information. A hard reverse-edge exclusion removes a specific
-local direction by setting the corresponding entries in \(G\), \(W_f\), and
-\(A\) to zero, thereby shrinking the feasible search space immediately. By
-contrast, a soft closure-side exclusion such as \(R_{ji}=0\) acts through a
-BCE penalty on a reachability logit. It discourages any path from \(j\) to
-\(i\), but it does not identify a particular direct edge to delete. Its
-gradient can therefore be distributed over several possible path
-realizations, and its effect can interact with the data-fit objective and
-the final ranking rule.
-
-
-\begin{table}[t]
-\centering
-\small
-\setlength{\tabcolsep}{5pt}
-\caption{
-Representative hard-mask ablation on the \(d=90, s0=720, m=1\) instance with node coverage \(p_{\mathrm{node}}=0.9\).
-Each entry is reported as \emph{dSHD / reversed edges}.
-Here the hard-directional-mask-only variant and the corresponding soft-cue-augmented variant are nearly indistinguishable.
-}
-\label{tab:hardmask_m1}
-\resizebox{\linewidth}{!}{
-\begin{tabular}{lcccc}
-\toprule
-Metric
-& Baseline
-& Baseline + cycle
-& Hard directional mask
-& Hard directional mask + soft backward-exclusion cue + cycle \\
-\midrule
-Threshold
-& $392 / 15$
-& $370 / 14$
-& $85 / 0$
-& $114 / 5$ \\
-TOPK ($k=720$)
-& $228 / 8$
-& $204 / 5$
-& $85 / 0$
-& $104 / 5$ \\
-\bottomrule
-\end{tabular}}
-\end{table}
-
-
-\begin{table}[t]
-\centering
-\small
-\setlength{\tabcolsep}{5pt}
-\caption{
-Representative hard-mask ablation on the \(d=90, s_0=720, m=2\) instance with node coverage \(p_{\mathrm{node}}=0.9\).
-Each entry is reported as \emph{dSHD / reversed edges}.
-}
-\label{tab:hardmask_m2}
-\resizebox{\linewidth}{!}{
-\begin{tabular}{lcccc}
-\toprule
-Metric
-& Baseline
-& Baseline + cycle
-& Hard directional mask
-& Hard directional mask + soft backward-exclusion cue + cycle \\
-\midrule
-Threshold
-& $93 / 7$
-& $89 / 7$
-& $3 / 1$
-& $3 / 1$ \\
-TOPK ($k=720$)
-& $80 / 4$
-& $74 / 5$
-& $2 / 1$
-& $2 / 1$ \\
-\bottomrule
-\end{tabular}}
-\end{table}
-
-
-\paragraph{Instance conditioning.}
-Although the two ablations use the same nominal setting
-\(d=90\), \(s_0=720\) (ER=8), and the same node-coverage level, they differ
-substantially in the conditioning of the empirical Gram matrix
-\(\widehat{\Sigma}=X^\top X/n\). The \(r=1\) instance has
-\(\operatorname{cond}(\widehat{\Sigma})=1.09\times 10^9\), whereas the
-\(r=2\) instance has
-\(\operatorname{cond}(\widehat{\Sigma})=3.02\times 10^8\).
-Since the quadratic data-fit gradient contains the factor
-\(\widehat{\Sigma}\), a larger condition number indicates a more anisotropic
-and ill-conditioned optimization geometry. In particular, near-collinear
-variables make several parent configurations explain the observations
-similarly well, producing weakly separated gradient directions and making
-edge ranking and orientation harder. This provides a plausible explanation
-for why the two fixed-size instances have different absolute dSHD values even
-though they share the same \(d\), \(s_0\), and supervision coverage.
-
-
+Here \(S_{ij}\) is the SMNC reachability logit. In the 12-cue comparison,
+the denominators are 12 for positive-only and 24 for two-sided supervision. Thus,
+comparing positive-only with hard+soft changes the hard mask, reverse
+targets, and per-target weighting; it is not a strict factorial
+comparison with an identical soft objective. The 22-cue oracle variant
+also uses hard exclusion and two-sided targets. None of these cues
+requires a positively supervised pair to be a direct edge.
+\input{appendices/nonlinear_soft_ablation.tex}
 % \subsection{Clean cue-free comparison of closure heads}
 % \label{app:clean-family-ablation}
 
@@ -1948,10 +967,10 @@ though they share the same \(d\), \(s_0\), and supervision coverage.
 %     \label{fig:linear_wg_closure_ablation_raw}
 % \end{figure*}
 
-% Figure~\ref{fig:linear_wg_closure_ablation_raw} shows that the two closure heads are generally comparable in finite-sample RAW dSHD, with no uniform dominance across all density and dimension settings. This supports the interpretation that closure-side regularization on the separated structural gate is itself a strong design. The unnormalized head is therefore a meaningful practical variant rather than a weak baseline. SMNC should instead be read as the normalized multiscale head: it provides the scale-normalized relation semantics and length behavior analyzed in Section~\ref{sec:smnc-properties}, while retaining competitive structure-recovery performance on the same factorized backbone.
+% Figure~\ref{fig:linear_wg_closure_ablation_raw} shows that the two closure heads are generally comparable in finite-sample RAW dSHD, with no uniform dominance across all density and dimension settings. This supports the interpretation that closure-side regularization on the separated structural gate is itself a strong design. The unnormalized head is therefore a meaningful practical variant rather than a weak baseline. SMNC should instead be read as the normalized multi-scale head: it provides the scale-normalized relation semantics and length behavior analyzed in Section~\ref{sec:smnc-properties}, while retaining competitive structure-recovery performance on the same factorized backbone.
 
 
-\newpage
+\clearpage
 \input{appendices/checklist.tex}
 
 \end{document}

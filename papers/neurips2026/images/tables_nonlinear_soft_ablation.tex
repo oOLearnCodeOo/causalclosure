@@ -1,0 +1,61 @@
+% Source: oOLearnCodeOo/causalclosure, commit 9edcde1babedd990c4cd66cbe11d3a9f465c21b9.
+% d=100 absolute recovery metrics for the two retained shared thresholds.
+% Numeric cells are generated from independently checked per-setting records.
+% Required packages: booktabs, graphicx, multirow (already loaded by the main document).
+\begin{table}[p]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{1.8pt}
+\caption{Nonlinear soft-supervision ablation at \(d=100\) for shared output thresholds \(t\in\{0.3,0.5\}\). Each entry reports mean \(\pm\) sample standard deviation over five matched dataset replicates. All four variants within a row use the same threshold; the two thresholds are applied to the same trained matrices. Both soft-supervised variants use two-sided closure targets. Bold marks the best mean for each metric within a row, including exact ties.}
+\label{tab:soft_cue_nonlinear}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}crcccccccc@{}}
+\toprule
+& & \multicolumn{2}{c}{No cues}
+& \multicolumn{2}{c}{Hard-only}
+& \multicolumn{2}{c}{Soft-only}
+& \multicolumn{2}{c}{Hard+Soft} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+\(t\) & ER & dSHD \(\downarrow\) & F1-dir \(\uparrow\)
+   & dSHD \(\downarrow\) & F1-dir \(\uparrow\)
+   & dSHD \(\downarrow\) & F1-dir \(\uparrow\)
+   & dSHD \(\downarrow\) & F1-dir \(\uparrow\) \\
+\midrule
+\multicolumn{10}{l}{\textit{(a) Unstandardized inputs}} \\
+\addlinespace[2pt]
+% Block: preprocess=raw, threshold=0.3
+\multirow{6}{*}{0.3} & 2 & 65.8 \(\pm\) 22.3 & 0.839 \(\pm\) 0.051 & \textbf{61.8 \(\pm\) 15.8} & \textbf{0.847 \(\pm\) 0.040} & 80.6 \(\pm\) 24.6 & 0.817 \(\pm\) 0.051 & 75.0 \(\pm\) 16.4 & 0.827 \(\pm\) 0.038 \\
+ & 4 & 87.6 \(\pm\) 12.0 & 0.889 \(\pm\) 0.014 & \textbf{81.4 \(\pm\) 13.9} & \textbf{0.897 \(\pm\) 0.017} & 88.0 \(\pm\) 11.4 & 0.891 \(\pm\) 0.012 & 84.8 \(\pm\) 16.6 & 0.895 \(\pm\) 0.020 \\
+ & 5 & 117.2 \(\pm\) 31.5 & 0.876 \(\pm\) 0.034 & 102.0 \(\pm\) 27.5 & 0.892 \(\pm\) 0.029 & 116.2 \(\pm\) 31.2 & 0.879 \(\pm\) 0.033 & \textbf{100.2 \(\pm\) 33.1} & \textbf{0.896 \(\pm\) 0.035} \\
+ & 6 & 127.6 \(\pm\) 21.0 & 0.886 \(\pm\) 0.020 & 115.8 \(\pm\) 24.7 & 0.897 \(\pm\) 0.024 & 128.0 \(\pm\) 20.6 & 0.888 \(\pm\) 0.020 & \textbf{113.6 \(\pm\) 23.7} & \textbf{0.901 \(\pm\) 0.022} \\
+ & 7 & 179.6 \(\pm\) 28.7 & 0.860 \(\pm\) 0.024 & 153.6 \(\pm\) 31.7 & 0.880 \(\pm\) 0.027 & 178.4 \(\pm\) 22.5 & 0.865 \(\pm\) 0.019 & \textbf{146.4 \(\pm\) 27.3} & \textbf{0.888 \(\pm\) 0.023} \\
+ & 8 & 244.2 \(\pm\) 37.9 & 0.825 \(\pm\) 0.031 & 216.4 \(\pm\) 30.3 & 0.848 \(\pm\) 0.023 & 229.6 \(\pm\) 35.8 & 0.838 \(\pm\) 0.028 & \textbf{200.8 \(\pm\) 24.6} & \textbf{0.862 \(\pm\) 0.018} \\
+\addlinespace[3pt]
+% Block: preprocess=raw, threshold=0.5
+\multirow{6}{*}{0.5} & 2 & 47.6 \(\pm\) 18.5 & 0.873 \(\pm\) 0.047 & \textbf{42.2 \(\pm\) 10.2} & 0.887 \(\pm\) 0.029 & 44.6 \(\pm\) 20.5 & 0.886 \(\pm\) 0.051 & \textbf{42.2 \(\pm\) 13.6} & \textbf{0.892 \(\pm\) 0.036} \\
+ & 4 & 86.6 \(\pm\) 8.7 & 0.881 \(\pm\) 0.013 & 80.2 \(\pm\) 11.9 & 0.890 \(\pm\) 0.018 & \textbf{76.4 \(\pm\) 4.2} & \textbf{0.897 \(\pm\) 0.007} & 76.8 \(\pm\) 16.0 & 0.896 \(\pm\) 0.024 \\
+ & 5 & 143.6 \(\pm\) 14.7 & 0.835 \(\pm\) 0.020 & 130.4 \(\pm\) 12.4 & 0.851 \(\pm\) 0.016 & 138.4 \(\pm\) 20.2 & 0.843 \(\pm\) 0.026 & \textbf{121.2 \(\pm\) 16.8} & \textbf{0.863 \(\pm\) 0.021} \\
+ & 6 & 183.2 \(\pm\) 8.4 & 0.823 \(\pm\) 0.010 & 164.6 \(\pm\) 15.2 & 0.843 \(\pm\) 0.017 & 168.0 \(\pm\) 12.1 & 0.840 \(\pm\) 0.013 & \textbf{156.0 \(\pm\) 14.2} & \textbf{0.852 \(\pm\) 0.015} \\
+ & 7 & 278.4 \(\pm\) 25.6 & 0.756 \(\pm\) 0.027 & 252.4 \(\pm\) 32.0 & 0.781 \(\pm\) 0.034 & 263.6 \(\pm\) 17.8 & 0.773 \(\pm\) 0.018 & \textbf{237.8 \(\pm\) 34.8} & \textbf{0.796 \(\pm\) 0.036} \\
+ & 8 & 420.0 \(\pm\) 75.3 & 0.642 \(\pm\) 0.092 & 385.0 \(\pm\) 56.5 & 0.682 \(\pm\) 0.062 & 403.2 \(\pm\) 77.5 & 0.662 \(\pm\) 0.092 & \textbf{359.6 \(\pm\) 56.1} & \textbf{0.709 \(\pm\) 0.060} \\
+\midrule
+\multicolumn{10}{l}{\textit{(b) Standardized inputs}} \\
+\addlinespace[2pt]
+% Block: preprocess=standardize, threshold=0.3
+\multirow{6}{*}{0.3} & 2 & 233.4 \(\pm\) 11.3 & 0.442 \(\pm\) 0.034 & \textbf{196.2 \(\pm\) 17.2} & 0.521 \(\pm\) 0.041 & 254.8 \(\pm\) 11.2 & 0.462 \(\pm\) 0.024 & 201.8 \(\pm\) 15.3 & \textbf{0.560 \(\pm\) 0.026} \\
+ & 4 & 360.6 \(\pm\) 13.5 & 0.505 \(\pm\) 0.018 & 305.8 \(\pm\) 15.3 & 0.574 \(\pm\) 0.025 & 376.4 \(\pm\) 15.6 & 0.515 \(\pm\) 0.020 & \textbf{301.6 \(\pm\) 15.8} & \textbf{0.607 \(\pm\) 0.017} \\
+ & 5 & 440.4 \(\pm\) 40.9 & 0.481 \(\pm\) 0.035 & 360.6 \(\pm\) 30.3 & 0.574 \(\pm\) 0.031 & 433.0 \(\pm\) 54.9 & 0.514 \(\pm\) 0.049 & \textbf{356.8 \(\pm\) 42.4} & \textbf{0.602 \(\pm\) 0.040} \\
+ & 6 & 506.4 \(\pm\) 40.8 & 0.482 \(\pm\) 0.040 & 418.0 \(\pm\) 48.3 & 0.570 \(\pm\) 0.055 & 496.4 \(\pm\) 38.9 & 0.523 \(\pm\) 0.038 & \textbf{403.6 \(\pm\) 30.6} & \textbf{0.608 \(\pm\) 0.029} \\
+ & 7 & 572.0 \(\pm\) 20.3 & 0.485 \(\pm\) 0.028 & 485.6 \(\pm\) 22.6 & 0.562 \(\pm\) 0.028 & 552.2 \(\pm\) 20.0 & 0.533 \(\pm\) 0.026 & \textbf{454.2 \(\pm\) 22.9} & \textbf{0.615 \(\pm\) 0.025} \\
+ & 8 & 651.8 \(\pm\) 49.4 & 0.477 \(\pm\) 0.063 & 547.2 \(\pm\) 32.2 & 0.560 \(\pm\) 0.041 & 650.2 \(\pm\) 39.8 & 0.510 \(\pm\) 0.045 & \textbf{521.4 \(\pm\) 38.1} & \textbf{0.600 \(\pm\) 0.031} \\
+\addlinespace[3pt]
+% Block: preprocess=standardize, threshold=0.5
+\multirow{6}{*}{0.5} & 2 & 209.4 \(\pm\) 8.6 & 0.421 \(\pm\) 0.039 & 177.2 \(\pm\) 14.0 & 0.499 \(\pm\) 0.041 & 211.4 \(\pm\) 8.6 & 0.462 \(\pm\) 0.024 & \textbf{174.6 \(\pm\) 17.3} & \textbf{0.547 \(\pm\) 0.040} \\
+ & 4 & 332.2 \(\pm\) 12.9 & 0.468 \(\pm\) 0.016 & 302.2 \(\pm\) 11.6 & 0.520 \(\pm\) 0.024 & 337.2 \(\pm\) 11.5 & 0.478 \(\pm\) 0.016 & \textbf{290.0 \(\pm\) 17.7} & \textbf{0.555 \(\pm\) 0.034} \\
+ & 5 & 419.8 \(\pm\) 21.4 & 0.420 \(\pm\) 0.040 & 373.2 \(\pm\) 20.9 & 0.492 \(\pm\) 0.038 & 404.6 \(\pm\) 24.1 & 0.454 \(\pm\) 0.038 & \textbf{361.8 \(\pm\) 22.1} & \textbf{0.525 \(\pm\) 0.033} \\
+ & 6 & 518.4 \(\pm\) 28.9 & 0.376 \(\pm\) 0.044 & 466.0 \(\pm\) 26.4 & 0.444 \(\pm\) 0.040 & 499.4 \(\pm\) 26.9 & 0.419 \(\pm\) 0.043 & \textbf{449.8 \(\pm\) 17.1} & \textbf{0.479 \(\pm\) 0.027} \\
+ & 7 & 596.0 \(\pm\) 22.7 & 0.363 \(\pm\) 0.034 & 546.0 \(\pm\) 17.1 & 0.424 \(\pm\) 0.026 & 573.2 \(\pm\) 17.3 & 0.410 \(\pm\) 0.028 & \textbf{514.0 \(\pm\) 21.5} & \textbf{0.483 \(\pm\) 0.028} \\
+ & 8 & 683.0 \(\pm\) 41.5 & 0.351 \(\pm\) 0.059 & 620.4 \(\pm\) 31.8 & 0.418 \(\pm\) 0.047 & 664.2 \(\pm\) 34.7 & 0.391 \(\pm\) 0.047 & \textbf{605.0 \(\pm\) 32.5} & \textbf{0.444 \(\pm\) 0.046} \\
+\bottomrule
+\end{tabular}}
+\end{table}

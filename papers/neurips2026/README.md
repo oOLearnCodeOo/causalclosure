@@ -24,7 +24,8 @@ packages requested in the main preamble. The output is
   `0.3` and `0.5`, under unstandardized and standardized inputs.
 - Appendix D.4 retains three short paragraphs covering the four variants,
   essential settings, and main recovery trends. The main text and checklist
-  explicitly reference the restored table.
+  explicitly reference the restored table. Table 11 follows these paragraphs
+  on the same page, using local fixed placement without changing its font size.
 - The ablation covers `d=100`, six ER densities, and five matched datasets
   per setting. The thresholds are applied to the same trained matrices.
   Its No cues control uses the shared ablation protocol; the main cue-free
@@ -54,8 +55,8 @@ The nonlinear threshold records are under
 - `build.sh`: compilation command.
 
 The synchronized project contains 117 tracked files. Local compilation produced
-a 41-page PDF with 11 tables: Appendix D.4 is on page 32, the restored Table 11
-is on page 33, and the checklist starts on page 34. There are no undefined
+a 40-page PDF with 11 tables: Appendix D.4 and Table 11 share page 32,
+and the checklist starts on page 33. There are no undefined
 references or citations, duplicate labels, or overfull-box warnings. The
 affected main-text, appendix, table, and checklist pages were visually checked.
 All 192 metric cells and 49 bold markings in the restored table are unchanged.

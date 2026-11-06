@@ -526,7 +526,7 @@ Table~\ref{tab:main_raw_d100_summary} summarizes the cue-free \(d=100\) RAW resu
 
 \label{sec:nonlinear-results}
 The same closure-side principle extends to nonlinear SEMs through the induced-structure variant. In the nonlinear columns of Table~\ref{tab:main_raw_d100_summary} (cue-free, \(d=100\), RAW), the induced + SMNC model improves over DAGMA in the denser regimes, reducing dSHD from 116.6 to 85.4 at ER=4, from 204.2 to 127.0 at ER=6, from 290.6 to 173.6 at ER=7, and from 390.4 to 247.0 at ER=8. At ER=2, the methods are close under RAW evaluation (69.8 for SMNC and 68.8 for DAGMA). Our nonlinear solver also differs from the DAGMA baseline outside the cycle term, with a wider MLP (20 vs.\ 10 hidden units), one more outer stage, and different \(\lambda_1\) and \(\mu_{\mathrm{init}}\), so this comparison does not isolate the effect of SMNC.
-Appendix~\ref{app:hard-mask} compares hard reverse-edge exclusion and soft reachability supervision in a nonlinear ablation using oracle ancestry cues.
+Table~\ref{tab:soft_cue_nonlinear} reports a nonlinear ablation of hard exclusion and soft reachability supervision using oracle ancestry cues (Appendix~\ref{app:hard-mask}).
 
 \subsection{Real-data validation: Sachs}
 \label{sec:sachs}

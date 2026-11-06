@@ -1,10 +1,11 @@
-% Nonlinear cue ablation: concise d=100 summary; detailed results remain archived.
+% Nonlinear cue ablation: concise d=100 summary with the two-threshold results table.
 % Numerical source: oOLearnCodeOo/causalclosure, commit 9edcde1babedd990c4cd66cbe11d3a9f465c21b9.
 \subsection{Nonlinear reachability-cue ablation}
 \label{app:hard-mask}
 
-We compare No cues, Hard-only, Soft-only, and Hard+Soft in the
-nonlinear SMNC model. Cue-assisted variants use oracle ancestry.
+Table~\ref{tab:soft_cue_nonlinear} compares No cues, Hard-only,
+Soft-only, and Hard+Soft in the nonlinear SMNC model.
+Cue-assisted variants use oracle ancestry.
 For each \(i\leadsto j\), Hard-only forbids the reverse direct
 edge \(j\to i\), while Soft-only assigns forward and reverse
 closure targets of \(1\) and \(0\) without hard exclusion.
@@ -17,6 +18,10 @@ All variants use \(\mu_{\mathrm{init}}=0.3\), with initial
 \(\mu_{\mathrm{rel}}=0.01\) for soft supervision.
 The shared output thresholds \(t\in\{0.3,0.5\}\) are applied
 to the same trained matrices.
+No cues is this ablation's control; the main cue-free benchmark
+uses a separate protocol.
+
+\input{images/tables_nonlinear_soft_ablation.tex}
 
 Adding soft supervision to hard exclusion yields more consistent
 recovery gains at \(t=0.5\). At \(t=0.3\), gains occur in denser

@@ -18,24 +18,26 @@ packages requested in the main preamble. The output is
 
 ## Current revision
 
-- The nonlinear cue-ablation table (originally Table 12, renumbered Table 11
-  in the preceding revision) is removed. Appendix D.4 retains a concise
-  explanation of No cues, Hard-only, Soft-only, and Hard+Soft, the essential
-  settings, and the main recovery trends.
-- The nonlinear ablation summary covers `d=100`, six ER densities, five matched
-  datasets per setting, and unstandardized and standardized inputs. Shared
-  output thresholds `0.3` and `0.5` are applied to the same trained matrices.
-  The earlier 61-setting summary and `d=60` weight-selection pilot are not
-  part of this manuscript summary. Repeated metric definitions, implementation
-  parameter names, and improvement-count aggregation are omitted.
+- Table 11 restores the nonlinear soft-supervision ablation (originally
+  Table 12, before removal of the Sachs supplementary table). It compares
+  No cues, Hard-only, Soft-only, and Hard+Soft at shared output thresholds
+  `0.3` and `0.5`, under unstandardized and standardized inputs.
+- Appendix D.4 retains three short paragraphs covering the four variants,
+  essential settings, and main recovery trends. The main text and checklist
+  explicitly reference the restored table.
+- The ablation covers `d=100`, six ER densities, and five matched datasets
+  per setting. The thresholds are applied to the same trained matrices.
+  Its No cues control uses the shared ablation protocol; the main cue-free
+  benchmark uses a separate protocol. Repeated metric definitions,
+  implementation parameter names, and improvement-count aggregation are omitted.
 - Oracle cue provenance and ground-truth-guided exploratory selection remain
-  explicit. Cross-references in the checklist and the unused full-results
-  table source are updated; the underlying experimental values are unchanged.
-- The supplementary Sachs 22-cue oracle comparison is removed from the manuscript.
-  The Sachs ablation table retains the 12-cue comparison; archived experiment
-  records remain unchanged.
-- The unused `images/tables_nonlinear_soft_full_results.tex` remains an archived
-  61-setting table source; it is not included in the manuscript.
+  explicit. The restored table's numerical cells and bold markings are
+  unchanged from commit `722412aa`.
+- The Sachs 22-cue supplementary comparison and the table counting improving
+  settings remain omitted. The Sachs ablation table retains the 12-cue
+  comparison, and archived experimental records remain unchanged.
+- The unused `images/tables_nonlinear_soft_full_results.tex` retains the
+  archived 61-setting results; it is not included in the manuscript.
 
 The experiment records used for these revisions are pinned to
 [`9edcde1`](https://github.com/oOLearnCodeOo/causalclosure/commit/9edcde1babedd990c4cd66cbe11d3a9f465c21b9).
@@ -51,12 +53,12 @@ The nonlinear threshold records are under
 - `example_paper.bib` and `neurips_2026.sty`: bibliography and conference style.
 - `build.sh`: compilation command.
 
-The synchronized project contains 116 tracked files. Local compilation produced
-a 40-page PDF with 10 tables, Appendix D.4 on page 32, and the checklist starting
-on page 33. There are no undefined references or citations, duplicate labels,
-or overfull-box warnings. The affected main-text, appendix, and checklist pages
-were visually checked. Neither nonlinear table source is included in the
-compiled manuscript; the archived full-results values remain unchanged.
+The synchronized project contains 117 tracked files. Local compilation produced
+a 41-page PDF with 11 tables: Appendix D.4 is on page 32, the restored Table 11
+is on page 33, and the checklist starts on page 34. There are no undefined
+references or citations, duplicate labels, or overfull-box warnings. The
+affected main-text, appendix, table, and checklist pages were visually checked.
+All 192 metric cells and 49 bold markings in the restored table are unchanged.
 
 The existing `audit/` files document an earlier cleanup and compilation
 snapshot. Their file counts and page counts are historical, not a manifest of

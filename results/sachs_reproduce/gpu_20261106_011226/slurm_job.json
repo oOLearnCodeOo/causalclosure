@@ -1,0 +1,46 @@
+{
+  "checked_utc": "2026-11-06T03:28:58.273207+00:00",
+  "timezone": "America/Phoenix",
+  "command": [
+    "sacct",
+    "-j",
+    "564429",
+    "--format=JobID,JobName,State,ExitCode,Elapsed,Timelimit,Start,End,NodeList",
+    "-P"
+  ],
+  "records": [
+    {
+      "JobID": "564429",
+      "JobName": "sachs_reproduce",
+      "State": "COMPLETED",
+      "ExitCode": "0:0",
+      "Elapsed": "00:13:57",
+      "Timelimit": "01:00:00",
+      "Start": "2026-11-05T18:39:55",
+      "End": "2026-11-05T18:53:52",
+      "NodeList": "sg049"
+    },
+    {
+      "JobID": "564429.batch",
+      "JobName": "batch",
+      "State": "COMPLETED",
+      "ExitCode": "0:0",
+      "Elapsed": "00:13:57",
+      "Timelimit": "",
+      "Start": "2026-11-05T18:39:55",
+      "End": "2026-11-05T18:53:52",
+      "NodeList": "sg049"
+    },
+    {
+      "JobID": "564429.extern",
+      "JobName": "extern",
+      "State": "COMPLETED",
+      "ExitCode": "0:0",
+      "Elapsed": "00:13:57",
+      "Timelimit": "",
+      "Start": "2026-11-05T18:39:55",
+      "End": "2026-11-05T18:53:52",
+      "NodeList": "sg049"
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+================================================================================
+[SACHS NONLINEAR RUN]
+data_dir     : /scratch/sfeng51/SMNC_proj/data/sachs/Data Files
+ground_truth : /scratch/sfeng51/SMNC_proj/data/sachs/Data Files/Ground_Truth_17edge.csv
+files        : ['b2camp.csv', 'cd3cd28.csv', 'cd3cd28_aktinhib.csv', 'cd3cd28_g0076.csv', 'cd3cd28_icam2.csv', 'cd3cd28_ly.csv', 'cd3cd28_psitect.csv', 'cd3cd28_u0126.csv', 'cd3cd28icam2_aktinhib.csv', 'cd3cd28icam2_g0076.csv', 'cd3cd28icam2_ly.csv', 'cd3cd28icam2_psit.csv', 'cd3cd28icam2_u0126.csv', 'pma.csv']
+X shape      : (11672, 11)
+variables    : ['Raf', 'Mek', 'Plcg', 'PIP2', 'PIP3', 'Erk', 'Akt', 'PKA', 'PKC', 'P38', 'Jnk']
+true edges   : 17
+cov_cond     : 466.956
+device       : cuda
+out_dir      : /scratch/sfeng51/SMNC_proj/results/sachs_reproduce/gpu_20261106_011226/soft_positive_only/dataset=all_seed=0
+cfg          : {"T": 4, "mu_init": 0.1, "mu_factor": 0.1, "s": [1.0], "warm_iter": 10000, "max_iter": 10000, "lr": 0.0002, "checkpoint": 1000, "tol": 1e-06, "beta_1": 0.99, "beta_2": 0.999, "decoder_style": "dagma", "decoder_depth": 1, "hidden": 10, "bias": true, "init_decoder_zero": true, "allow_self_loops": true, "data_loss": "log_mse", "lambda_A_l1": 0.02, "lambda_dec_l2": 0.005, "lambda_G_l1": 0.0, "barrier_on": "A", "barrier_w_A": 1.0, "w_threshold": 0.3, "hard_forbid_direct_from_order": false, "mu_order": 0.5, "mu_order_factor": 0.99, "order_every": 1, "order_balance": false, "order_dtype": "float32", "order_edge_detach": false, "order_loss_mode": "bce_logits", "order_eps_bce": 0.0001, "order_scales": "all", "mu_cycle": 0.3, "mu_cycle_factor": 0.1, "cycle_every": 1, "cycle_loss_mode": "bce_logits", "cycle_eps_bce": 0.0001, "cycle_scales": "all", "a_to_p_mode": "ratio", "a_to_p_c": 0.1, "a_to_p_eps": 1e-08, "smnc_tau": 0.1, "smnc_scale_tau": 0.1, "smnc_gamma": 1.0, "smnc_rounds": 0, "smnc_logit_clip": 50.0, "head_dtype": "float32", "verbose": true}
+order_sup    : {"enabled": true, "source": "external_order_csv", "order_o_csv": "/scratch/sfeng51/SMNC_proj/data/sachs/Data Files/order_cue_sanity_check_17edge/balanced_12_O.csv", "order_m_csv": "/scratch/sfeng51/SMNC_proj/data/sachs/Data Files/order_cue_sanity_check_17edge/balanced_12_O.csv", "positive_entries": 12, "supervised_entries": 12, "negative_entries": 0, "meaning": "External O/M matrices. O_ij=1 with M_ij=1 means i leadsto j; O_ij=0 with M_ij=1 is a zero/reverse-exclusion target."}
+================================================================================
+
+[outer 1/4] start mu=0.1 mu_order=0.5 mu_cycle=0.3 s=1 steps=10000 lr=2.00e-04 barrier_on=A a_to_p=ratio hard_forbid=False gamma=1 tau=0.1/0.1
+[inner 0] mu=0.1 s=1 lr=2.00e-04  data=13.9  l1fc1=0  l1G=0.0011  hA=0  ord=0.926 cyc=0.5044  obj=2.004
+[inner 1000] mu=0.1 s=1 lr=2.00e-04  data=13.04  l1fc1=6.053  l1G=11.51  hA=0.0002647  ord=0.6787 cyc=0.5126  obj=1.81
+[inner 2000] mu=0.1 s=1 lr=2.00e-04  data=12.65  l1fc1=12.92  l1G=17.48  hA=0.0003937  ord=0.666 cyc=0.5201  obj=1.78
+[inner 3000] mu=0.1 s=1 lr=2.00e-04  data=11.95  l1fc1=20.66  l1G=19.56  hA=0.0006478  ord=0.657 cyc=0.5237  obj=1.723
+[inner 4000] mu=0.1 s=1 lr=2.00e-04  data=11.3  l1fc1=25.6  l1G=18.3  hA=0.00117  ord=0.6514 cyc=0.5255  obj=1.666
+[inner 5000] mu=0.1 s=1 lr=2.00e-04  data=10.85  l1fc1=27.05  l1G=17.82  hA=0.002001  ord=0.6481 cyc=0.526  obj=1.623
+[inner 6000] mu=0.1 s=1 lr=2.00e-04  data=10.54  l1fc1=27.18  l1G=18.95  hA=0.003223  ord=0.6446 cyc=0.5268  obj=1.592
+[inner 7000] mu=0.1 s=1 lr=2.00e-04  data=10.33  l1fc1=26.25  l1G=19.59  hA=0.005044  ord=0.6417 cyc=0.5277  obj=1.57
+[inner 8000] mu=0.1 s=1 lr=2.00e-04  data=10.14  l1fc1=25.47  l1G=20.45  hA=0.007687  ord=0.6402 cyc=0.5285  obj=1.552
+[inner 9000] mu=0.1 s=1 lr=2.00e-04  data=9.99  l1fc1=24.44  l1G=20.64  hA=0.01174  ord=0.6397 cyc=0.5285  obj=1.538
+[inner 9999] mu=0.1 s=1 lr=2.00e-04  data=9.826  l1fc1=23.49  l1G=20.59  hA=0.01761  ord=0.6404 cyc=0.5283  obj=1.526
+
+[outer 2/4] start mu=0.01 mu_order=0.495 mu_cycle=0.03 s=1 steps=10000 lr=2.00e-04 barrier_on=A a_to_p=ratio hard_forbid=False gamma=1 tau=0.1/0.1
+[inner 0] mu=0.01 s=1 lr=2.00e-04  data=9.826  l1fc1=23.49  l1G=20.59  hA=0.01762  ord=0.6404 cyc=0.5286  obj=0.4534
+[inner 1000] mu=0.01 s=1 lr=2.00e-04  data=10.13  l1fc1=26.33  l1G=21.13  hA=0.0001363  ord=0.6345 cyc=0.5304  obj=0.4367
+[inner 2000] mu=0.01 s=1 lr=2.00e-04  data=10.11  l1fc1=28.39  l1G=21.44  hA=0.0001027  ord=0.6314 cyc=0.5317  obj=0.4353
+[inner 3000] mu=0.01 s=1 lr=2.00e-04  data=10.1  l1fc1=29.89  l1G=21.59  hA=7.691e-05  ord=0.6293 cyc=0.5324  obj=0.4345
+[inner 4000] mu=0.01 s=1 lr=2.00e-04  data=10.1  l1fc1=31.02  l1G=21.69  hA=5.935e-05  ord=0.6277 cyc=0.5331  obj=0.4339
+[inner 5000] mu=0.01 s=1 lr=2.00e-04  data=10.1  l1fc1=32.11  l1G=21.75  hA=4.759e-05  ord=0.6264 cyc=0.5335  obj=0.4335
+[inner 6000] mu=0.01 s=1 lr=2.00e-04  data=10.09  l1fc1=33.03  l1G=21.82  hA=4.113e-05  ord=0.6255 cyc=0.5339  obj=0.4332
+[inner 7000] mu=0.01 s=1 lr=2.00e-04  data=10.09  l1fc1=33.6  l1G=21.69  hA=3.773e-05  ord=0.6249 cyc=0.5341  obj=0.433
+[inner 8000] mu=0.01 s=1 lr=2.00e-04  data=10.09  l1fc1=34  l1G=21.14  hA=3.601e-05  ord=0.6245 cyc=0.5341  obj=0.4329
+[inner 9000] mu=0.01 s=1 lr=2.00e-04  data=10.09  l1fc1=34.11  l1G=20.96  hA=3.449e-05  ord=0.6242 cyc=0.534  obj=0.4328
+[inner 9999] mu=0.01 s=1 lr=2.00e-04  data=10.09  l1fc1=34.16  l1G=20.68  hA=3.385e-05  ord=0.624 cyc=0.534  obj=0.4327
+
+[outer 3/4] start mu=0.001 mu_order=0.49005 mu_cycle=0.003 s=1 steps=10000 lr=2.00e-04 barrier_on=A a_to_p=ratio hard_forbid=False gamma=1 tau=0.1/0.1
+[inner 0] mu=0.001 s=1 lr=2.00e-04  data=10.09  l1fc1=34.16  l1G=20.68  hA=3.381e-05  ord=0.624 cyc=0.534  obj=0.3182
+[inner 1000] mu=0.001 s=1 lr=2.00e-04  data=10.14  l1fc1=41.53  l1G=20.6  hA=3.464e-07  ord=0.6221 cyc=0.5347  obj=0.3174
+[inner 2000] mu=0.001 s=1 lr=2.00e-04  data=10.17  l1fc1=46.69  l1G=20.68  hA=3.341e-07  ord=0.6209 cyc=0.5353  obj=0.317
+[inner 3000] mu=0.001 s=1 lr=2.00e-04  data=10.17  l1fc1=50.63  l1G=20.31  hA=1.827e-06  ord=0.62 cyc=0.5359  obj=0.3166
+[inner 4000] mu=0.001 s=1 lr=2.00e-04  data=10.16  l1fc1=53.08  l1G=20.41  hA=3.505e-06  ord=0.6193 cyc=0.5364  obj=0.3163
+[inner 5000] mu=0.001 s=1 lr=2.00e-04  data=10.15  l1fc1=55.55  l1G=20.56  hA=7.756e-06  ord=0.6187 cyc=0.5368  obj=0.3161
+[inner 6000] mu=0.001 s=1 lr=2.00e-04  data=10.13  l1fc1=57.35  l1G=20.61  hA=1.388e-05  ord=0.6182 cyc=0.537  obj=0.3159
+[inner 7000] mu=0.001 s=1 lr=2.00e-04  data=10.12  l1fc1=58.32  l1G=20.54  hA=1.991e-05  ord=0.6179 cyc=0.5371  obj=0.3157
+[inner 8000] mu=0.001 s=1 lr=2.00e-04  data=10.11  l1fc1=58.76  l1G=20.54  hA=4.2e-05  ord=0.6176 cyc=0.5371  obj=0.3156
+[inner 9000] mu=0.001 s=1 lr=2.00e-04  data=10.1  l1fc1=59.66  l1G=20.53  hA=2.097e-05  ord=0.6173 cyc=0.5371  obj=0.3154
+[inner 9999] mu=0.001 s=1 lr=2.00e-04  data=10.1  l1fc1=61.03  l1G=20.52  hA=5.531e-05  ord=0.617 cyc=0.5371  obj=0.3154
+
+[outer 4/4] start mu=0.0001 mu_order=0.485149 mu_cycle=0.0003 s=1 steps=10000 lr=2.00e-04 barrier_on=A a_to_p=ratio hard_forbid=False gamma=1 tau=0.1/0.1
+[inner 0] mu=0.0001 s=1 lr=2.00e-04  data=10.1  l1fc1=61.04  l1G=20.52  hA=3.32e-05  ord=0.617 cyc=0.5371  obj=0.3007
+Found invalid h=-1.536007170350725 at iter 1
+  -> retry: minimize failed, shrink lr to 1.00e-04, set s=1, lr_decay=1
+[inner 0] mu=0.0001 s=1 lr=1.00e-04  data=10.1  l1fc1=61.04  l1G=20.52  hA=3.32e-05  ord=0.617 cyc=0.5371  obj=0.3007
+Found invalid h=-1.141921056824131 at iter 2
+  -> retry: minimize failed, shrink lr to 5.00e-05, set s=1, lr_decay=1
+[inner 0] mu=0.0001 s=1 lr=5.00e-05  data=10.1  l1fc1=61.04  l1G=20.52  hA=3.32e-05  ord=0.617 cyc=0.5371  obj=0.3007
+[inner 1000] mu=0.0001 s=1 lr=4.00e-05  data=10.1  l1fc1=60.99  l1G=20.55  hA=3.948e-06  ord=0.617 cyc=0.5371  obj=0.3006
+[inner 2000] mu=0.0001 s=1 lr=3.20e-05  data=10.1  l1fc1=61.51  l1G=20.54  hA=4.457e-09  ord=0.617 cyc=0.5371  obj=0.3006
+[inner 3000] mu=0.0001 s=1 lr=2.56e-05  data=10.11  l1fc1=61.99  l1G=20.54  hA=3.966e-09  ord=0.617 cyc=0.5371  obj=0.3006
+[inner 4000] mu=0.0001 s=1 lr=2.05e-05  data=10.11  l1fc1=62.43  l1G=20.55  hA=3.89e-09  ord=0.6169 cyc=0.5371  obj=0.3006
+[inner 5000] mu=0.0001 s=1 lr=1.64e-05  data=10.11  l1fc1=62.83  l1G=20.55  hA=3.899e-09  ord=0.6169 cyc=0.5371  obj=0.3006
+[inner 6000] mu=0.0001 s=1 lr=1.31e-05  data=10.11  l1fc1=63.19  l1G=20.55  hA=3.82e-09  ord=0.6169 cyc=0.5371  obj=0.3006
+[inner 7000] mu=0.0001 s=1 lr=1.05e-05  data=10.11  l1fc1=63.51  l1G=20.55  hA=3.76e-09  ord=0.6169 cyc=0.5371  obj=0.3006
+[inner 8000] mu=0.0001 s=1 lr=8.39e-06  data=10.12  l1fc1=63.79  l1G=20.55  hA=3.753e-09  ord=0.6169 cyc=0.5371  obj=0.3006
+[inner 9000] mu=0.0001 s=1 lr=6.71e-06  data=10.12  l1fc1=64.04  l1G=20.55  hA=3.67e-09  ord=0.6169 cyc=0.5371  obj=0.3006
+[inner 9999] mu=0.0001 s=1 lr=5.37e-06  data=10.12  l1fc1=64.27  l1G=20.55  hA=3.657e-09  ord=0.6168 cyc=0.5371  obj=0.3006
+
+[RESULT RAW]
+{
+  "nnz_true": 17.0,
+  "nnz_pred": 19.0,
+  "tp": 13.0,
+  "fp": 6.0,
+  "fn": 4.0,
+  "fdr": 0.3157894736842105,
+  "tpr": 0.7647058823529411,
+  "fpr": 0.06451612903225806,
+  "precision": 0.6842105263157895,
+  "recall": 0.7647058823529411,
+  "shd_directed_edgewise": 10.0,
+  "shd_structural": 9.0,
+  "reversed_pairs": 1.0
+}
+
+[RESULT TOPK_TRUE_EDGES]
+{
+  "nnz_true": 17.0,
+  "nnz_pred": 17.0,
+  "tp": 12.0,
+  "fp": 5.0,
+  "fn": 5.0,
+  "fdr": 0.29411764705882354,
+  "tpr": 0.7058823529411765,
+  "fpr": 0.053763440860215055,
+  "precision": 0.7058823529411765,
+  "recall": 0.7058823529411765,
+  "shd_directed_edgewise": 10.0,
+  "shd_structural": 10.0,
+  "reversed_pairs": 0.0
+}
+
+[WEIGHT SUMMARY]
+{
+  "abs_max": 4.113154534895361,
+  "abs_p99": 3.71833606579633,
+  "abs_p95": 3.2215169388465417,
+  "abs_p90": 2.6535001763719226,
+  "abs_p75": 4.172828157609726e-06,
+  "num_abs_gt_0.05": 23,
+  "num_abs_gt_0.1": 22,
+  "num_abs_gt_0.2": 21,
+  "num_abs_gt_0.3": 19,
+  "num_abs_gt_0.4": 18,
+  "num_abs_gt_0.6": 18
+}
+
+Saved: /scratch/sfeng51/SMNC_proj/results/sachs_reproduce/gpu_20261106_011226/soft_positive_only/dataset=all_seed=0/metrics.json
+Saved: /scratch/sfeng51/SMNC_proj/results/sachs_reproduce/gpu_20261106_011226/soft_positive_only/dataset=all_seed=0/result.pt

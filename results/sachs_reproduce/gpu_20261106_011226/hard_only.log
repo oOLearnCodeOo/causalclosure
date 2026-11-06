@@ -1,0 +1,111 @@
+[WARN] Order supervision is enabled but --mu-order=0, so the T_ij/T_ji order loss has zero weight.
+================================================================================
+[SACHS NONLINEAR RUN]
+data_dir     : /scratch/sfeng51/SMNC_proj/data/sachs/Data Files
+ground_truth : /scratch/sfeng51/SMNC_proj/data/sachs/Data Files/Ground_Truth_17edge.csv
+files        : ['b2camp.csv', 'cd3cd28.csv', 'cd3cd28_aktinhib.csv', 'cd3cd28_g0076.csv', 'cd3cd28_icam2.csv', 'cd3cd28_ly.csv', 'cd3cd28_psitect.csv', 'cd3cd28_u0126.csv', 'cd3cd28icam2_aktinhib.csv', 'cd3cd28icam2_g0076.csv', 'cd3cd28icam2_ly.csv', 'cd3cd28icam2_psit.csv', 'cd3cd28icam2_u0126.csv', 'pma.csv']
+X shape      : (11672, 11)
+variables    : ['Raf', 'Mek', 'Plcg', 'PIP2', 'PIP3', 'Erk', 'Akt', 'PKA', 'PKC', 'P38', 'Jnk']
+true edges   : 17
+cov_cond     : 466.956
+device       : cuda
+out_dir      : /scratch/sfeng51/SMNC_proj/results/sachs_reproduce/gpu_20261106_011226/hard_only/dataset=all_seed=0
+cfg          : {"T": 4, "mu_init": 0.1, "mu_factor": 0.1, "s": [1.0], "warm_iter": 10000, "max_iter": 10000, "lr": 0.0002, "checkpoint": 1000, "tol": 1e-06, "beta_1": 0.99, "beta_2": 0.999, "decoder_style": "dagma", "decoder_depth": 1, "hidden": 10, "bias": true, "init_decoder_zero": true, "allow_self_loops": true, "data_loss": "log_mse", "lambda_A_l1": 0.02, "lambda_dec_l2": 0.005, "lambda_G_l1": 0.0, "barrier_on": "A", "barrier_w_A": 1.0, "w_threshold": 0.3, "hard_forbid_direct_from_order": true, "mu_order": 0.0, "mu_order_factor": 0.99, "order_every": 1, "order_balance": true, "order_dtype": "float32", "order_edge_detach": false, "order_loss_mode": "bce_logits", "order_eps_bce": 0.0001, "order_scales": "all", "mu_cycle": 0.3, "mu_cycle_factor": 0.1, "cycle_every": 1, "cycle_loss_mode": "bce_logits", "cycle_eps_bce": 0.0001, "cycle_scales": "all", "a_to_p_mode": "ratio", "a_to_p_c": 0.1, "a_to_p_eps": 1e-08, "smnc_tau": 0.1, "smnc_scale_tau": 0.1, "smnc_gamma": 1.0, "smnc_rounds": 0, "smnc_logit_clip": 50.0, "head_dtype": "float32", "verbose": true}
+order_sup    : {"enabled": true, "source": "external_order_csv", "order_o_csv": "/scratch/sfeng51/SMNC_proj/data/sachs/Data Files/order_cue_sanity_check_17edge/balanced_12_O.csv", "order_m_csv": "/scratch/sfeng51/SMNC_proj/data/sachs/Data Files/order_cue_sanity_check_17edge/balanced_12_M.csv", "positive_entries": 12, "supervised_entries": 24, "negative_entries": 12, "meaning": "External O/M matrices. O_ij=1 with M_ij=1 means i leadsto j; O_ij=0 with M_ij=1 is a zero/reverse-exclusion target."}
+================================================================================
+
+[outer 1/4] start mu=0.1 mu_order=0 mu_cycle=0.3 s=1 steps=10000 lr=2.00e-04 barrier_on=A a_to_p=ratio hard_forbid=True gamma=1 tau=0.1/0.1
+[inner 0] mu=0.1 s=1 lr=2.00e-04  data=13.9  l1fc1=0  l1G=0.00098  hA=0  ord=0 cyc=0.5044  obj=1.541
+[inner 1000] mu=0.1 s=1 lr=2.00e-04  data=13.06  l1fc1=2.837  l1G=5.935  hA=0.0002406  ord=0 cyc=0.5095  obj=1.465
+[inner 2000] mu=0.1 s=1 lr=2.00e-04  data=12.79  l1fc1=7.323  l1G=11.14  hA=0.0003508  ord=0 cyc=0.5157  obj=1.448
+[inner 3000] mu=0.1 s=1 lr=2.00e-04  data=12.1  l1fc1=14.37  l1G=14.13  hA=0.0004614  ord=0 cyc=0.5206  obj=1.396
+[inner 4000] mu=0.1 s=1 lr=2.00e-04  data=11.43  l1fc1=20.44  l1G=13.69  hA=0.0005661  ord=0 cyc=0.5226  obj=1.341
+[inner 5000] mu=0.1 s=1 lr=2.00e-04  data=10.99  l1fc1=22.73  l1G=13.69  hA=0.0007741  ord=0 cyc=0.5231  obj=1.302
+[inner 6000] mu=0.1 s=1 lr=2.00e-04  data=10.72  l1fc1=22.44  l1G=13.98  hA=0.001148  ord=0 cyc=0.5241  obj=1.276
+[inner 7000] mu=0.1 s=1 lr=2.00e-04  data=10.51  l1fc1=22.41  l1G=15.93  hA=0.001814  ord=0 cyc=0.5254  obj=1.255
+[inner 8000] mu=0.1 s=1 lr=2.00e-04  data=10.31  l1fc1=22.69  l1G=18.62  hA=0.003094  ord=0 cyc=0.5264  obj=1.237
+[inner 9000] mu=0.1 s=1 lr=2.00e-04  data=10.15  l1fc1=22.54  l1G=19.09  hA=0.005043  ord=0 cyc=0.5268  obj=1.223
+[inner 9999] mu=0.1 s=1 lr=2.00e-04  data=10.03  l1fc1=21.94  l1G=18.69  hA=0.007958  ord=0 cyc=0.5267  obj=1.213
+
+[outer 2/4] start mu=0.01 mu_order=0 mu_cycle=0.03 s=1 steps=10000 lr=2.00e-04 barrier_on=A a_to_p=ratio hard_forbid=True gamma=1 tau=0.1/0.1
+[inner 0] mu=0.01 s=1 lr=2.00e-04  data=10.03  l1fc1=21.94  l1G=18.69  hA=0.007961  ord=0 cyc=0.5268  obj=0.1285
+[inner 1000] mu=0.01 s=1 lr=2.00e-04  data=10.14  l1fc1=20.69  l1G=18.72  hA=7.658e-05  ord=0 cyc=0.5269  obj=0.1214
+[inner 2000] mu=0.01 s=1 lr=2.00e-04  data=10.12  l1fc1=20.22  l1G=18.71  hA=6.946e-05  ord=0 cyc=0.5269  obj=0.1211
+[inner 3000] mu=0.01 s=1 lr=2.00e-04  data=10.1  l1fc1=19.98  l1G=18.66  hA=6.618e-05  ord=0 cyc=0.527  obj=0.1209
+[inner 4000] mu=0.01 s=1 lr=2.00e-04  data=10.09  l1fc1=19.77  l1G=18.26  hA=6.497e-05  ord=0 cyc=0.527  obj=0.1207
+[inner 5000] mu=0.01 s=1 lr=2.00e-04  data=10.09  l1fc1=19.58  l1G=18.15  hA=6.565e-05  ord=0 cyc=0.527  obj=0.1207
+[inner 6000] mu=0.01 s=1 lr=2.00e-04  data=10.09  l1fc1=19.44  l1G=18.06  hA=6.701e-05  ord=0 cyc=0.5269  obj=0.1206
+[inner 7000] mu=0.01 s=1 lr=2.00e-04  data=10.08  l1fc1=19.35  l1G=17.99  hA=6.789e-05  ord=0 cyc=0.5269  obj=0.1206
+[inner 8000] mu=0.01 s=1 lr=2.00e-04  data=10.08  l1fc1=19.3  l1G=17.97  hA=6.815e-05  ord=0 cyc=0.5269  obj=0.1206
+[inner 9000] mu=0.01 s=1 lr=2.00e-04  data=10.08  l1fc1=19.27  l1G=17.96  hA=6.824e-05  ord=0 cyc=0.5269  obj=0.1206
+[inner 9999] mu=0.01 s=1 lr=2.00e-04  data=10.08  l1fc1=19.25  l1G=17.95  hA=6.823e-05  ord=0 cyc=0.5269  obj=0.1206
+
+[outer 3/4] start mu=0.001 mu_order=0 mu_cycle=0.003 s=1 steps=10000 lr=2.00e-04 barrier_on=A a_to_p=ratio hard_forbid=True gamma=1 tau=0.1/0.1
+[inner 0] mu=0.001 s=1 lr=2.00e-04  data=10.08  l1fc1=19.25  l1G=17.95  hA=6.822e-05  ord=0 cyc=0.5269  obj=0.01212
+[inner 1000] mu=0.001 s=1 lr=2.00e-04  data=10.1  l1fc1=19.31  l1G=18.11  hA=7.871e-07  ord=0 cyc=0.5269  obj=0.01206
+[inner 2000] mu=0.001 s=1 lr=2.00e-04  data=10.09  l1fc1=19.3  l1G=18.4  hA=7.777e-07  ord=0 cyc=0.5269  obj=0.01206
+[inner 3000] mu=0.001 s=1 lr=2.00e-04  data=10.09  l1fc1=19.3  l1G=18.47  hA=8.029e-07  ord=0 cyc=0.5269  obj=0.01206
+[inner 4000] mu=0.001 s=1 lr=2.00e-04  data=10.08  l1fc1=19.3  l1G=18.45  hA=8.044e-07  ord=0 cyc=0.527  obj=0.01205
+[inner 5000] mu=0.001 s=1 lr=2.00e-04  data=10.08  l1fc1=19.32  l1G=18.3  hA=7.99e-07  ord=0 cyc=0.5271  obj=0.01205
+[inner 6000] mu=0.001 s=1 lr=2.00e-04  data=10.07  l1fc1=19.35  l1G=17.68  hA=8.269e-07  ord=0 cyc=0.5272  obj=0.01204
+[inner 7000] mu=0.001 s=1 lr=2.00e-04  data=10.07  l1fc1=19.48  l1G=17.47  hA=7.995e-07  ord=0 cyc=0.5273  obj=0.01204
+[inner 8000] mu=0.001 s=1 lr=2.00e-04  data=10.06  l1fc1=19.6  l1G=17.47  hA=8.043e-07  ord=0 cyc=0.5273  obj=0.01204
+[inner 9000] mu=0.001 s=1 lr=2.00e-04  data=10.06  l1fc1=19.68  l1G=17.48  hA=7.771e-07  ord=0 cyc=0.5274  obj=0.01204
+[inner 9999] mu=0.001 s=1 lr=2.00e-04  data=10.06  l1fc1=19.73  l1G=17.48  hA=7.888e-07  ord=0 cyc=0.5274  obj=0.01204
+
+[outer 4/4] start mu=0.0001 mu_order=0 mu_cycle=0.0003 s=1 steps=10000 lr=2.00e-04 barrier_on=A a_to_p=ratio hard_forbid=True gamma=1 tau=0.1/0.1
+[inner 0] mu=0.0001 s=1 lr=2.00e-04  data=10.06  l1fc1=19.73  l1G=17.48  hA=7.876e-07  ord=0 cyc=0.5274  obj=0.001204
+[inner 1000] mu=0.0001 s=1 lr=2.00e-04  data=10.06  l1fc1=19.75  l1G=17.48  hA=1.752e-08  ord=0 cyc=0.5274  obj=0.001204
+[inner 2000] mu=0.0001 s=1 lr=2.00e-04  data=10.06  l1fc1=19.75  l1G=17.48  hA=1.764e-08  ord=0 cyc=0.5274  obj=0.001204
+
+[RESULT RAW]
+{
+  "nnz_true": 17.0,
+  "nnz_pred": 11.0,
+  "tp": 7.0,
+  "fp": 4.0,
+  "fn": 10.0,
+  "fdr": 0.36363636363636365,
+  "tpr": 0.4117647058823529,
+  "fpr": 0.043010752688172046,
+  "precision": 0.6363636363636364,
+  "recall": 0.4117647058823529,
+  "shd_directed_edgewise": 14.0,
+  "shd_structural": 12.0,
+  "reversed_pairs": 2.0
+}
+
+[RESULT TOPK_TRUE_EDGES]
+{
+  "nnz_true": 17.0,
+  "nnz_pred": 17.0,
+  "tp": 9.0,
+  "fp": 8.0,
+  "fn": 8.0,
+  "fdr": 0.47058823529411764,
+  "tpr": 0.5294117647058824,
+  "fpr": 0.08602150537634409,
+  "precision": 0.5294117647058824,
+  "recall": 0.5294117647058824,
+  "shd_directed_edgewise": 16.0,
+  "shd_structural": 13.0,
+  "reversed_pairs": 3.0
+}
+
+[WEIGHT SUMMARY]
+{
+  "abs_max": 1.2171879949923448,
+  "abs_p99": 1.1830365468241482,
+  "abs_p95": 0.7643990907771864,
+  "abs_p90": 0.2932834232982482,
+  "abs_p75": 0.0005757902429323736,
+  "num_abs_gt_0.05": 21,
+  "num_abs_gt_0.1": 21,
+  "num_abs_gt_0.2": 18,
+  "num_abs_gt_0.3": 11,
+  "num_abs_gt_0.4": 10,
+  "num_abs_gt_0.6": 9
+}
+
+Saved: /scratch/sfeng51/SMNC_proj/results/sachs_reproduce/gpu_20261106_011226/hard_only/dataset=all_seed=0/metrics.json
+Saved: /scratch/sfeng51/SMNC_proj/results/sachs_reproduce/gpu_20261106_011226/hard_only/dataset=all_seed=0/result.pt

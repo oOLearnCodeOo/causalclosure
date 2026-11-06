@@ -1,0 +1,22 @@
+{
+  "job_id": "564429",
+  "submitted_utc": "2026-11-06T01:12:26.663096+00:00",
+  "out": "/scratch/sfeng51/SMNC_proj/results/sachs_reproduce/gpu_20261106_011226",
+  "log": "/scratch/sfeng51/SMNC_proj/results/sachs_reproduce/gpu_20261106_011226_564429.log",
+  "resources": {
+    "gpu": "a100.20gb:1",
+    "cpus": 4,
+    "memory": "16G",
+    "time_limit": "01:00:00",
+    "concurrent_fits": 4
+  },
+  "command": [
+    "sbatch",
+    "--parsable",
+    "--export=ALL",
+    "--output=/scratch/sfeng51/SMNC_proj/results/sachs_reproduce/gpu_20261106_011226_%j.log",
+    "/scratch/sfeng51/SMNC_proj/experiments/sachs_reproduce/gpu.sh",
+    "/scratch/sfeng51/SMNC_proj/results/sachs_reproduce/gpu_20261106_011226"
+  ],
+  "training_entrypoint": "/scratch/sfeng51/SMNC_proj/runners/sachs/run_sachs_nonlinear_new.py"
+}

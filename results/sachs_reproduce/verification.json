@@ -1,0 +1,184 @@
+{
+  "verified_utc": "2026-11-06T03:28:58.137779+00:00",
+  "metric_definition": "Directed SHD = FP + FN; F1 = 2 TP / (2 TP + FP + FN).",
+  "sources_unchanged": {
+    "cpu": true,
+    "gpu": true
+  },
+  "methods": [
+    {
+      "method": "baseline",
+      "configuration_equal": true,
+      "metrics": {
+        "reference": {
+          "f1": 0.5333333333333333,
+          "shd": 14,
+          "tp": 8,
+          "fp": 5,
+          "fn": 9
+        },
+        "cpu": {
+          "f1": 0.5333333333333333,
+          "shd": 14,
+          "tp": 8,
+          "fp": 5,
+          "fn": 9
+        },
+        "gpu": {
+          "f1": 0.5333333333333333,
+          "shd": 14,
+          "tp": 8,
+          "fp": 5,
+          "fn": 9
+        }
+      },
+      "changed_directed_edges": {
+        "cpu_vs_reference": 0,
+        "gpu_vs_reference": 0,
+        "cpu_vs_gpu": 0
+      },
+      "max_abs_weight_difference": {
+        "cpu_vs_reference": 0.0008876095596769829,
+        "gpu_vs_reference": 0.0006607907076267017,
+        "cpu_vs_gpu": 0.0007160646556075359
+      }
+    },
+    {
+      "method": "hard_only",
+      "configuration_equal": true,
+      "metrics": {
+        "reference": {
+          "f1": 0.5,
+          "shd": 14,
+          "tp": 7,
+          "fp": 4,
+          "fn": 10
+        },
+        "cpu": {
+          "f1": 0.5,
+          "shd": 14,
+          "tp": 7,
+          "fp": 4,
+          "fn": 10
+        },
+        "gpu": {
+          "f1": 0.5,
+          "shd": 14,
+          "tp": 7,
+          "fp": 4,
+          "fn": 10
+        }
+      },
+      "changed_directed_edges": {
+        "cpu_vs_reference": 0,
+        "gpu_vs_reference": 0,
+        "cpu_vs_gpu": 0
+      },
+      "max_abs_weight_difference": {
+        "cpu_vs_reference": 0.0002687557020340098,
+        "gpu_vs_reference": 0.0,
+        "cpu_vs_gpu": 0.0002687557020340098
+      }
+    },
+    {
+      "method": "soft_positive_only",
+      "configuration_equal": true,
+      "metrics": {
+        "reference": {
+          "f1": 0.7222222222222222,
+          "shd": 10,
+          "tp": 13,
+          "fp": 6,
+          "fn": 4
+        },
+        "cpu": {
+          "f1": 0.7222222222222222,
+          "shd": 10,
+          "tp": 13,
+          "fp": 6,
+          "fn": 4
+        },
+        "gpu": {
+          "f1": 0.7222222222222222,
+          "shd": 10,
+          "tp": 13,
+          "fp": 6,
+          "fn": 4
+        }
+      },
+      "changed_directed_edges": {
+        "cpu_vs_reference": 0,
+        "gpu_vs_reference": 0,
+        "cpu_vs_gpu": 0
+      },
+      "max_abs_weight_difference": {
+        "cpu_vs_reference": 0.0,
+        "gpu_vs_reference": 0.0024037549188644647,
+        "cpu_vs_gpu": 0.0024037549188644647
+      }
+    },
+    {
+      "method": "hard_soft",
+      "configuration_equal": true,
+      "metrics": {
+        "reference": {
+          "f1": 0.8333333333333334,
+          "shd": 6,
+          "tp": 15,
+          "fp": 4,
+          "fn": 2
+        },
+        "cpu": {
+          "f1": 0.8333333333333334,
+          "shd": 6,
+          "tp": 15,
+          "fp": 4,
+          "fn": 2
+        },
+        "gpu": {
+          "f1": 0.8333333333333334,
+          "shd": 6,
+          "tp": 15,
+          "fp": 4,
+          "fn": 2
+        }
+      },
+      "changed_directed_edges": {
+        "cpu_vs_reference": 0,
+        "gpu_vs_reference": 0,
+        "cpu_vs_gpu": 0
+      },
+      "max_abs_weight_difference": {
+        "cpu_vs_reference": 0.49767932233839485,
+        "gpu_vs_reference": 0.3310752432445945,
+        "cpu_vs_gpu": 0.16660407909380037
+      }
+    }
+  ],
+  "file_sha256": {
+    "results/sachs_out_rep/no_order/dataset=all_seed=0/metrics.json": "5c538fcdc1446747dc4e74c1b706eb730d3f9ffef6bbafed103c1f119b608b50",
+    "results/sachs_out_rep/no_order/dataset=all_seed=0/result.pt": "8b286ed7ab7075082e49972f58beca71fe76bcb74144568d5136ebd1f53192cf",
+    "results/sachs_reproduce/20261106_010412/baseline/dataset=all_seed=0/metrics.json": "173e51eb10cd420455220781b225377e48e9c5099d9252cfdbbb329dab1098f2",
+    "results/sachs_reproduce/20261106_010412/baseline/dataset=all_seed=0/result.pt": "04d8263e7881ce24259cebba0ec5a3074365d803f7980d1b31d5b24b07089a5b",
+    "results/sachs_reproduce/gpu_20261106_011226/baseline/dataset=all_seed=0/metrics.json": "d97eb00ce61a5e1ceec521de324847de4e883bf8ca7eefe79afcc8c3a2b2aa77",
+    "results/sachs_reproduce/gpu_20261106_011226/baseline/dataset=all_seed=0/result.pt": "d68a6f693f00f8e678ff1ec42beadce05a632a28b50eafc49701e4a703ed20b6",
+    "results/sachs_out_rep/hard_only/dataset=all_seed=0/metrics.json": "6790db33ee3315aba5fcbe36d6142d502d785ef369aac7aab3d3f40a99076ae4",
+    "results/sachs_out_rep/hard_only/dataset=all_seed=0/result.pt": "c614dd0a42ebfcac20bb70624bd05a92a01e3ae803d8ae416bd43ca95a19dad9",
+    "results/sachs_reproduce/20261106_010412/hard_only/dataset=all_seed=0/metrics.json": "c325968c87bc69b3695cd583d53d0796821570a4563e29f4c7dd94c03ca0f86b",
+    "results/sachs_reproduce/20261106_010412/hard_only/dataset=all_seed=0/result.pt": "7708d71fcd0afad1b2c79e4001b3de1e84319ab8be52a323f11a5af3042c0aff",
+    "results/sachs_reproduce/gpu_20261106_011226/hard_only/dataset=all_seed=0/metrics.json": "bada744cf980cd0633cd52606080740867012b1d4d2a2a61076f5093f68fef17",
+    "results/sachs_reproduce/gpu_20261106_011226/hard_only/dataset=all_seed=0/result.pt": "a2c8119e565e39ce2e8d3bd8b29da3b821b1d049280507b406ed845fedc3b11f",
+    "results/sachs_out_rep/soft_positive_only/dataset=all_seed=0/metrics.json": "2e5b2e591757ea2f509a8a00e730486174eb8a093ca5810b0b98ca2561c3b551",
+    "results/sachs_out_rep/soft_positive_only/dataset=all_seed=0/result.pt": "e8d8f0bb32fefcdb5d1343cccd948644007b8fc347eba316bc8fc2418e5af5f1",
+    "results/sachs_reproduce/20261106_010412/soft_positive_only/dataset=all_seed=0/metrics.json": "2e5b2e591757ea2f509a8a00e730486174eb8a093ca5810b0b98ca2561c3b551",
+    "results/sachs_reproduce/20261106_010412/soft_positive_only/dataset=all_seed=0/result.pt": "0ce37054364c0db3e00d37aeb345ea63062c36d961f1d1c402b79c0c9e7f45cb",
+    "results/sachs_reproduce/gpu_20261106_011226/soft_positive_only/dataset=all_seed=0/metrics.json": "d3c16886248318b7c5b85adc9caa0e80e527a32da51c6fcb8372decb7a69582b",
+    "results/sachs_reproduce/gpu_20261106_011226/soft_positive_only/dataset=all_seed=0/result.pt": "4d0b5df87f5d6b21de876b383b723686e30a582fc8c5533efd51fe52678af82e",
+    "results/sachs_out_rep/data_order_bal12/dataset=all_seed=0/metrics.json": "37c34b0093644192f1992dae2c7a82bb3da839f0ebf70b0ba6dcdcfa2ac5b141",
+    "results/sachs_out_rep/data_order_bal12/dataset=all_seed=0/result.pt": "26ced974fe6eed3246beba734bee487b130ad7f44dc3cb862d70c22baee671da",
+    "results/sachs_reproduce/20261106_010412/hard_soft/dataset=all_seed=0/metrics.json": "c9944b75eb86fea1cd30d11d26b479ef233982160b891d8644350eb00a2376e3",
+    "results/sachs_reproduce/20261106_010412/hard_soft/dataset=all_seed=0/result.pt": "dd8bb1bde2cea6b9cf0dd73539732d70e62a3762448646bff770ac775f993dbc",
+    "results/sachs_reproduce/gpu_20261106_011226/hard_soft/dataset=all_seed=0/metrics.json": "9f2aa8b9c28f8234097663efe0205849db68fcef9eacc5539ab9db37f4b8f7d6",
+    "results/sachs_reproduce/gpu_20261106_011226/hard_soft/dataset=all_seed=0/result.pt": "38eec0aa353b501d4433f38cf0c77116649dfd39a626f09d3b3c68d8e6547fe6"
+  }
+}

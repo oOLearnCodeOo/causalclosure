@@ -1,0 +1,5 @@
+method,reference_device,new_device,mu_init,mu_order,threshold,configuration_equal,reference_f1,reference_shd,reference_structural_shd,reference_tp,reference_fp,reference_fn,gpu_f1,gpu_shd,gpu_structural_shd,gpu_tp,gpu_fp,gpu_fn,changed_directed_edges,same_graph,weight_max_abs_difference
+baseline,cuda,cuda,0.1,0.0,0.3,True,0.5333333333333333,14,11.0,8,5,9,0.5333333333333333,14,11.0,8,5,9,0,True,0.0006607907076267017
+hard_only,cuda,cuda,0.1,0.0,0.3,True,0.5,14,12.0,7,4,10,0.5,14,12.0,7,4,10,0,True,0.0
+soft_positive_only,cpu,cuda,0.1,0.5,0.3,True,0.7222222222222222,10,9.0,13,6,4,0.7222222222222222,10,9.0,13,6,4,0,True,0.0024037549188644647
+hard_soft,cuda,cuda,0.1,0.5,0.3,True,0.8333333333333334,6,5.0,15,4,2,0.8333333333333334,6,5.0,15,4,2,0,True,0.3310752432445945

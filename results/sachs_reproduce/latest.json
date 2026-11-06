@@ -1,0 +1,15 @@
+{
+  "pid": 210051,
+  "out": "/scratch/sfeng51/SMNC_proj/results/sachs_reproduce/20261106_010412",
+  "log": "/scratch/sfeng51/SMNC_proj/results/sachs_reproduce/20261106_010412.log",
+  "command": [
+    "/home/sfeng51/.conda/envs/uncertainty/bin/python",
+    "-u",
+    "/scratch/sfeng51/SMNC_proj/experiments/sachs_reproduce/run.py",
+    "--out",
+    "/scratch/sfeng51/SMNC_proj/results/sachs_reproduce/20261106_010412",
+    "--workers",
+    "4"
+  ],
+  "launched_utc": "2026-11-06T01:04:12.490979+00:00"
+}

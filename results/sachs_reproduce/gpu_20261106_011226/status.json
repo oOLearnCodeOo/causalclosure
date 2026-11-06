@@ -1,0 +1,41 @@
+{
+  "state": "complete",
+  "completed": 4,
+  "total": 4,
+  "finished_utc": "2026-11-06T01:53:51.784661+00:00",
+  "runs": {
+    "hard_only": {
+      "state": "complete",
+      "started_utc": "2026-11-06T01:40:02.426320+00:00",
+      "pid": 1514309,
+      "returncode": 0,
+      "finished_utc": "2026-11-06T01:49:15.485154+00:00",
+      "elapsed_seconds": 553.0588474178221
+    },
+    "baseline": {
+      "state": "complete",
+      "started_utc": "2026-11-06T01:40:02.426111+00:00",
+      "pid": 1514311,
+      "returncode": 0,
+      "finished_utc": "2026-11-06T01:49:29.073416+00:00",
+      "elapsed_seconds": 566.6473297909833
+    },
+    "soft_positive_only": {
+      "state": "complete",
+      "started_utc": "2026-11-06T01:40:02.426445+00:00",
+      "pid": 1514308,
+      "returncode": 0,
+      "finished_utc": "2026-11-06T01:53:51.318148+00:00",
+      "elapsed_seconds": 828.8917174919043
+    },
+    "hard_soft": {
+      "state": "complete",
+      "started_utc": "2026-11-06T01:40:02.426607+00:00",
+      "pid": 1514310,
+      "returncode": 0,
+      "finished_utc": "2026-11-06T01:53:51.379149+00:00",
+      "elapsed_seconds": 828.9525526990183
+    }
+  },
+  "changed_sources_during_run": []
+}

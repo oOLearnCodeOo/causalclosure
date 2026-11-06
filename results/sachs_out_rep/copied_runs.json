@@ -1,0 +1,63 @@
+{
+  "copied_at_utc": "2026-11-06T01:00:10.425829+00:00",
+  "purpose": "Local archive of existing Sachs hard-only and soft-positive-only results; no retraining.",
+  "audit_reference": "/scratch/sfeng51/SMNC_proj/results/order_modes/sachs_archive.json",
+  "runs": [
+    {
+      "method": "hard_only",
+      "source_directory": "/scratch/sfeng51/uncertainty_proj/differentiable_framework/sachs_ours_17edge_data_order_bal12_hardonly_mucyc03_lamA02_thr03/dataset=all_seed=0",
+      "destination_directory": "/scratch/sfeng51/SMNC_proj/results/sachs_out_rep/hard_only/dataset=all_seed=0",
+      "configuration": {
+        "mu_init": 0.1,
+        "mu_factor": 0.1,
+        "mu_order": 0.0,
+        "mu_order_factor": 0.99,
+        "mu_cycle": 0.3,
+        "w_threshold": 0.3,
+        "hard_forbid_direct_from_order": true,
+        "order_balance": true,
+        "T": 4
+      },
+      "files": [
+        {
+          "name": "metrics.json",
+          "sha256": "6790db33ee3315aba5fcbe36d6142d502d785ef369aac7aab3d3f40a99076ae4",
+          "bytes": 10883
+        },
+        {
+          "name": "result.pt",
+          "sha256": "c614dd0a42ebfcac20bb70624bd05a92a01e3ae803d8ae416bd43ca95a19dad9",
+          "bytes": 19892
+        }
+      ]
+    },
+    {
+      "method": "soft_positive_only",
+      "source_directory": "/scratch/sfeng51/SMNC_proj/results/sachs_positive_only_20261031/positive_only/dataset=all_seed=0",
+      "destination_directory": "/scratch/sfeng51/SMNC_proj/results/sachs_out_rep/soft_positive_only/dataset=all_seed=0",
+      "configuration": {
+        "mu_init": 0.1,
+        "mu_factor": 0.1,
+        "mu_order": 0.5,
+        "mu_order_factor": 0.99,
+        "mu_cycle": 0.3,
+        "w_threshold": 0.3,
+        "hard_forbid_direct_from_order": false,
+        "order_balance": false,
+        "T": 4
+      },
+      "files": [
+        {
+          "name": "metrics.json",
+          "sha256": "2e5b2e591757ea2f509a8a00e730486174eb8a093ca5810b0b98ca2561c3b551",
+          "bytes": 10736
+        },
+        {
+          "name": "result.pt",
+          "sha256": "e8d8f0bb32fefcdb5d1343cccd948644007b8fc347eba316bc8fc2418e5af5f1",
+          "bytes": 19764
+        }
+      ]
+    }
+  ]
+}

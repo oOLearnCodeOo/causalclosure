@@ -18,7 +18,7 @@ packages requested in the main preamble. The output is
 
 ## Current revision
 
-- Table 12 reports the nonlinear soft-supervision ablation at `d=100` for
+- Table 11 reports the nonlinear soft-supervision ablation at `d=100` for
   shared output thresholds `0.3` and `0.5`, separately for unstandardized and
   standardized inputs. It compares No cues, Hard-only, Soft-only, and Hard+Soft.
   Entries are means and sample standard deviations over five matched datasets.
@@ -27,10 +27,14 @@ packages requested in the main preamble. The output is
 - The main text, Appendix D.4, Limitations, and checklist use the same
   two-threshold scope. The two thresholds are applied to the same trained
   matrices; they are not separate training runs.
-- The revised Sachs tables and experimental descriptions are included.
+- Appendix D.4 is condensed around the hard/soft distinction, the shared
+  evaluation protocol, and the main recovery trends. Oracle cue provenance and
+  ground-truth-guided exploratory selection remain explicit.
+- The supplementary Sachs 22-cue oracle comparison is removed from the manuscript.
+  The Sachs ablation table retains the 12-cue comparison; archived experiment
+  records remain unchanged.
 - Standalone table inputs are stored in `images/`, including
-  `tables_nonlinear_soft_ablation.tex`, `tables_sachs_ablation.tex`, and
-  `tables_sachs_oracle_supplement.tex`.
+  `tables_nonlinear_soft_ablation.tex` and `tables_sachs_ablation.tex`.
 
 The experiment records used for these revisions are pinned to
 [`9edcde1`](https://github.com/oOLearnCodeOo/causalclosure/commit/9edcde1babedd990c4cd66cbe11d3a9f465c21b9).
@@ -46,11 +50,13 @@ The nonlinear threshold records are under
 - `example_paper.bib` and `neurips_2026.sty`: bibliography and conference style.
 - `build.sh`: compilation command.
 
-The synchronized project contains 109 source and asset files. Local compilation
-of this revision produced a 41-page PDF, with Table 12 on page 33, no undefined
-references or citations, and no overfull-box warnings. The two-threshold table's
-24 rows, 192 metric cells, and bold markings were independently checked against
-the archived experiment aggregates.
+The synchronized project contains 117 tracked files. Local compilation of this
+revision produced a 41-page PDF, with Appendix D.4 on page 32 and Table 11 on
+page 33, no undefined references or citations, no duplicate labels, and no
+overfull-box warnings. The affected pages were visually checked. The
+two-threshold table's 24 rows, 192 metric cells, and bold markings are unchanged
+from the preceding revision; the condensed result summaries were checked
+against the reported means.
 
 The existing `audit/` files document an earlier cleanup and compilation
 snapshot. Their file counts and page counts are historical, not a manifest of

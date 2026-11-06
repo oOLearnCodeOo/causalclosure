@@ -1,26 +1,38 @@
 % Nonlinear cue ablation: d=100 actual recovery at two shared output thresholds.
 % Numerical source: oOLearnCodeOo/causalclosure, commit 9edcde1babedd990c4cd66cbe11d3a9f465c21b9.
-\subsection{Controlled evaluation of hard exclusion and soft reachability supervision}
+\subsection{Nonlinear reachability-cue ablation}
 \label{app:hard-mask}
 
-\paragraph{Design and cue semantics.}
-We compare No cues, Hard-only, Soft-only, and Hard+Soft in the nonlinear induced-structure model. Cue-assisted variants use oracle ancestry. For each cue \(i\leadsto j\), soft supervision sets the forward closure target to \(1\) and the reverse target to \(0\), whereas hard exclusion forbids the reverse direct edge \(j\to i\). Synthetic Soft-only uses these two-sided targets without a hard mask; Hard+Soft combines them with hard exclusion. This differs from positive-only soft supervision on Sachs (Table~\ref{tab:sachs_17edge_raw}).
+Table~\ref{tab:soft_cue_nonlinear} compares No cues, Hard-only,
+Soft-only, and Hard+Soft in the nonlinear SMNC model using oracle ancestry cues.
+For each \(i\leadsto j\), hard exclusion forbids the reverse direct
+edge \(j\to i\), while soft supervision assigns forward and reverse
+closure targets of \(1\) and \(0\).
+Hard+Soft combines both operations; a positive reachability cue
+does not require a direct edge \(i\to j\).
+Both synthetic soft variants use two-sided targets, unlike
+positive-only soft supervision on Sachs.
 
-\paragraph{Protocol and aggregation.}
-We evaluate \(d=100\), ER\(\in\{2,4,5,6,7,8\}\), and five matched dataset replicates per setting, with unstandardized and standardized inputs. All variants use \(\mu_{\mathrm{init}}=0.3\); soft-supervised variants additionally use an initial relation coefficient \(\mu_{\mathrm{rel}}=0.01\) (\texttt{mu\_order} in code). Table~\ref{tab:soft_cue_nonlinear} applies shared output thresholds \(t\in\{0.3,0.5\}\) to the same trained matrices without retraining. Directed F1 and \(\mathrm{dSHD}=\mathrm{FP}+\mathrm{FN}\) are computed per replicate and summarized as mean \(\pm\) sample standard deviation; reversals count twice in dSHD. No cues is this ablation's control; Table~\ref{tab:main_raw_d100_summary} uses the main cue-free benchmark protocol.
+We use \(d=100\), ER\(\in\{2,4,5,6,7,8\}\), and five matched
+datasets per setting, with unstandardized and standardized inputs.
+All variants use \(\mu_{\mathrm{init}}=0.3\); soft variants use
+initial \(\mu_{\mathrm{rel}}=0.01\).
+Shared thresholds \(t\in\{0.3,0.5\}\) are applied to the same
+trained matrices.
+No cues is this ablation's control; the main cue-free benchmark
+uses a separate protocol.
 
 \input{images/tables_nonlinear_soft_ablation.tex}
 
-\paragraph{Recovery across thresholds.}
-At \(t=0.5\), adding soft supervision to hard exclusion improves both mean directed F1 and mean dSHD throughout the reported settings, apart from a dSHD tie on unstandardized ER\(=2\). Soft-only also improves both metrics over No cues for every unstandardized setting at this threshold. On standardized inputs, Soft-only improves F1 but can increase dSHD in sparse regimes: ER\(=2,4\).
-
-The results at \(t=0.3\) are more mixed. On unstandardized ER\(=2\), Soft-only increases mean dSHD from 65.8 to 80.6 and reduces F1 from 0.839 to 0.817; adding soft supervision to hard exclusion also worsens both metrics. On unstandardized ER\(=4\), Hard+Soft is worse than Hard-only on both metrics. Other sparse cases trade higher F1 for higher dSHD. In the denser settings ER\(\in\{5,6,7,8\}\), however, adding soft supervision to hard exclusion improves both metrics at both thresholds under either preprocessing condition. These comparisons support a contribution from soft reachability supervision that depends on graph density, preprocessing, and the output threshold.
-
-\paragraph{Interpretation.}
-Relative gains from soft supervision do not identify the threshold with the best absolute recovery. On unstandardized ER\(=8\), Hard+Soft achieves mean dSHD/F1 \(200.8/0.862\) at \(t=0.3\) and \(359.6/0.709\) at \(t=0.5\), while outperforming Hard-only at both. The supervision weight and thresholds were explored using synthetic ground truth in a broader grid, including a weight-selection pilot at \(d=60\), ER\(=5\), \(m=1\). These are descriptive results without independent validation of the selected configuration. The standardized ablation does not rank our model against external baselines.
-
-% Optional: include the complete 122-row tables at t=0.5.
-% First add \usepackage{longtable} after \usepackage{booktabs} in the main preamble.
-% Then uncomment the following two lines.
-% \clearpage
-% \input{images/tables_nonlinear_soft_full_results.tex}
+At \(t=0.5\), Hard+Soft improves mean F1-dir and does not increase
+mean dSHD relative to Hard-only across all reported settings;
+Soft-only improves both metrics over No cues on unstandardized data.
+At \(t=0.3\), sparse-setting results are mixed, whereas Hard+Soft
+improves both metrics over Hard-only for ER\(\in\{5,6,7,8\}\)
+under both preprocessing conditions.
+These results support an additional contribution from soft
+reachability supervision, with benefits that depend on the setting
+and threshold.
+More consistent relative gains do not imply better absolute recovery.
+The supervision weight and thresholds were explored using synthetic
+ground truth, without independent validation.

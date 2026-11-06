@@ -526,7 +526,7 @@ Table~\ref{tab:main_raw_d100_summary} summarizes the cue-free \(d=100\) RAW resu
 
 \label{sec:nonlinear-results}
 The same closure-side principle extends to nonlinear SEMs through the induced-structure variant. In the nonlinear columns of Table~\ref{tab:main_raw_d100_summary} (cue-free, \(d=100\), RAW), the induced + SMNC model improves over DAGMA in the denser regimes, reducing dSHD from 116.6 to 85.4 at ER=4, from 204.2 to 127.0 at ER=6, from 290.6 to 173.6 at ER=7, and from 390.4 to 247.0 at ER=8. At ER=2, the methods are close under RAW evaluation (69.8 for SMNC and 68.8 for DAGMA). Our nonlinear solver also differs from the DAGMA baseline outside the cycle term, with a wider MLP (20 vs.\ 10 hidden units), one more outer stage, and different \(\lambda_1\) and \(\mu_{\mathrm{init}}\), so this comparison does not isolate the effect of SMNC.
-Appendix~\ref{app:hard-mask} separately evaluates soft reachability supervision with and without hard reverse-edge exclusion using oracle ancestry cues. Table~\ref{tab:soft_cue_nonlinear} reports \(d=100\) recovery at shared output thresholds \(0.3\) and \(0.5\). Adding soft supervision to hard exclusion improves both mean directed F1 and mean dSHD at \(0.5\), apart from one dSHD tie, while the results at \(0.3\) are mixed. In the denser regimes ER\(\in\{5,6,7,8\}\), this addition improves both metrics at both thresholds under either preprocessing condition. These descriptive comparisons support a contribution from soft closure supervision whose benefit depends on the setting and threshold.
+Appendix~\ref{app:hard-mask} separates the effects of hard reverse-edge exclusion and soft reachability supervision using oracle ancestry cues. Soft supervision provides additional gains in the denser nonlinear settings, with benefits that depend on preprocessing and the output threshold.
 
 \subsection{Real-data validation: Sachs}
 \label{sec:sachs}
@@ -547,9 +547,8 @@ interventional distribution shifts and filtered with the reference DAG.
 We compare hard reverse-edge exclusion alone, positive-only soft closure
 supervision without a hard mask, and hard exclusion with two-sided soft
 supervision. The last variant combines positive forward targets with zero
-reverse targets. The oracle-augmented 22-cue setting is reported separately
-in Appendix~\ref{app:sachs_order_cues}, together with the training and
-cue-construction protocol.
+reverse targets. The training and cue-construction protocol is detailed in
+Appendix~\ref{app:sachs_order_cues}.
 
 \input{images/tables_sachs_ablation.tex}
 
@@ -559,7 +558,8 @@ Hard exclusion alone leaves dSHD at 14 and reduces F1-dir from 0.533 to
 0.500, whereas positive-only soft supervision achieves dSHD 10 and F1-dir
 0.722 without hard exclusions. Combining hard exclusion with two-sided
 soft supervision achieves dSHD 6 and F1-dir 0.833. These single-seed
-results support a contribution from soft reachability supervision.
+results suggest that soft reachability supervision can complement relations
+not reliably recovered by the cue-free model.
 Comparing positive-only supervision with hard plus two-sided supervision
 also changes the reverse targets and per-target weighting, so it does
 not isolate the effect of adding a hard mask.
@@ -864,8 +864,8 @@ initial \(\mu_{\mathrm{rel}}=0.5\) with factor 0.99. The cycle-off row uses
 the same internal nonlinear backbone with \(\mu_{\mathrm{cycle}}=0\).
 Archived CPU/GPU reruns reproduce the thresholded directed graphs of all
 four cycle-enabled 12-cue/no-cue variants. These are fixed-seed
-reproductions, not additional independent-seed trials; the cycle-off and
-22-cue oracle rows were not included in that reproduction study.
+reproductions, not additional independent-seed trials; the cycle-off row
+was not included in that reproduction study.
 
 \paragraph{Reference network.}
 We use the standard 17-edge Sachs reference DAG \(\mathcal G_{17}\) distributed with \texttt{bnlearn} (\url{https://www.bnlearn.com/research/sachs05/}) on the eleven variables Raf, Mek, Plcg, PIP2, PIP3, Erk, Akt, PKA, PKC, P38, Jnk. Its edges are PKC\(\to\){PKA, Raf, Mek, P38, Jnk}; PKA\(\to\){Raf, Mek, Erk, Akt, P38, Jnk}; Raf\(\to\)Mek; Mek\(\to\)Erk; Erk\(\to\)Akt; Plcg\(\to\){PIP3, PIP2}; PIP3\(\to\)PIP2.
@@ -875,11 +875,6 @@ A cue \(i\leadsto j\) means that \(i\) is upstream of \(j\) in the closure sense
 
 \paragraph{Reference-filtered 12-cue set.}
 This step is oracle-assisted: we use the reference closure to filter unstable directions. Akt and PIP2 are excluded as cue sources, because they produced more no-path or reverse-direction candidates in preliminary screening; they may still be responses. The set takes the seven highest-scoring PKC-sourced pairs, the two Mek-sourced pairs whose responses are downstream of Mek in the reference (Erk, Akt), and the three highest-scoring PKA-sourced pairs from \texttt{b2camp.csv} (PKC is excluded as a response because it is upstream of PKA in \(\mathcal G_{17}\)); responses are restricted to the eight protein-kinase nodes (excluding Plcg, PIP2, PIP3). The 12 relations are PKC\(\leadsto\){Mek, P38, Akt, Raf, Jnk, Erk, PKA}, Mek\(\leadsto\){Akt, Erk} and PKA\(\leadsto\){Mek, Jnk, P38}. All are consistent with the transitive closure of \(\mathcal G_{17}\), so we describe this as a data-induced, reference-filtered weak-cue experiment and not as unsupervised cue extraction.
-
-\paragraph{Oracle closure supplement.}
-The oracle-augmented setting adds every pair \((i,j)\) with \(j\) reachable from \(i\) in \(\mathcal G_{17}\) that is not already a cue, again excluding Akt and PIP2 as sources, for 22 positive cues in total. It only tests whether denser reachability supervision improves recovery further. Table~\ref{tab:sachs_oracle_supplement} reports this comparison separately from the 12-cue ablation.
-
-\input{images/tables_sachs_oracle_supplement.tex}
 
 \paragraph{Encoding as closure-side supervision.}
 For the positive-only variant, the active target set consists of the 12
@@ -900,9 +895,8 @@ Here \(S_{ij}\) is the SMNC reachability logit. In the 12-cue comparison,
 the denominators are 12 for positive-only and 24 for two-sided supervision. Thus,
 comparing positive-only with hard+soft changes the hard mask, reverse
 targets, and per-target weighting; it is not a strict factorial
-comparison with an identical soft objective. The 22-cue oracle variant
-also uses hard exclusion and two-sided targets. None of these cues
-requires a positively supervised pair to be a direct edge.
+comparison with an identical soft objective. None of these cues requires
+a positively supervised pair to be a direct edge.
 \input{appendices/nonlinear_soft_ablation.tex}
 % \subsection{Clean cue-free comparison of closure heads}
 % \label{app:clean-family-ablation}

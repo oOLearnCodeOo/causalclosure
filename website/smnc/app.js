@@ -10,8 +10,17 @@ const steps=[
  ['Optimize both branches','ℒ<sub>cyc</sub> = ⅟d Σ<sub>v</sub> softplus(S<sub>vv</sub>)','The diagonal receives zero-target BCE to suppress cycles. Fit, sparsity and the DAGMA barrier act on A; closure losses act on G.','Gradient steps update M and Z inside warm-started continuation stages. Optional cues supervise off-diagonal path relations.'],
  ['Read out the learned graph','Â<sub>ij</sub> = A<sub>ij</sub> 1{|A<sub>ij</sub>| ≥ ω}','Threshold the effective weighted adjacency after training. Recovery metrics are computed on that adjacency, never on the closure matrix.','A finite training run is not a mathematical DAG certificate. Verify acyclicity of the returned graph; the displayed output is illustrative.']
 ];
+const nonlinearSteps=[
+ ['Learn nonlinear mechanisms','x̂ⱼ = fⱼ(x; Θⱼ)','Each target variable has a neural mechanism. The first layer links source variables to its hidden units, so the decoder parameters determine both prediction and induced edge strengths.','This is the nonlinear induced-structure variant, not a second independent gate-logit matrix Z.'],
+ ['Induce a structural matrix','aᵢⱼ = √Σₕ(Θ⁽¹⁾ⱼ,ₕ,ᵢ)²<br>Gⁿˡᵢⱼ = aᵢⱼ / (aᵢⱼ + c)','Aggregate the first-layer weights by their ℓ₂ norm. The ratio map preserves zero and increases toward one; mask the diagonal to zero.','c > 0 sets the mapping scale. This nonnegative edge-strength surrogate is not a signed linear causal coefficient.'],
+ ['Propagate induced structure','U⁽⁰⁾ = log Gⁿˡ<br>U⁽ᵏ⁺¹⁾ = U⁽ᵏ⁾ ∨τc (U⁽ᵏ⁾ ⊗τc U⁽ᵏ⁾)','Apply the same dyadic closure principle to the induced structural matrix, with increasing path budgets and diagonal cycle evidence.','The reported nonlinear solver uses clamped GEMM. Floors can create finite values even for missing paths; exact hard-scan semantics do not hold for this implementation.'],
+ ['Read all normalized scales','Ũ⁽ᵏ⁾ = U⁽ᵏ⁾ / 2ᵏ<br>S = τₛ log Σₖ₌₀ᴷ exp(Ũ⁽ᵏ⁾/τₛ)','The nonlinear benchmark uses Ω = {0, …, K}, γ = 1 and τₛ = 0.1. A smooth readout combines normalized evidence across all scales.','Unlike the linear final-scale head, this readout mixes scales. Its sigmoid is a bounded relation score, not a calibrated reachability probability.'],
+ ['Train the neural decoder','ℒcyc = (1/d) Σᵥ softplus(Sᵥᵥ)','Combine nonlinear data fitting, sparsity, the DAGMA-style barrier and closure-side cycle regularization. Gradients flow through the induced structure into the decoder.','Cue-free experiments use no relation targets. Optional ancestry cues supervise off-diagonal closure logits; the nonlinear evidence is empirical.'],
+ ['Recover induced edges','Âᵐᵃᵍᵢⱼ = aᵢⱼ 1{aᵢⱼ ≥ ω}','Threshold induced edge strengths to obtain the predicted directed graph. Evaluate the output adjacency, not the all-pairs closure scores.','Check the returned graph for cycles. Nonlinear benchmark differences also include width and training settings; they do not isolate the SMNC term.']
+];
+let method='linear';
 let step=0,timer=null;
-function showStep(i){step=(i+steps.length)%steps.length;const s=steps[step];document.getElementById('step-number').textContent='STEP 0'+(step+1);document.getElementById('step-title').textContent=s[0];document.getElementById('step-formula').innerHTML=s[1];document.getElementById('step-description').textContent=s[2];document.getElementById('step-detail').textContent=s[3];document.getElementById('step-count').textContent=(step+1)+' / 6';document.querySelectorAll('[data-step]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.step===step)));document.querySelectorAll('[data-box]').forEach(b=>b.classList.toggle('active',+b.dataset.box===step));}
+function showStep(i){step=(i+steps.length)%steps.length;const s=(method==='linear'?steps:nonlinearSteps)[step];document.getElementById('step-number').textContent='STEP 0'+(step+1);document.getElementById('step-title').textContent=s[0];document.getElementById('step-formula').innerHTML=s[1];document.getElementById('step-description').textContent=s[2];document.getElementById('step-detail').textContent=s[3];document.getElementById('step-count').textContent=(step+1)+' / 6';document.querySelectorAll('[data-step]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.step===step)));document.querySelectorAll('[data-box]').forEach(b=>b.classList.toggle('active',+b.dataset.box===step));}
 function pause(){clearInterval(timer);timer=null;document.getElementById('play').textContent='▶ Play walkthrough';document.getElementById('play').setAttribute('aria-pressed','false');document.body.classList.remove('motion');}
 document.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>{pause();showStep(+b.dataset.step);}));
 document.getElementById('prev').onclick=()=>{pause();showStep(step-1);};document.getElementById('next').onclick=()=>{pause();showStep(step+1);};
@@ -29,3 +38,27 @@ document.querySelectorAll('[data-scale]').forEach(b=>b.onclick=()=>{scale=+b.dat
 const results={linear:[[2,2.2,3.19,2,3.08,.99,.01,.99,.01],[4,22.8,17.05,48,41.36,.97,.02,.94,.05],[6,20.8,15.01,88.2,47.33,.98,.01,.93,.04],[7,58.8,22.17,102.2,47.01,.96,.01,.93,.03],[8,248.4,103.58,376.8,206.54,.84,.06,.78,.11]],nonlinear:[[2,69.8,23.86,68.8,23.53,.83,.05,.82,.06],[4,85.4,11.28,116.6,8.08,.89,.01,.84,.01],[6,127,23.4,204.2,6.02,.89,.02,.80,.01],[7,173.6,28.08,290.6,12.66,.87,.02,.75,.02],[8,247,36.86,390.4,27.61,.82,.03,.69,.03]]};
 function renderResults(model){const rows=results[model],max=650;document.getElementById('results-caption').textContent=(model==='linear'?'Bounded WG + SMNC · linear SEM':'Induced + SMNC · nonlinear SEM')+' · mean ± sample SD, n = 5 datasets';document.getElementById('results-table').innerHTML=rows.map(r=>'<tr><td>'+r[0]+'</td>'+[1,3,5,7].map(i=>'<td>'+r[i].toFixed(2)+' ± '+r[i+1].toFixed(2)+'</td>').join('')+'</tr>').join('');document.getElementById('results-chart').setAttribute('aria-label',model+' mean directed SHD with sample standard deviation. Exact values follow in the table. Shared chart scale zero to 650.');document.getElementById('results-chart').innerHTML=rows.map(r=>'<div class="chart-group"><div class="bars">'+[1,3].map(i=>{const v=r[i],sd=r[i+1],low=Math.min(sd,v);return '<div class="bar '+(i===3?'other':'')+'" style="height:'+v/max*100+'%"><span class="whisker" style="bottom:'+(100-low/v*100)+'%;height:'+((sd+low)/v*100)+'%"></span><span class="value">'+v.toFixed(1)+'</span></div>';}).join('')+'</div><div class="chart-label">ER '+r[0]+'</div></div>').join('');}
 document.querySelectorAll('[data-model]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-model]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderResults(b.dataset.model);});renderResults('linear');
+
+const linearDiagram=document.getElementById('pipeline').innerHTML;
+const linearCaption=document.querySelector('.diagram-caption').textContent;
+function selectMethod(value){
+ pause();method=value;const nl=method==='nonlinear';
+ document.querySelectorAll('[data-method]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.method===method)));
+ document.getElementById('linear-demo').hidden=nl;document.getElementById('nonlinear-demo').hidden=!nl;
+ const labels=nl?['Mechanisms','Induce','Propagate','All scales','Train','Recover']:['Gate','Factorize','Propagate','Normalize','Optimize','Recover'];
+ document.querySelectorAll('[data-step]').forEach((b,i)=>b.textContent='0'+(i+1)+' · '+labels[i]);
+ document.getElementById('pipeline').innerHTML=linearDiagram;
+ if(nl){
+  const boxes=document.querySelectorAll('#pipeline .box');
+  const texts=[['Θ','decoder weights'],['Gⁿˡ','a / (a + c)'],['U⁽⁰⁾ → U⁽ᴷ⁾','dyadic closure'],['S = LSE(Ũ)','all scales'],['fⱼ(x; Θⱼ)','neural mechanisms'],['Aᵐᵃᵍ','first-layer norms'],['Joint objective','fit + DAG + closure'],['Âᵐᵃᵍ','threshold strengths']];
+  boxes.forEach((b,i)=>{const t=b.querySelectorAll('text');t[0].textContent=texts[i][0];t[1].textContent=texts[i][1];b.dataset.box=String([0,1,2,3,0,1,4,5][i]);});
+  document.querySelector('#pipeline .connections').innerHTML='<path d="M330 105H405M535 105H598M72 150V220M130 265H200M265 220V150M330 265H405M535 265H598"/><path class="feedback" d="M655 310V345H40V150"/>';
+  document.querySelector('#pipeline .annotation:last-child').textContent='gradient updates to decoder parameters Θ · continuation stages';
+  document.getElementById('pipeline-title').textContent='Nonlinear SMNC: neural mechanisms induce edge strengths and bounded structure, followed by all-scale closure.';
+ }
+ document.querySelector('.diagram-caption').textContent=nl?'Nonlinear induced-structure solver · conceptual flow, not a training trace':linearCaption;
+ showStep(step);
+}
+document.querySelectorAll('[data-method]').forEach(b=>b.onclick=()=>selectMethod(b.dataset.method));
+function inducedMapping(){const a=+document.getElementById('nl-a').value,c=+document.getElementById('nl-c').value;document.getElementById('nl-a-value').textContent=a.toFixed(2);document.getElementById('nl-c-value').textContent=c.toFixed(2);document.getElementById('nl-strength').textContent=a.toFixed(2);document.getElementById('nl-gate').textContent=(a/(a+c)).toFixed(3);}
+['nl-a','nl-c'].forEach(id=>document.getElementById(id).addEventListener('input',inducedMapping));inducedMapping();

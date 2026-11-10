@@ -16,7 +16,7 @@ Then visit http://127.0.0.1:8765. No package installation, build, CDN, cookies, 
 
 - `index.html`: research narrative, SVG pipeline, method, Sachs table and source links.
 - `style.css`: responsive layout and reduced-motion support.
-- `app.js`: six-step playback, factorization sliders, exact hard max-plus teaching explorer and manuscript result charts.
+- `app.js`: linear/nonlinear six-step playback, factorization and induced-structure sliders, exact hard max-plus teaching explorer and manuscript result charts.
 - `pages-workflow.yml.example`: optional, manual-only GitHub Pages deployment workflow.
 - `VERIFICATION.md`: provenance, scientific qualifications and validation record.
 - `.nojekyll`: static hosting marker.

@@ -46,3 +46,7 @@ All diagrams are original SVG teaching schematics checked against the equations,
 - Numeric cells automatically compared against the manuscript table (40 mean/SD pairs).
 - Teaching closure checked on a chain and a four-cycle; gate/magnitude factorization checked numerically.
 - No full training experiments rerun; no public deployment performed. Workflow is supplied as an inactive example.
+
+## Nonlinear walkthrough update
+
+Added an explicit Linear / Nonlinear method selector. The nonlinear six-step flow follows the induced-structure appendix: neural mechanisms → first-layer norms → a/(a+c) → dyadic closure → normalized all-scale readout → decoder training and thresholded strengths. The independently parameterized M/Z demo remains linear-only. The nonlinear slider demonstrates the ratio mapping with illustrative a and c, not experimental settings.

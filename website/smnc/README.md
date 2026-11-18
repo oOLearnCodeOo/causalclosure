@@ -1,52 +1,28 @@
-# SMNC research project website
+# SMNC project website
 
-A buildless English project page for *Structurally Separated DAG Learning with Multi-Scale Normalized Closure*, Shuai Feng and Hao Yan, Arizona State University.
+Open [index.html](index.html) in a browser to view the interactive project page for *Structurally Separated DAG Learning with Multi-Scale Normalized Closure*. All figures, data, equations, and scripts are embedded in that file. The walkthrough and experiment replay work offline.
 
-## Preview
+## Folders
 
-Open `index.html` directly (all runtime assets are relative and local), or run from this folder:
+| Folder | Contents |
+| --- | --- |
+| [source](source/) | Page template, styles, interactive figures, and the [editable mathematical derivation](source/method.md) |
+| [experiment-data](experiment-data/) | Linear and nonlinear benchmark values and the recorded 16-node cycle trajectories |
+| [previews](previews/) | [Desktop](previews/method-desktop.png) and [mobile](previews/method-mobile.png) screenshots of the method section |
+| [references](references/) | [Semiring derivation notes](references/walk-sum-to-smnc.md) and [sources for the results](references/source-verification.md) |
+
+## Edit and preview
+
+Edit the prose and LaTeX in `source/method.md`, the surrounding page in `source/page.html`, and the interactions in `source/page.js`. Run the following from `website/smnc/` with Python 3 and Pandoc installed, then refresh `index.html` in your browser.
 
 ```sh
-python3 -m http.server 8765 --bind 127.0.0.1
+python3 build.py
 ```
 
-Then visit http://127.0.0.1:8765. No package installation, build, CDN, cookies, analytics, or external fonts are required.
+## GitHub Pages
 
-## Contents
+To serve the page under an existing Pages site, copy the generated `index.html` into a `smnc/` subdirectory of the site's publishing folder. The page will be available at the site's address followed by `/smnc/`.
 
-- `index.html`: research narrative, SVG pipeline, method, Sachs table and source links.
-- `style.css`: responsive layout and reduced-motion support.
-- `app.js`: linear/nonlinear six-step playback, factorization and induced-structure sliders, exact hard max-plus teaching explorer and manuscript result charts.
-- `pages-workflow.yml.example`: optional, manual-only GitHub Pages deployment workflow.
-- `VERIFICATION.md`: provenance, scientific qualifications and validation record.
-- `.nojekyll`: static hosting marker.
+To serve it as the home page of a dedicated website repository, put `index.html` at the root of that repository's publishing branch and select that branch and **/(root)** under **Settings → Pages**. For a manual Actions deployment of this project's website folder, the repository includes [an example workflow](pages-workflow.yml.example). [GitHub Pages documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 
-The website deliberately distinguishes the explicit linear bounded-WG backbone from the nonlinear induced-structure model. Toy graphs are labeled; they are not reported learned graphs or training traces. Experiments were not rerun.
-
-## Deploy to GitHub Pages
-
-The repository is currently private. Decide which research content is ready to release before publishing a public website. Private-repository Pages availability depends on the GitHub plan; publishing a site does not make private paper/code links accessible. Keep the paper source link until a reviewed, public PDF URL exists. No repository visibility or Pages setting was changed by this task.
-
-### Option A: dedicated public website repository
-
-Create a separate repository for the reviewed website only; put this folder's contents at its root. In Settings → Pages, choose **Deploy from a branch**, the publishing branch and **/(root)**. The default URL is `https://oolearncodeoo.github.io/<site-repository>/`. Do not copy research data, credentials, or the entire private research repository.
-
-### Option B: this research repository, using Actions
-
-The proposed repository path is `website/smnc/` on branch `codex/smnc-project-page-20261109`.
-
-1. Review the branch and decide whether to merge the website additions.
-2. Copy `website/smnc/pages-workflow.yml.example` to `.github/workflows/smnc-pages.yml` on the default branch. It is an example file, so merely committing the website does not publish anything.
-3. Set Settings → Pages → Source to **GitHub Actions**. Ensure the `github-pages` environment permits the selected publishing branch.
-4. Run **Deploy SMNC website** manually under Actions. It packages only `website/smnc/` and publishes that folder at the repository's Pages root.
-5. Use the URL reported by the successful deployment. With the default domain, the expected URL is `https://oolearncodeoo.github.io/causalclosure/`, not `/causalclosure/website/smnc/`.
-
-A repository has one Pages site. If it already hosts one, integrate this page as a subdirectory of the existing deployment instead of replacing its artifact.
-
-Official documentation: https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages
-
-## Update the content
-
-Change paper links in `app.js` (`sourceBase`) and publication/access notes in `index.html` only after checking the new release. The two result arrays are transcribed from the pinned manuscript's cue-free RAW d=100 table; retain means, sample standard deviations, protocol notes and metric definitions together. No acceptance claim or invented public PDF link is included.
-
-All text is English. A partial translation switch was intentionally omitted to avoid mixing untranslated mathematical qualifications into a supposedly bilingual page.
+The project paper and its figures are available on arXiv. [Paper](https://arxiv.org/abs/2611.10860)

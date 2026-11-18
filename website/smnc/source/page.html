@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An interactive introduction to structurally separated DAG learning with multi-scale normalized closure.">
+  <title>SMNC · Structurally Separated DAG Learning</title>
+  <link rel="stylesheet" href="page.css"><script defer src="../experiment-data/experiment.js"></script><script defer src="../experiment-data/benchmarks.js"></script><script defer src="page.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header><div class="wrap mast"><a class="brand" href="#content"><svg viewBox="0 0 36 32" aria-hidden="true"><path d="M3 16 17 3 32 16 17 29Z M3 16H32"/><circle cx="3" cy="16" r="2.5"/><circle cx="17" cy="3" r="2.5"/><circle cx="32" cy="16" r="2.5"/><circle cx="17" cy="29" r="2.5"/></svg>SMNC</a>
+<nav aria-label="Sections"><a href="#figure">Walkthrough</a><a href="#closure">Method</a><a href="#models">Models</a><a href="#experiments">Experiments</a><a href="#resources">Resources</a></nav></div></header>
+<main id="content" class="wrap">
+<div class="hero">
+<section class="title-block">
+<p class="kicker"><span class="rule"></span> Causal structure learning</p>
+<h1>Structurally Separated DAG Learning with <em><span style="white-space:nowrap">Multi-Scale</span> Normalized Closure</em></h1>
+<p class="byline">Shuai Feng <span>·</span> Hao Yan</p>
+<p class="affiliation">Arizona State University</p>
+<p class="abstract">SMNC learns a reachability score for each ordered pair of variables. Diagonal scores reveal evidence of cycles. Off-diagonal scores can incorporate knowledge of ancestry.</p>
+<div class="links"><a class="solid" href="https://arxiv.org/abs/2611.10860">Paper on arXiv <span>↗</span></a><a class="outline" href="https://github.com/oOLearnCodeOo/causalclosure">Code <span>↗</span></a></div>
+<p class="access">NeurIPS 2026</p>
+</section>
+<section class="plate" id="figure" aria-label="Interactive figure">
+<div class="plate-label"><span>Fig. 1</span> Interactive walkthrough <button id="play" aria-pressed="false">▷ Play</button></div>
+<h2 id="figure-title">How many walks reach D?</h2>
+<div class="drawing"><svg id="network" viewBox="0 0 310 186" role="img" aria-label="Diamond graph with two routes from A to D"></svg><div class="matrix-area"><div class="matrix-title" id="matrix-name">B²</div><table id="matrix" aria-label="Walk-count matrix"></table></div></div>
+<div class="readout" id="equation"></div><p class="figcaption" id="figure-copy"></p>
+<div class="fig-options" id="fig-options"></div>
+<div class="stages" role="group" aria-label="Choose walkthrough stage">
+<button data-scene="0" aria-pressed="true">Count</button><button data-scene="1" aria-pressed="false">Reach</button><button data-scene="2" aria-pressed="false">Weight</button><button data-scene="3" aria-pressed="false">Smooth</button><button data-scene="4" aria-pressed="false">Normalize</button></div>
+</section></div>
+
+<section class="chapter" id="closure" aria-labelledby="closure-heading">
+  <aside class="side">
+    <p class="folio">01 / Method</p>
+    <h2 id="closure-heading">From walk sums<br> to SMNC</h2>
+    <nav class="method-index" aria-label="Mathematical derivation">
+      <a href="#walk-counts">Counting and reachability</a>
+      <a href="#weighted-paths">Weighted paths</a>
+      <a href="#soft-closure">Soft closure</a>
+      <a href="#scale-normalization">Length normalization</a>
+      <a href="#cycle-readout">Cycle and order supervision</a>
+    </nav>
+    <a class="source" href="https://arxiv.org/html/2611.10860v1">Paper · §3 and Figure 7 ↗</a>
+  </aside>
+  <div class="maincol">
+<!-- METHOD_CONTENT -->
+  </div>
+</section>
+
+<section class="chapter" id="models"><div class="side"><p class="folio">02 / Models</p><h2>Learning the<br>structural matrix</h2></div>
+<div class="maincol"><div class="seg" role="group" aria-label="Model"><button data-model="linear" aria-pressed="true">Linear</button><button data-model="nonlinear" aria-pressed="false">Nonlinear</button></div>
+<div id="linear-panel" class="model-panel"><h3>Separate edge support and effect size</h3><div class="math big">G = σ(Z / τ<sub>g</sub>) ⊙ (𝟙 − I)<br>W<sub>f</sub> = β tanh(M) &nbsp; · &nbsp; A = W<sub>f</sub> ⊙ G</div><p>The learned matrices Z and M control support and signed effect size. The logistic sigmoid σ with temperature τ<sub>g</sub> &gt; 0 gives the gates G. The hyperbolic tangent bounds the signed weights W<sub>f</sub> in magnitude by β &gt; 0. The product ⊙ is elementwise, and the all-ones matrix 𝟙 minus the identity I masks self-edges.</p><p>Data fit, sparsity and the DAGMA barrier use the effective weighted adjacency A. Closure reads the final scale on G. After updating M and Z, thresholding each absolute entry of A recovers the directed edges.</p><div class="controls"><label>Gate logit Z <input id="z" type="range" min="-3" max="3" step="0.1" value="1"></label><label>Magnitude logit M <input id="m" type="range" min="-2" max="2" step="0.1" value="0.8"></label></div><output id="linear-values"></output><small>Illustrative edge · β = 2, τ<sub>g</sub> = 1</small></div>
+<div id="nonlinear-panel" class="model-panel" hidden><h3>Induce edge strengths from the decoder</h3><div class="math big">a<sub>ij</sub> = ‖Θ<sup>(1)</sup><sub>j,:,i</sub>‖₂ &nbsp; · &nbsp; G<sup>nl</sup><sub>ij</sub> = a<sub>ij</sub> / (a<sub>ij</sub> + c)</div><p>For distinct nodes i and j, Θ<sup>(1)</sup><sub>j,:,i</sub> collects the weights from source i to all first-layer hidden units of target j. Its Euclidean length a<sub>ij</sub> gives the edge strength. The positive constant c sets the strength at which the nonlinear gate G<sup>nl</sup><sub>ij</sub> equals ½. Diagonal gates are zero.</p><p>The nonlinear benchmark pools all normalized scales before applying the cycle loss. Its gradients update the decoder, and thresholding the induced strengths gives the output graph.</p><div class="controls"><label>First hidden weight <input id="h1" type="range" min="-2" max="2" step="0.1" value="0.6"></label><label>Second hidden weight <input id="h2" type="range" min="-2" max="2" step="0.1" value="0.8"></label></div><output id="nonlinear-values"></output><small>The two sliders set vector entries θ₁ and θ₂ · c = 0.5</small></div>
+<details><summary>Optimization and final graph</summary><p>The linear solver minimizes</p><div class="math">μ (score(A) + λ₁‖A‖₁) + h<sub>s</sub>(A) + μ<sub>cycle</sub> ℒ<sub>cyc</sub> + μ<sub>rel</sub> ℒ<sub>rel</sub>.</div><p>Here score(A) is the least-squares reconstruction loss and ‖A‖₁ sums the absolute edge weights. λ₁ controls sparsity, μ scales these two terms at each optimization stage, and h<sub>s</sub> is the DAGMA barrier with parameter s. The weights μ<sub>cycle</sub> and μ<sub>rel</sub> scale the cycle loss ℒ<sub>cyc</sub> and the optional ancestry-cue loss ℒ<sub>rel</sub>. Cue-free training sets μ<sub>rel</sub> to zero. The nonlinear solver uses its decoder fit and induced structure with a clamped closure implementation.</p><p>After optimization, check the thresholded output for cycles. In the four-node illustration, removing D → A restores a DAG with A upstream of D.</p></details></div></section>
+
+<section class="chapter" id="experiments"><div class="side"><p class="folio">03 / Experiments</p><h2>Long-cycle<br>optimization</h2><a class="source" href="https://github.com/oOLearnCodeOo/causalclosure/blob/3626f585958755019b36df5e86da7380f98a6b98/results/long_cycle_edge_contrast_ref4_fixed/trajectories.csv">Recorded trajectories ↗</a></div><div class="maincol"><p class="lead">What happens to the edge that closes a 16-node cycle?</p><p>A controlled probe starts 15 path edges at 0.8 and the closing edge at 0.2. Compare the log-det control with raw and normalized closure at the same closure-loss weight. The fidelity term penalizes changes to the starting graph.</p><div class="replay"><label for="iteration">Recorded iteration <output id="iteration-value">0</output></label><input id="iteration" type="range" min="0" max="20" value="0">
+<table><thead><tr><th>Objective</th><th>Closing edge</th><th>Path mean</th></tr></thead><tbody id="trajectory-rows"></tbody></table><small>One controlled optimization run per objective · 21 checkpoints · evaluation removes gates below 0.1</small></div></div></section>
+
+<section class="chapter" id="results"><div class="side"><p class="folio">04 / Results</p><h2>Structure<br>recovery</h2></div><div class="maincol"><h3>Gaussian structural equation models</h3><p>Each unstandardized dataset contains 100 variables and 10,000 samples. ER is the edge budget per variable in the Erdős–Rényi graph. RAW evaluates the thresholded model output. Training here uses no ancestry cues.</p><p>Directed structural Hamming distance (dSHD) counts edge additions and deletions, with two edits for a reversal. Directed F1 is the harmonic mean of directed-edge precision and recall. Cells give the mean ± sample standard deviation across five datasets.</p><div class="seg" aria-label="Benchmark model"><button data-result="linear" aria-pressed="true">Linear</button><button data-result="nonlinear" aria-pressed="false">Nonlinear</button></div><div class="scroll"><table><caption id="bench-caption"></caption><thead><tr><th>ER</th><th>SMNC dSHD ↓</th><th>DAGMA dSHD ↓</th><th>SMNC F1 ↑</th><th>DAGMA F1 ↑</th></tr></thead><tbody id="bench"></tbody></table></div><p class="note">In the denser settings shown, SMNC has lower mean dSHD. At ER = 2 the means are close. Differences in training budgets and settings, including nonlinear network width, limit attribution to closure alone.</p>
+<details><summary>Sachs protein signaling · cue-assisted recovery</summary><p>Single-seed RAW recovery on 11,672 pooled, standardized samples, against a 17-edge reference graph, at threshold 0.3. The cue-assisted configurations use 12 reference-filtered ancestry cues.</p><table><thead><tr><th>Configuration</th><th>dSHD ↓</th><th>F1-dir ↑</th></tr></thead><tbody><tr><td>Backbone · cycle term off</td><td>24</td><td>0.250</td></tr><tr><td>SMNC · no cues</td><td>14</td><td>0.533</td></tr><tr><td>Hard exclusion</td><td>14</td><td>0.500</td></tr><tr><td>Positive-only soft cues</td><td>10</td><td>0.722</td></tr><tr><td>Hard + two-sided soft cues</td><td>6</td><td>0.833</td></tr></tbody></table></details></div></section>
+<section class="chapter" id="resources"><div class="side"><p class="folio">05 / Resources</p><h2>Paper &amp; code</h2></div><div class="maincol resources"><a href="https://github.com/oOLearnCodeOo/causalclosure/tree/3626f585958755019b36df5e86da7380f98a6b98/papers/neurips2026">Manuscript, appendices and figures <span>↗</span></a><a href="https://github.com/oOLearnCodeOo/causalclosure/tree/3626f585958755019b36df5e86da7380f98a6b98/src">Linear and nonlinear implementations <span>↗</span></a><a href="https://github.com/oOLearnCodeOo/causalclosure/tree/3626f585958755019b36df5e86da7380f98a6b98/runners">Experiment runners <span>↗</span></a><small>Code and experiment snapshot 3626f585</small></div></section>
+</main><footer class="wrap"><span>SMNC</span> Shuai Feng &amp; Hao Yan · Arizona State University</footer>
+</body></html>

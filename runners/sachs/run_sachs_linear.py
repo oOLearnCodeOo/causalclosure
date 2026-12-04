@@ -35,6 +35,18 @@ def choose_device(device_arg: Optional[str]) -> torch.device:
     return torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
+def is_ground_truth_like_csv(path: Path) -> bool:
+    """Return True for Sachs ground-truth CSV files so they are not pooled as data."""
+    name = path.name.lower()
+    stem = path.stem.lower()
+    return (
+        name in {"ground_truth.csv", "groundtruth.csv"}
+        or "ground_truth" in stem
+        or "groundtruth" in stem
+        or stem in {"gt", "gt17", "sachs17", "sachs_17edge", "ground_truth_17edge"}
+    )
+
+
 def find_data_files(root: Path, data_files_dir: Optional[Path]) -> Tuple[Path, List[Path], Path]:
     """Find Sachs data csv files and Ground_Truth.csv under the Zenodo extraction directory."""
     root = root.expanduser().resolve()
@@ -57,7 +69,11 @@ def find_data_files(root: Path, data_files_dir: Optional[Path]) -> Tuple[Path, L
         raise FileNotFoundError(f"Could not find Ground_Truth.csv under {root}")
     gt_path = gt_candidates[0]
 
-    data_files = [p for p in all_csv if p.resolve() != gt_path.resolve()]
+    # Match the nonlinear runner: reference graphs are not observation tables.
+    data_files = [
+        p for p in all_csv
+        if p.resolve() != gt_path.resolve() and not is_ground_truth_like_csv(p)
+    ]
     data_files = [p for p in data_files if not p.name.startswith(".")]
     if not data_files:
         raise FileNotFoundError(f"No Sachs data CSV files found after excluding {gt_path}")

@@ -2,11 +2,13 @@
 
 **Shuai Feng and Hao Yan** · NeurIPS 2026
 
-This repository contains the implementation and experimental code for **SMNC (Multi-Scale Normalized Closure)**, a continuous optimization framework for learning directed acyclic graphs (DAGs).
+This repository contains the implementation and experimental code for **SMNC (Scale-Normalized Multi-Scale Closure)** and its linear and nonlinear models for learning directed acyclic graphs (DAGs).
+
+[Paper source and build instructions](papers/neurips2026/README.md)
 
 ## Method Overview
 
-Conventional continuous DAG learning methods summarize cycle evidence through a scalar acyclicity constraint. SMNC instead constructs a differentiable reachability matrix, preserving node-level cycle evidence on the diagonal and pairwise reachability information off the diagonal.
+SMNC constructs a matrix of differentiable reachability logits. The diagonal provides node-level cycle evidence, while off-diagonal entries support pairwise reachability and precedence supervision.
 
 The framework combines:
 
@@ -14,7 +16,9 @@ The framework combines:
 - **Multi-scale normalized closure:** repeated squaring in log space and normalization by the path-length budget provide multi-scale reachability information and address the attenuation of cycle gradients for long directed cycles.
 - **Pairwise precedence supervision:** the closure matrix supports optional reachability and ordering cues, alongside cue-free structure learning.
 
-![SMNC computation pipeline and full-model integration](docs/figures/smnc/smnc_02_full_model_integration_600dpi.png)
+In the linear model, data fitting, sparsity, and the DAGMA acyclicity barrier act on the weighted adjacency, while SMNC cycle and relation losses use closure logits computed from the structural gate. The nonlinear model derives its gate from first-layer weight norms.
+
+![SMNC computation and integration in the linear model](docs/figures/smnc/smnc_02_full_model_integration_600dpi.png)
 
 [Vector PDF](docs/figures/smnc/smnc_02_full_model_integration.pdf) · [TikZ source](docs/figures/smnc/smnc_02_full_model_integration.tex) · [Figure documentation](docs/figures/smnc/README.md)
 
@@ -38,15 +42,15 @@ Run the following commands from the repository root. These are example entry poi
 
 ### Synthetic data
 
-The Gaussian data generator supports linear and nonlinear structural equation models on Erdős–Rényi graphs. The following example generates one dataset per model family with 10 variables and an expected edge count of 20:
+The Gaussian data generator supports linear and nonlinear structural equation models on Erdős–Rényi graphs. The following example generates one dataset per model family with 10 variables, exactly 20 edges, 10,000 samples, and Gaussian noise with standard deviation 0.2:
 
 ```bash
 python data_generation/run_gaussian_data.py \
   --family both --out data/synthetic \
-  --dims 10 --ers 2 --mids 1
+  --dims 10 --ers 2 --mids 1 --n 10000 --noise-scale 0.2
 ```
 
-The generated datasets are stored under `data/synthetic/gauss_linear/` and `data/synthetic/gauss_nonlinear/`. Adjust the dimension, density, sample size, and seed options to generate other benchmark settings.
+The generated datasets are stored under `data/synthetic/gauss_linear/` and `data/synthetic/gauss_nonlinear/`. The generator uses the `gaussian_sem_v1` protocol for new datasets; this usage example does not recreate the paper's historical datasets. Reproducing reported results requires the corresponding data and experiment configurations. Adjust the dimension, density, sample size, and seed options for other synthetic settings.
 
 ### Linear DAG learning
 
@@ -70,13 +74,16 @@ PYTHONPATH=src python runners/synthetic/run_differentiable_nonlinear_newv2_inter
 
 The repository includes the Sachs condition datasets, reference graphs, and generated order cues in [data/sachs/](data/sachs/README.md).
 
+Both examples pool all 14 conditions without optional order supervision. The linear example uses the original 20-edge reference graph, `data/sachs/Ground_Truth.csv`; the nonlinear example explicitly selects the 17-edge reference graph.
+
 ```bash
 python runners/sachs/run_sachs_linear.py \
-  --sachs-root data/sachs --algo-dir src \
+  --sachs-root data/sachs --algo-dir src --dataset all \
   --out-dir results/sachs_linear
 
 python runners/sachs/run_sachs_nonlinear_new.py \
-  --sachs-root data/sachs --algo-dir src \
+  --sachs-root data/sachs --algo-dir src --dataset all \
+  --order-cue-source none \
   --gt-path "data/sachs/Data Files/Ground_Truth_17edge.csv" \
   --out-dir results/sachs_nonlinear
 ```
@@ -141,7 +148,7 @@ If you use SMNC in your research, please cite:
 
 ```bibtex
 @inproceedings{feng2026smnc,
-  title     = {Structurally Separated DAG Learning with Multi-Scale Normalized Closure},
+  title     = {Structurally Separated {DAG} Learning with Multi-Scale Normalized Closure},
   author    = {Feng, Shuai and Yan, Hao},
   booktitle = {Advances in Neural Information Processing Systems},
   year      = {2026}
